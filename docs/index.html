@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA DonutM Calculatore — Rentabilité & Flip DonutSMP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container header-flex">
+      <div>
+        <h1>🍩 IA DonutM Calculatore</h1>
+        <p class="subtitle">Analyse en direct de DonutMarket (/orders & /ah) avec détection de risque et traduction FR</p>
+      </div>
+      <div class="status-badge" id="statusBadge">Chargement des prix...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls card">
+      <div class="control-group">
+        <label for="budgetInput">Ton budget ($)</label>
+        <input type="number" id="budgetInput" value="100000" min="1" step="1000" />
+      </div>
+
+      <div class="control-group">
+        <label for="strategyFilter">Stratégie</label>
+        <select id="strategyFilter">
+          <option value="ALL">Toutes les opportunités</option>
+          <option value="ORDER FLIP">ORDER FLIP uniquement</option>
+          <option value="INVESTIR / HOLD">INVESTIR / HOLD uniquement</option>
+          <option value="SCALP / SURVEILLER">SCALP / SURVEILLER</option>
+          <option value="ALERTE CRASH">ALERTE CRASH</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="searchInput">Rechercher un item</label>
+        <input type="text" id="searchInput" placeholder="Ex: totem, diamant, elytra..." />
+      </div>
+
+      <div class="control-group btn-group">
+        <button id="refreshBtn" type="button">🔄 Actualiser les prix</button>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpiBar">
+      <div class="kpi card">
+        <span>Meilleure opportunité</span>
+        <strong id="kpiBestItem">--</strong>
+      </div>
+      <div class="kpi card">
+        <span>Profit max estimé (avec budget)</span>
+        <strong id="kpiBestProfit">--</strong>
+      </div>
+      <div class="kpi card">
+        <span>Opportunités ORDER FLIP</span>
+        <strong id="kpiFlipCount">--</strong>
+      </div>
+      <div class="kpi card">
+        <span>Dernier scan marché</span>
+        <strong id="kpiLastScan">--</strong>
+      </div>
+    </section>
+
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item (FR / ID)</th>
+            <th class="num">/orders (Achat)</th>
+            <th class="num">/ah low (Vente)</th>
+            <th class="num">/ah avg</th>
+            <th class="num">Marge %</th>
+            <th class="num">Profit Budget</th>
+            <th>Stratégie IA</th>
+            <th>Plan d'action exact</th>
+          </tr>
+        </thead>
+        <tbody id="marketBody">
+          <tr><td colspan="9" class="loading-cell">Connexion au marché en cours...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>IA DonutM Calculatore • Données en direct depuis DonutMarket • Hébergé sur GitHub Pages</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
