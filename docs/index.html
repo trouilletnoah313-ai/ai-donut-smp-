@@ -179,8 +179,41 @@
       border: 1px solid rgba(255,255,255,0.08);
       cursor: grab;
       background: #080a0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
     .canvas-3d-wrap:active { cursor: grabbing; }
+
+    .texture-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mc-sprite-img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+      border-radius: 6px;
+      background: #12151c;
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .mc-row-icon {
+      width: 22px;
+      height: 22px;
+      image-rendering: pixelated;
+      vertical-align: middle;
+      margin-right: 6px;
+      border-radius: 4px;
+    }
 
     .price-history-box {
       background: #0f1116;
@@ -222,9 +255,11 @@
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 2px;
+      display: inline-flex;
+      align-items: center;
     }
 
-    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
     .msg-user { align-self: flex-end; background: #223044; border: 1px solid rgba(138,180,248,0.35); padding: 8px 12px; border-radius: 12px; font-size: 13px; max-width: 80%; }
     .msg-ai { align-self: flex-start; background: var(--bg-card-alt); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; max-width: 95%; }
     .think-line { font-size: 12px; color: var(--text-muted); border-left: 2px solid var(--accent-purple); padding-left: 8px; margin-bottom: 6px; }
@@ -293,7 +328,7 @@
     <aside class="sidebar">
       <div>
         <span class="brand-title">IA DonutM Calculatore</span>
-        <span class="brand-sub">Flux marché • Voxel 3D • Rentabilité</span>
+        <span class="brand-sub">Vanilla+ 1.21.11 • Flux marché • Rentabilité</span>
       </div>
 
       <div>
@@ -369,11 +404,18 @@
         <div class="showcase-grid">
           <div class="item-3d-box">
             <div class="panel-header">
-              <span class="muted-sm">Voxel 3D 16×16 (glisse pour tourner)</span>
-              <span id="shape-3d-label" class="mono muted-sm">Élytres Voxel 3D</span>
+              <span class="muted-sm">Rendu 3D / Texture pack (glisse pour tourner)</span>
+              <span id="shape-3d-label" class="mono muted-sm">Élytres</span>
             </div>
             <div class="canvas-3d-wrap">
               <canvas id="item-3d-canvas" width="340" height="240"></canvas>
+            </div>
+            <div class="texture-preview-row">
+              <img id="item-texture-img" class="mc-sprite-img" alt="Texture" />
+              <div>
+                <div style="font-size:12.5px;font-weight:600;">Texture Vanilla+ 1.21.11</div>
+                <div id="texture-status-text" class="mono muted-sm">Vérification PNG...</div>
+              </div>
             </div>
             <div class="desc-card" id="item-description-text"></div>
           </div>
@@ -446,7 +488,7 @@
 
       <section class="panel" style="padding:0;overflow:hidden;">
         <div style="background:var(--bg-card-alt);padding:10px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);">
-          <span class="muted-sm">Clique sur un nom d'item pour afficher son flux de marché, son voxel 3D et sa description</span>
+          <span class="muted-sm">Clique sur un nom d'item pour afficher son flux de marché, sa texture / 3D et sa description</span>
           <span id="visible-count" class="mono muted-sm">0 items</span>
         </div>
         <div class="table-responsive">
@@ -476,386 +518,53 @@
       const SYNC_INTERVAL_SEC = 60;
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
-      const PALETTE = {
-        ".": null,
-        "K": "#141418",
-        "P": "#c58af9",
-        "V": "#7c3aed",
-        "M": "#463f44",
-        "D": "#2d282c",
-        "L": "#9e959c",
-        "W": "#6b778d",
-        "S": "#a0aec0",
-        "E": "#edf2f7",
-        "B": "#4fd1c5",
-        "C": "#b2f5ea",
-        "G": "#ecc94b",
-        "Y": "#fefcbf",
-        "O": "#dd6b20",
-        "R": "#c05621",
-        "T": "#744210",
-        "H": "#48bb78",
-        "F": "#276749"
+      const TEXTURE_PATHS = {
+        "minecraft:ancient_debris": "textures/block/ancient_debris_side.png",
+        "minecraft:obsidian": "textures/block/obsidian.png",
+        "minecraft:diamond_block": "textures/block/diamond_ore.png",
+        "minecraft:emerald_block": "textures/block/emerald_ore.png",
+        "minecraft:gold_block": "textures/block/gold_ore.png",
+        "minecraft:iron_ingot": "textures/block/iron_ore.png",
+        "minecraft:quartz": "textures/block/nether_quartz_ore.png"
       };
 
-      const SPRITES_16 = {
-        elytra: [
-          "....KKKK..KKKK..",
-          "...KWSSWK.KWSWK.",
-          "..KWSBBSSKSSBBWK",
-          "..KWBBBBBBBBBBWK",
-          ".KWBBBBWWWWBBBBWK",
-          ".KWBBWWKKKKWWBBWK",
-          ".KWBWWK....KWWBWK",
-          ".KWBWK......KWBWK",
-          ".KWBK........KBWK",
-          ".KWK..........KWK",
-          ".KWK..........KWK",
-          "..KK..........KK.",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        sword: [
-          "..............KK",
-          ".............KCEK",
-          "............KCECK",
-          "...........KCECK.",
-          "..........KCECK..",
-          ".........KCECK...",
-          "........KCECK....",
-          ".......KCECK.....",
-          "......KCECK......",
-          ".....KCECK.......",
-          "...KKKCECKKK.....",
-          "..KPPKCECKPPK....",
-          "...KK.KKKK.KK....",
-          ".....KTKTK.......",
-          "....KTKTK........",
-          "...KKKKK........."
-        ],
-        pickaxe: [
-          "....KKKKKKKK....",
-          "..KKBBBBBBBBKK..",
-          ".KBBCCCCCCCCBBK.",
-          "KBBCCBBBBBBCCBBK",
-          "KBBCK......KCCBK",
-          "KBBK........KBBK",
-          ".KK....KTK....KK",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KTK......",
-          ".......KKK......"
-        ],
-        ingot_netherite: [
-          "................",
-          "................",
-          "................",
-          "................",
-          "....KKKKKKKKKK..",
-          "...KLLLLLLLLLLK.",
-          "..KLMMMMMMMMMMK.",
-          ".KLMMMPPPPPPMMMK",
-          ".KMMMMMMMMMMMMMK",
-          ".KDDDDDDDDDDDDMK",
-          "..KKKKKKKKKKKKK.",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        ingot_iron: [
-          "................",
-          "................",
-          "................",
-          "................",
-          "....KKKKKKKKKK..",
-          "...KEEEEEEEEEEEK",
-          "..KESSSSSSSSSSSK",
-          ".KESSSSSSEESSSSK",
-          ".KSSSSSSSSSSSSSK",
-          ".KDDDDDDDDDDDDMK",
-          "..KKKKKKKKKKKKK.",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        ingot_gold: [
-          "................",
-          "................",
-          "................",
-          "................",
-          "....KKKKKKKKKK..",
-          "...KYYYYYYYYYYYK",
-          "..KYGGGGGGGGGGYK",
-          ".KYGGGGGGYYGGGGK",
-          ".KGGGGGGGGGGGGGK",
-          ".KRRRRRRRRRRRRGK",
-          "..KKKKKKKKKKKKK.",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        gem_diamond: [
-          "................",
-          "....KKKKKKKK....",
-          "...KCCCCCCCCK...",
-          "..KCBBBBBBBBBK..",
-          ".KCBBBBBBBBBBBK.",
-          "KCCBBBBBBBBBBCCK",
-          ".KBBBBBBBBBBBBK.",
-          "..KBBBBBBBBBBK..",
-          "...KBBBBBBBBK...",
-          "....KBBBBBBK....",
-          ".....KBBBBK.....",
-          "......KBBK......",
-          ".......KK.......",
-          "................",
-          "................",
-          "................"
-        ],
-        gem_emerald: [
-          "................",
-          "....KKKKKKKK....",
-          "...KHHHHHHHHK...",
-          "..KHHFFFFFFHHK..",
-          ".KHHFFFFFFFFHHK.",
-          "KHHFFFFFFFFFFHHK",
-          ".KFFFFFFFFFFFFK.",
-          "..KFFFFFFFFFFK..",
-          "...KFFFFFFFFK...",
-          "....KFFFFFFK....",
-          ".....KFFFFK.....",
-          "......KFFK......",
-          ".......KK.......",
-          "................",
-          "................",
-          "................"
-        ],
-        apple: [
-          ".......KK.......",
-          "......KFFHK.....",
-          ".....KFHGGHK....",
-          "...KKKKKKKKKK...",
-          "..KYYYYGGGGGGK..",
-          ".KYYGGGGGGGGGGK.",
-          ".KYGGGGGGGGGGGK.",
-          ".KGGGGGGGGGGGGK.",
-          ".KGGGGGGGGGGGGK.",
-          ".KGGGGGRRRRRRGK.",
-          "..KGGGGRRRRRRGK.",
-          "...KRRRRRRRRRK..",
-          "....KKKKKKKKK...",
-          "................",
-          "................",
-          "................"
-        ],
-        totem: [
-          "......KKKKKK....",
-          ".....KYYYYYYK...",
-          ".....KYGGGGYK...",
-          "....KKKKKKKKKK..",
-          "..KKYGGGGGGYYKK.",
-          ".KYYKCCCCCCKYYK.",
-          ".KYYKCCBBCCKYYK.",
-          "..KKKCCBBCCKKK..",
-          "....KCCBBCCK....",
-          "....KCCBBCCK....",
-          "....KCCBBCCK....",
-          "....KCCBBCCK....",
-          "....KCCBBCCK....",
-          "....KCCBBCCK....",
-          ".....KKKKKK.....",
-          "................"
-        ],
-        helmet: [
-          "....KKKKKKKK....",
-          "...KCCCCCCCCK...",
-          "..KCBBBBBBBBBK..",
-          "..KCBBBBBBBBBK..",
-          ".KCBBBBBBBBBBBK.",
-          ".KCBBBBBBBBBBBK.",
-          ".KCBBBBBBBBBBBK.",
-          ".KCBBBBBBBBBBBK.",
-          ".KCBBBBBBBBBBBK.",
-          ".KBBBBBBBBBBBBK.",
-          ".KBBBBK..KBBBBK.",
-          ".KBBBBK..KBBBBK.",
-          ".KKKKKK..KKKKKK.",
-          "................",
-          "................",
-          "................"
-        ],
-        cane: [
-          "..........KK....",
-          ".........KHHK...",
-          ".........KHHK...",
-          "....KK...KHHK...",
-          "...KHHK..KHHK...",
-          "...KHHK..KFFK...",
-          "...KHHK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "...KFFK..KFFK...",
-          "....KK....KK....",
-          "................"
-        ],
-        pumpkin: [
-          ".......KK.......",
-          "......KFFK......",
-          "....KKKKKKKK....",
-          "..KOOOOOOOYYOK..",
-          ".KOOOOOYYYYYYOK.",
-          ".KOOOOOYYYYYYOK.",
-          "KOOOOOOYYYYYYOOK",
-          "KOOOOOOYYYYYYOOK",
-          "KOOOOOOYYYYYYOOK",
-          "KOOOOOOYYYYYYOOK",
-          ".KOOOOOYYYYYYOK.",
-          ".KRRRRRRRRRRRRK.",
-          "..KKKKKKKKKKKK..",
-          "................",
-          "................",
-          "................"
-        ],
-        chest: [
-          "................",
-          "..KKKKKKKKKKKK..",
-          ".KYYYYYYYYYYYYK.",
-          ".KYGGGGGGGGGGYK.",
-          ".KGGGGGGGGGGGGK.",
-          ".KGGGGKGGKGGGGK.",
-          ".KKKKKKKKKKKKKK.",
-          ".KGGGGKGGKGGGGK.",
-          ".KRRRRRRRRRRRRK.",
-          ".KRRRRRRRRRRRRK.",
-          ".KRRRRRRRRRRRRK.",
-          "..KKKKKKKKKKKK..",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        rod: [
-          ".............KK.",
-          "............KYYK",
-          "...........KYYK.",
-          "..........KGGK..",
-          ".........KGGK...",
-          "........KYYK....",
-          ".......KGGK.....",
-          "......KGGK......",
-          ".....KYYK.......",
-          "....KGGK........",
-          "...KGGK.........",
-          "..KYYK..........",
-          ".KGGK...........",
-          ".KKK............",
-          "................",
-          "................"
-        ],
-        trident: [
-          ".......KK.......",
-          "......KCCK......",
-          "....KKKCCKKK....",
-          "...KCCKCCKCCK...",
-          "...KCCKCCKCCK...",
-          "...KCCKCCKCCK...",
-          "...KCCCCCCCCK...",
-          "....KKKKKKKK....",
-          ".......KBBK.....",
-          ".......KBBK.....",
-          ".......KBBK.....",
-          ".......KBBK.....",
-          ".......KBBK.....",
-          ".......KBBK.....",
-          ".......KKK......",
-          "................"
-        ]
-      };
-
-      function makeBlockSprite(base, hi, dk, accent) {
-        const rows = [];
-        for (let y = 0; y < 16; y++) {
-          let row = "";
-          for (let x = 0; x < 16; x++) {
-            const border = x === 0 || y === 0 || x === 15 || y === 15;
-            if (border) row += "K";
-            else if (x === 1 || y === 1) row += hi;
-            else if (x === 14 || y === 14) row += dk;
-            else if ((x + y) % 5 === 0) row += accent;
-            else row += base;
-          }
-          rows.push(row);
-        }
-        return rows;
-      }
-
-      const BLOCK_SPRITES = {
-        netherite_block: makeBlockSprite("M", "P", "D", "V"),
-        diamond_block: makeBlockSprite("B", "C", "F", "C"),
-        gold_block: makeBlockSprite("G", "Y", "R", "Y"),
-        emerald_block: makeBlockSprite("H", "C", "F", "H"),
-        ancient_debris: makeBlockSprite("R", "G", "T", "G"),
-        sand: makeBlockSprite("Y", "Y", "O", "G"),
-        red_sand: makeBlockSprite("O", "Y", "R", "G"),
-        obsidian: makeBlockSprite("D", "P", "K", "V"),
-        crying_obsidian: makeBlockSprite("V", "P", "K", "P"),
-        melon: makeBlockSprite("H", "H", "F", "R")
-      };
-
-      const ITEM_META = {
-        "minecraft:elytra": { sprite: "elytra", depth: 2, label3d: "Élytres Voxel 3D", desc: "Ailes de vol en voxel 3D avec bordures claires et charnière centrale." },
-        "minecraft:netherite_sword": { sprite: "sword", depth: 2, label3d: "Épée Netherite Voxel 3D", desc: "Lame biseautée, garde violette et manche en voxel 3D." },
-        "minecraft:netherite_pickaxe": { sprite: "pickaxe", depth: 2, label3d: "Pioche Netherite Voxel 3D", desc: "Pioche en voxel 3D avec tête courbée et manche." },
-        "minecraft:diamond_pickaxe": { sprite: "pickaxe", depth: 2, label3d: "Pioche Diamant Voxel 3D", desc: "Pioche cyan en voxel 3D." },
-        "minecraft:netherite_ingot": { sprite: "ingot_netherite", depth: 4, label3d: "Lingot Netherite Voxel 3D", desc: "Lingot de Netherite en voxel 3D avec reflets violets." },
-        "minecraft:iron_ingot": { sprite: "ingot_iron", depth: 4, label3d: "Lingot Fer Voxel 3D", desc: "Lingot de fer en voxel 3D." },
-        "minecraft:gold_ingot": { sprite: "ingot_gold", depth: 4, label3d: "Lingot Or Voxel 3D", desc: "Lingot d'or en voxel 3D." },
-        "minecraft:diamond": { sprite: "gem_diamond", depth: 3, label3d: "Diamant Voxel 3D", desc: "Gemme de diamant taillée en voxel 3D." },
-        "minecraft:emerald": { sprite: "gem_emerald", depth: 3, label3d: "Émeraude Voxel 3D", desc: "Émeraude verte en voxel 3D." },
-        "minecraft:quartz": { sprite: "gem_diamond", depth: 3, label3d: "Quartz Voxel 3D", desc: "Cristal clair en voxel 3D." },
-        "minecraft:ender_pearl": { sprite: "gem_emerald", depth: 3, label3d: "Perle Ender Voxel 3D", desc: "Perle sombre de l'Ender en voxel 3D." },
-        "minecraft:enchanted_golden_apple": { sprite: "apple", depth: 4, label3d: "Pomme Dorée Voxel 3D", desc: "Pomme dorée avec tige et feuille en voxel 3D." },
-        "minecraft:golden_apple": { sprite: "apple", depth: 4, label3d: "Pomme Or Voxel 3D", desc: "Pomme dorée en voxel 3D." },
-        "minecraft:totem_of_undying": { sprite: "totem", depth: 3, label3d: "Totem Voxel 3D", desc: "Totem d'immortalité en voxel 3D avec tête dorée et torse cyan." },
-        "minecraft:diamond_helmet": { sprite: "helmet", depth: 5, label3d: "Casque Diamant Voxel 3D", desc: "Casque en diamant en voxel 3D." },
-        "minecraft:netherite_leggings": { sprite: "helmet", depth: 5, label3d: "Armure Netherite Voxel 3D", desc: "Pièce d'armure en voxel 3D." },
-        "minecraft:sugar_cane": { sprite: "cane", depth: 3, label3d: "Canne à sucre Voxel 3D", desc: "Canne à sucre verte en voxel 3D." },
-        "minecraft:bamboo": { sprite: "cane", depth: 3, label3d: "Bambou Voxel 3D", desc: "Bambou en voxel 3D." },
-        "minecraft:pumpkin": { sprite: "pumpkin", depth: 8, label3d: "Citrouille Voxel 3D", desc: "Citrouille orange en voxel 3D avec tige verte." },
-        "minecraft:shulker_box": { sprite: "chest", depth: 8, label3d: "Shulker Voxel 3D", desc: "Boîte Shulker en voxel 3D." },
-        "minecraft:shulker_shell": { sprite: "chest", depth: 6, label3d: "Carapace Voxel 3D", desc: "Carapace de Shulker en voxel 3D." },
-        "minecraft:ender_chest": { sprite: "chest", depth: 8, label3d: "Ender Chest Voxel 3D", desc: "Coffre de l'Ender en voxel 3D." },
-        "minecraft:chest": { sprite: "chest", depth: 8, label3d: "Coffre Voxel 3D", desc: "Coffre en voxel 3D." },
-        "minecraft:blaze_rod": { sprite: "rod", depth: 3, label3d: "Blaze Rod Voxel 3D", desc: "Bâton de Blaze en voxel 3D." },
-        "minecraft:glowstone_dust": { sprite: "rod", depth: 3, label3d: "Glowstone Voxel 3D", desc: "Poudre lumineuse en voxel 3D." },
-        "minecraft:trident": { sprite: "trident", depth: 2, label3d: "Trident Voxel 3D", desc: "Trident marin à trois pointes en voxel 3D." },
-        "minecraft:netherite_block": { blockKey: "netherite_block", depth: 12, label3d: "Bloc Netherite Voxel 3D", desc: "Bloc de Netherite en voxel 3D." },
-        "minecraft:diamond_block": { blockKey: "diamond_block", depth: 12, label3d: "Bloc Diamant Voxel 3D", desc: "Bloc de diamant en voxel 3D." },
-        "minecraft:gold_block": { blockKey: "gold_block", depth: 12, label3d: "Bloc Or Voxel 3D", desc: "Bloc d'or en voxel 3D." },
-        "minecraft:emerald_block": { blockKey: "emerald_block", depth: 12, label3d: "Bloc Émeraude Voxel 3D", desc: "Bloc d'émeraude en voxel 3D." },
-        "minecraft:ancient_debris": { blockKey: "ancient_debris", depth: 12, label3d: "Débris Antiques Voxel 3D", desc: "Débris antiques en voxel 3D." },
-        "minecraft:sand": { blockKey: "sand", depth: 12, label3d: "Sable Voxel 3D", desc: "Bloc de sable en voxel 3D." },
-        "minecraft:red_sand": { blockKey: "red_sand", depth: 12, label3d: "Sable Rouge Voxel 3D", desc: "Bloc de sable rouge en voxel 3D." },
-        "minecraft:obsidian": { blockKey: "obsidian", depth: 12, label3d: "Obsidienne Voxel 3D", desc: "Bloc d'obsidienne en voxel 3D." },
-        "minecraft:crying_obsidian": { blockKey: "crying_obsidian", depth: 12, label3d: "Obsidienne Pleureuse 3D", desc: "Obsidienne pleureuse en voxel 3D." },
-        "minecraft:melon": { blockKey: "melon", depth: 12, label3d: "Pastèque Voxel 3D", desc: "Bloc de pastèque en voxel 3D." }
+      const ITEM_VISUALS = {
+        "minecraft:elytra": { kind: "wings", c1: "#586582", c2: "#9aa8c4", c3: "#2b3242", label3d: "Élytres (ailes)", desc: "Ailes d'élytres : deux membranes articulées et courbées." },
+        "minecraft:netherite_sword": { kind: "sword", c1: "#5c4d6e", c2: "#8f7aa8", c3: "#2d2438", label3d: "Épée en Netherite", desc: "Épée : lame longue biseautée, garde horizontale et poignée." },
+        "minecraft:netherite_pickaxe": { kind: "pickaxe", c1: "#5c4d6e", c2: "#9380ab", c3: "#3a281c", label3d: "Pioche en Netherite", desc: "Pioche : tête courbée à deux pointes et manche vertical." },
+        "minecraft:diamond_pickaxe": { kind: "pickaxe", c1: "#2dd4bf", c2: "#99f6e4", c3: "#422a1d", label3d: "Pioche en diamant", desc: "Pioche en diamant : tête courbée cyan et manche." },
+        "minecraft:netherite_ingot": { kind: "ingot", c1: "#4c3f54", c2: "#8a759c", c3: "#2b2330", label3d: "Lingot de Netherite", desc: "Lingot trapézoïdal sombre aux reflets violets." },
+        "minecraft:iron_ingot": { kind: "ingot", c1: "#cbd5e1", c2: "#f8fafc", c3: "#64748b", label3d: "Lingot de fer", desc: "Lingot métallique gris clair en trapèze." },
+        "minecraft:gold_ingot": { kind: "ingot", c1: "#eab308", c2: "#fef08a", c3: "#a16207", label3d: "Lingot d'or", desc: "Lingot d'or jaune brillant en trapèze." },
+        "minecraft:diamond": { kind: "gem", c1: "#38bdf8", c2: "#bae6fd", c3: "#0284c7", label3d: "Diamant", desc: "Cristal de diamant taillé avec couronne et pointe." },
+        "minecraft:emerald": { kind: "gem", c1: "#22c55e", c2: "#bbf7d0", c3: "#15803d", label3d: "Émeraude", desc: "Gemme d'émeraude verte taillée." },
+        "minecraft:quartz": { kind: "gem", c1: "#e2e8f0", c2: "#ffffff", c3: "#94a3b8", label3d: "Quartz du Nether", desc: "Cristal de quartz clair." },
+        "minecraft:ender_pearl": { kind: "orb", c1: "#0d9488", c2: "#5eead4", c3: "#134e4a", label3d: "Perle de l'Ender", desc: "Sphère sombre de l'Ender avec reflets turquoise." },
+        "minecraft:enchanted_golden_apple": { kind: "apple", c1: "#facc15", c2: "#fef9c3", c3: "#c084fc", label3d: "Pomme dorée enchantée", desc: "Pomme dorée avec éclat violet d'enchantement et feuille." },
+        "minecraft:golden_apple": { kind: "apple", c1: "#eab308", c2: "#fef08a", c3: "#16a34a", label3d: "Pomme en or", desc: "Pomme en or avec tige et feuille verte." },
+        "minecraft:totem_of_undying": { kind: "totem", c1: "#eab308", c2: "#2dd4bf", c3: "#ca8a04", label3d: "Totem d'immortalité", desc: "Totem : tête dorée, bras écartés et torse vert/cyan." },
+        "minecraft:diamond_helmet": { kind: "helmet", c1: "#2dd4bf", c2: "#99f6e4", c3: "#0f766e", label3d: "Casque en diamant", desc: "Casque arrondi en diamant." },
+        "minecraft:netherite_leggings": { kind: "helmet", c1: "#5c4d6e", c2: "#9380ab", c3: "#2d2438", label3d: "Jambières en Netherite", desc: "Pièce d'armure en Netherite." },
+        "minecraft:sugar_cane": { kind: "cane", c1: "#4ade80", c2: "#bbf7d0", c3: "#15803d", label3d: "Canne à sucre", desc: "Tiges segmentées de canne à sucre." },
+        "minecraft:bamboo": { kind: "cane", c1: "#84cc16", c2: "#ecfccb", c3: "#3f6212", label3d: "Bambou", desc: "Tige de bambou segmentée." },
+        "minecraft:pumpkin": { kind: "pumpkin", c1: "#ea580c", c2: "#fdba74", c3: "#15803d", label3d: "Citrouille", desc: "Citrouille côtelée orange avec tige verte." },
+        "minecraft:shulker_box": { kind: "chest", c1: "#a855f7", c2: "#e9d5ff", c3: "#6b21a8", label3d: "Boîte Shulker", desc: "Coffre de stockage violet." },
+        "minecraft:shulker_shell": { kind: "chest", c1: "#9333ea", c2: "#d8b4fe", c3: "#581c87", label3d: "Carapace de Shulker", desc: "Carapace violette de Shulker." },
+        "minecraft:ender_chest": { kind: "chest", c1: "#1e293b", c2: "#2dd4bf", c3: "#0f172a", label3d: "Coffre de l'Ender", desc: "Coffre sombre avec fermoir turquoise." },
+        "minecraft:chest": { kind: "chest", c1: "#b45309", c2: "#fcd34d", c3: "#78350f", label3d: "Coffre", desc: "Coffre en bois avec serrure." },
+        "minecraft:blaze_rod": { kind: "rod", c1: "#f59e0b", c2: "#fef08a", c3: "#b45309", label3d: "Bâton de Blaze", desc: "Bâton incandescent jaune et orange." },
+        "minecraft:glowstone_dust": { kind: "rod", c1: "#fde047", c2: "#fef9c3", c3: "#ca8a04", label3d: "Poudre lumineuse", desc: "Poudre dorée lumineuse." },
+        "minecraft:trident": { kind: "trident", c1: "#2dd4bf", c2: "#ccfbf1", c3: "#0f766e", label3d: "Trident", desc: "Trident à trois pointes." },
+        "minecraft:netherite_block": { kind: "block", c1: "#4c3f54", c2: "#8a759c", c3: "#2b2330", label3d: "Bloc de Netherite", desc: "Bloc cubique de Netherite." },
+        "minecraft:diamond_block": { kind: "block", c1: "#2dd4bf", c2: "#99f6e4", c3: "#0f766e", label3d: "Bloc de diamant", desc: "Bloc cubique de diamant." },
+        "minecraft:gold_block": { kind: "block", c1: "#eab308", c2: "#fef08a", c3: "#a16207", label3d: "Bloc d'or", desc: "Bloc cubique d'or." },
+        "minecraft:emerald_block": { kind: "block", c1: "#22c55e", c2: "#bbf7d0", c3: "#15803d", label3d: "Bloc d'émeraude", desc: "Bloc cubique d'émeraude." },
+        "minecraft:ancient_debris": { kind: "block", c1: "#7c3f28", c2: "#d97706", c3: "#451a03", label3d: "Débris antiques", desc: "Bloc de débris antiques du Nether." },
+        "minecraft:sand": { kind: "block", c1: "#eab308", c2: "#fef08a", c3: "#ca8a04", label3d: "Sable", desc: "Bloc de sable." },
+        "minecraft:red_sand": { kind: "block", c1: "#ea580c", c2: "#fdba74", c3: "#9a3412", label3d: "Sable rouge", desc: "Bloc de sable rouge." },
+        "minecraft:obsidian": { kind: "block", c1: "#312e81", c2: "#818cf8", c3: "#1e1b4b", label3d: "Obsidienne", desc: "Bloc d'obsidienne sombre à reflets violets." },
+        "minecraft:crying_obsidian": { kind: "block", c1: "#4c1d95", c2: "#c084fc", c3: "#2e1065", label3d: "Obsidienne pleureuse", desc: "Obsidienne avec cristaux violets." },
+        "minecraft:melon": { kind: "block", c1: "#16a34a", c2: "#86efac", c3: "#14532d", label3d: "Pastèque", desc: "Bloc de pastèque rayé vert." }
       };
 
       const FULL_CATALOG = [
@@ -917,6 +626,7 @@
       let zoomFactor = 1;
       let panOffset = 0;
       let messages = [];
+      const loadedImgCache = {};
 
       function esc(s) {
         return String(s ?? "")
@@ -964,18 +674,55 @@
         return catalogItems.find((x) => x.id === selectedItemId) || catalogItems[0];
       }
 
-      function inferMeta(item) {
-        if (ITEM_META[item.id]) return ITEM_META[item.id];
+      function inferVisual(item) {
+        if (ITEM_VISUALS[item.id]) return ITEM_VISUALS[item.id];
         const s = (item.id + " " + item.frName).toLowerCase();
-        if (s.includes("elytre") || s.includes("elytra")) return ITEM_META["minecraft:elytra"];
-        if (s.includes("épée") || s.includes("sword")) return ITEM_META["minecraft:netherite_sword"];
-        if (s.includes("pioche") || s.includes("pickaxe")) return ITEM_META["minecraft:diamond_pickaxe"];
-        if (s.includes("lingot") || s.includes("ingot")) return ITEM_META["minecraft:iron_ingot"];
-        if (s.includes("pomme") || s.includes("apple")) return ITEM_META["minecraft:golden_apple"];
-        if (s.includes("canne") || s.includes("cane") || s.includes("bambou")) return ITEM_META["minecraft:sugar_cane"];
-        if (s.includes("citrouille") || s.includes("pumpkin")) return ITEM_META["minecraft:pumpkin"];
-        if (s.includes("coffre") || s.includes("chest") || s.includes("shulker")) return ITEM_META["minecraft:shulker_box"];
-        return { blockKey: "netherite_block", depth: 12, label3d: "Bloc Voxel 3D", desc: `${item.frName} (${item.id}) : objet en voxel 3D.` };
+        if (s.includes("elytre") || s.includes("elytra")) return ITEM_VISUALS["minecraft:elytra"];
+        if (s.includes("épée") || s.includes("sword")) return ITEM_VISUALS["minecraft:netherite_sword"];
+        if (s.includes("pioche") || s.includes("pickaxe")) return ITEM_VISUALS["minecraft:diamond_pickaxe"];
+        if (s.includes("lingot") || s.includes("ingot")) return ITEM_VISUALS["minecraft:iron_ingot"];
+        if (s.includes("pomme") || s.includes("apple")) return ITEM_VISUALS["minecraft:golden_apple"];
+        if (s.includes("canne") || s.includes("cane") || s.includes("bambou")) return ITEM_VISUALS["minecraft:sugar_cane"];
+        if (s.includes("citrouille") || s.includes("pumpkin")) return ITEM_VISUALS["minecraft:pumpkin"];
+        if (s.includes("coffre") || s.includes("chest") || s.includes("shulker")) return ITEM_VISUALS["minecraft:shulker_box"];
+        return { kind: "block", c1: "#64748b", c2: "#cbd5e1", c3: "#334155", label3d: "Bloc 3D", desc: `${item.frName} (${item.id}).` };
+      }
+
+      function candidateTextureUrls(itemId) {
+        const slug = itemId.replace(/^minecraft:/, "");
+        const list = [];
+        if (TEXTURE_PATHS[itemId]) list.push(TEXTURE_PATHS[itemId]);
+        list.push(`textures/item/${slug}.png`);
+        list.push(`textures/block/${slug}.png`);
+        return list;
+      }
+
+      function ensureTextureImage(itemId, onDone) {
+        const urls = candidateTextureUrls(itemId);
+        let idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) {
+            onDone(null, null);
+            return;
+          }
+          const url = urls[idx++];
+          if (loadedImgCache[url]) {
+            if (loadedImgCache[url].ok) onDone(loadedImgCache[url].img, url);
+            else tryNext();
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            loadedImgCache[url] = { ok: true, img };
+            onDone(img, url);
+          };
+          img.onerror = () => {
+            loadedImgCache[url] = { ok: false, img: null };
+            tryNext();
+          };
+          img.src = url;
+        }
+        tryNext();
       }
 
       function openItemShowcase(itemId) {
@@ -994,7 +741,7 @@
         const item = getSelectedItem();
         if (!item) return;
 
-        const meta = inferMeta(item);
+        const vis = inferVisual(item);
         const margin = item.sellPrice - item.buyPrice;
         const roi = item.buyPrice > 0 ? (margin / item.buyPrice) * 100 : 0;
         const maxQty = item.buyPrice > 0 ? Math.floor(budget / item.buyPrice) : 0;
@@ -1007,13 +754,28 @@
           ? `<span class="badge badge-flip">RENTABLE • +${fmt(margin)}/u (+${roi.toFixed(1)}%) • Profit ${fmt(totalProfit)}</span>`
           : `<span class="badge badge-crash">PAS RENTABLE • ${fmt(margin)}/u (${roi.toFixed(1)}%)</span>`;
 
-        document.getElementById("shape-3d-label").textContent = meta.label3d;
+        document.getElementById("shape-3d-label").textContent = vis.label3d;
         document.getElementById("item-description-text").innerHTML =
-          `<strong>Description :</strong> ${esc(meta.desc)}<br>` +
+          `<strong>Description :</strong> ${esc(vis.desc)}<br>` +
           `<span class="muted-sm mono">Order: ${fmt(item.buyPrice)} • Hôtel Vente: ${fmt(item.sellPrice)} • Qté max budget: ${fmt(maxQty)}</span>`;
 
+        const imgEl = document.getElementById("item-texture-img");
+        const statusEl = document.getElementById("texture-status-text");
+        ensureTextureImage(item.id, (img, url) => {
+          if (img && url) {
+            imgEl.src = url;
+            imgEl.style.opacity = "1";
+            statusEl.textContent = `PNG chargé : ${url}`;
+          } else {
+            imgEl.removeAttribute("src");
+            imgEl.style.opacity = "0.35";
+            statusEl.textContent = "Absent du ZIP (rendu 3D actif)";
+          }
+          draw3dItem(vis, img);
+        });
+
         drawPriceHistoryChart(item);
-        drawVoxel3dItem(meta);
+        draw3dItem(vis, null);
       }
 
       function drawPriceHistoryChart(item) {
@@ -1112,85 +874,93 @@
         pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.6; ctx.stroke(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
       }
 
-      function shadeHex(hex, factor) {
-        const clean = hex.replace("#", "");
-        const num = parseInt(clean, 16);
-        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
-        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
-        const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
-        return `rgb(${r},${g},${b})`;
-      }
-
-      function addVoxel(faces, gx, gy, gz, vSize, hexColor) {
-        const x0 = gx * vSize, y0 = gy * vSize, z0 = gz * vSize;
-        const x1 = x0 + vSize, y1 = y0 + vSize, z1 = z0 + vSize;
+      function addBox3(faces, x0, y0, z0, x1, y1, z1, colors) {
         faces.push(
-          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c: shadeHex(hexColor, 1.0) },
-          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], c: shadeHex(hexColor, 0.72) },
-          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], c: shadeHex(hexColor, 0.88) },
-          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], c: shadeHex(hexColor, 0.80) },
-          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], c: shadeHex(hexColor, 1.12) },
-          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], c: shadeHex(hexColor, 0.62) }
+          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], fill: colors.front || colors.c1 },
+          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], fill: colors.back || colors.c3 },
+          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], fill: colors.left || colors.c2 },
+          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], fill: colors.right || colors.c1 },
+          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], fill: colors.top || colors.c2 },
+          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], fill: colors.bottom || colors.c3 }
         );
       }
 
-      function drawVoxel3dItem(meta) {
+      function draw3dItem(vis, texImg) {
         const canvas = document.getElementById("item-3d-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        const cx = w / 2, cy = h / 2 + 4;
-        const faces = [];
-
-        if (meta.blockKey && BLOCK_SPRITES[meta.blockKey]) {
-          const grid = BLOCK_SPRITES[meta.blockKey];
-          const vSize = 0.14;
-          const half = 8;
-          for (let y = 0; y < 16; y++) {
-            for (let x = 0; x < 16; x++) {
-              const col = PALETTE[grid[y][x]];
-              if (!col) continue;
-              const isEdge = x === 0 || y === 0 || x === 15 || y === 15;
-              const zMin = isEdge ? -half : -half + 1;
-              const zMax = isEdge ? half : half - 1;
-              addVoxel(faces, x - half, y - half, zMin, vSize, col);
-              addVoxel(faces, x - half, y - half, zMax, vSize, col);
-              if (isEdge) {
-                for (let z = -half + 1; z < half; z += 2) {
-                  addVoxel(faces, x - half, y - half, z, vSize * 2, col);
-                }
-              }
-            }
-          }
-        } else {
-          const grid = SPRITES_16[meta.sprite] || SPRITES_16.gem_diamond;
-          const vSize = 0.14;
-          const half = 8;
-          const zHalf = Math.max(1, Math.round((meta.depth || 2) / 2));
-          for (let y = 0; y < 16; y++) {
-            for (let x = 0; x < 16; x++) {
-              const col = PALETTE[grid[y][x]];
-              if (!col) continue;
-              for (let z = -zHalf; z < zHalf; z++) {
-                addVoxel(faces, x - half, y - half, z, vSize, col);
-              }
-            }
-          }
+        if (texImg) {
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(Math.sin(rotYaw) * 0.14);
+          ctx.imageSmoothingEnabled = false;
+          const size = 148;
+          ctx.drawImage(texImg, -size / 2, -size / 2, size, size);
+          ctx.restore();
+          return;
         }
 
-        const scale = 68;
+        const cx = w / 2, cy = h / 2 + 4, scale = 58;
+        const faces = [];
+
+        if (vis.kind === "wings") {
+          addBox3(faces, -1.05, -0.55, -0.06, -0.08, 0.55, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, 0.08, -0.55, -0.06, 1.05, 0.55, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.08, -0.35, -0.1, 0.08, 0.35, 0.12, { front: vis.c2, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "sword") {
+          addBox3(faces, -0.11, -1.05, -0.05, 0.11, 0.25, 0.05, { front: vis.c2, top: vis.c2, back: vis.c1 });
+          addBox3(faces, -0.45, 0.22, -0.08, 0.45, 0.38, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.1, 0.38, -0.06, 0.1, 0.95, 0.06, { front: vis.c3, top: vis.c1, back: vis.c3 });
+        } else if (vis.kind === "pickaxe") {
+          addBox3(faces, -0.09, -0.55, -0.06, 0.09, 0.95, 0.06, { front: vis.c3, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.78, -0.75, -0.08, 0.78, -0.55, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "ingot") {
+          addBox3(faces, -0.72, -0.32, -0.28, 0.72, 0.32, 0.28, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "gem") {
+          addBox3(faces, -0.48, -0.52, -0.32, 0.48, 0.08, 0.32, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.28, 0.08, -0.22, 0.28, 0.62, 0.22, { front: vis.c3, top: vis.c1, back: vis.c3 });
+        } else if (vis.kind === "apple") {
+          addBox3(faces, -0.52, -0.42, -0.42, 0.52, 0.56, 0.42, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.06, -0.75, -0.06, 0.08, -0.42, 0.08, { front: vis.c3, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "totem") {
+          addBox3(faces, -0.32, -0.82, -0.22, 0.32, -0.26, 0.22, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.36, -0.26, -0.22, 0.36, 0.72, 0.22, { front: vis.c2, top: vis.c1, back: vis.c3 });
+          addBox3(faces, -0.72, -0.15, -0.16, 0.72, 0.15, 0.16, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "helmet") {
+          addBox3(faces, -0.54, -0.58, -0.54, 0.54, 0.38, 0.54, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "cane") {
+          addBox3(faces, -0.34, -0.85, -0.14, -0.08, 0.85, 0.14, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, 0.08, -0.55, -0.14, 0.34, 0.85, 0.14, { front: vis.c2, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "pumpkin") {
+          addBox3(faces, -0.62, -0.52, -0.62, 0.62, 0.62, 0.62, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.1, -0.82, -0.1, 0.1, -0.52, 0.1, { front: vis.c3, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "chest") {
+          addBox3(faces, -0.62, -0.52, -0.52, 0.62, 0.56, 0.52, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.12, -0.05, 0.48, 0.12, 0.22, 0.6, { front: vis.c2, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "rod") {
+          addBox3(faces, -0.14, -0.85, -0.14, 0.14, 0.85, 0.14, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else if (vis.kind === "trident") {
+          addBox3(faces, -0.08, -0.25, -0.08, 0.08, 0.95, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.52, -0.45, -0.08, 0.52, -0.25, 0.08, { front: vis.c2, top: vis.c2, back: vis.c3 });
+          addBox3(faces, -0.52, -0.85, -0.08, -0.34, -0.45, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+          addBox3(faces, 0.34, -0.85, -0.08, 0.52, -0.45, 0.08, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        } else {
+          addBox3(faces, -0.65, -0.65, -0.65, 0.65, 0.65, 0.65, { front: vis.c1, top: vis.c2, back: vis.c3 });
+        }
+
         const projected = faces.map((f) => {
           const pts3 = f.pts.map(([x, y, z]) => p3(x, y, z, cx, cy, scale));
           const depth = pts3.reduce((acc, q) => acc + q.depth, 0) / pts3.length;
-          return { pts3, depth, c: f.c };
+          return { pts3, depth, fill: f.fill };
         });
         projected.sort((a, b) => a.depth - b.depth);
-        projected.forEach((p) => poly3(ctx, p.pts3, p.c, "rgba(0,0,0,0.28)"));
+        projected.forEach((p) => poly3(ctx, p.pts3, p.fill, "rgba(0,0,0,0.45)"));
       }
 
       function buildAiAnswer(rawText) {
@@ -1255,9 +1025,6 @@
       }
 
       function computeItems(tick) {
-        if (!Array.isArray(catalogItems) || catalogItems.length === 0) {
-          catalogItems = FULL_CATALOG.map((x) => ({ ...x }));
-        }
         return catalogItems.map((it, idx) => {
           let sellPrice = it.sellPrice;
           if (tick) {
@@ -1316,8 +1083,16 @@
               ? `<span class="muted-sm">• 0.0%</span>`
               : `<span class="${it.deltaPct > 0 ? "green" : "red"}">${it.deltaPct > 0 ? "▲ +" : "▼ "}${it.deltaPct.toFixed(1)}%</span>`;
 
+            const fallbackTex = TEXTURE_PATHS[it.id] || `textures/block/${it.id.replace(/^minecraft:/, "")}.png`;
+
             return `<tr data-item="${esc(it.id)}">
-              <td><button type="button" class="item-name-btn" data-open-item="${esc(it.id)}">${esc(it.frName)}</button> <span class="muted-sm mono">(${esc(it.id)})</span></td>
+              <td>
+                <button type="button" class="item-name-btn" data-open-item="${esc(it.id)}">
+                  <img class="mc-row-icon" src="${esc(fallbackTex)}" alt="" onerror="this.style.display='none'" />
+                  ${esc(it.frName)}
+                </button>
+                <span class="muted-sm mono">(${esc(it.id)})</span>
+              </td>
               <td class="mono">${fmt(it.buyPrice)}</td>
               <td class="mono">${fmt(it.sellPrice)}</td>
               <td class="mono">${fluxText}</td>
@@ -1402,7 +1177,11 @@
         if (rot3dEnabled && !dragging3d) {
           rotYaw += 0.025;
           const item = getSelectedItem();
-          if (item) drawVoxel3dItem(inferMeta(item));
+          if (item) {
+            const urls = candidateTextureUrls(item.id);
+            const foundUrl = urls.find((u) => loadedImgCache[u] && loadedImgCache[u].ok);
+            draw3dItem(inferVisual(item), foundUrl ? loadedImgCache[foundUrl].img : null);
+          }
         }
       }, 40);
 
