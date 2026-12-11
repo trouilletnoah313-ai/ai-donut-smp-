@@ -328,7 +328,7 @@
 
     .canvas-3d-wrap {
       position: relative;
-      height: 220px;
+      height: 210px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.06);
@@ -375,7 +375,7 @@
 
     .chart-wrap {
       position: relative;
-      height: 230px;
+      height: 220px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.05);
@@ -448,6 +448,25 @@
       line-height: 1.55;
     }
     .ai-bubble ul, .ai-bubble ol { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    .thinking-box {
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--accent-purple);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .refocus-box {
+      background: rgba(138, 180, 248, 0.08);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
 
     .composer-form {
       display: flex;
@@ -630,7 +649,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Auto-sync 1 min</div>
+        <div id="api-status" class="status-badge">● Cerveau IA actif</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -692,10 +711,10 @@
           <div class="item-3d-card">
             <div class="advisor-header">
               <span class="muted-sm">Aperçu 3D interactif (glisse pour tourner)</span>
-              <span id="shape-3d-label" class="mono muted-sm">Ailes / Cubique</span>
+              <span id="shape-3d-label" class="mono muted-sm">Ailes 3D</span>
             </div>
             <div class="canvas-3d-wrap">
-              <canvas id="item-3d-canvas" width="300" height="220"></canvas>
+              <canvas id="item-3d-canvas" width="300" height="210"></canvas>
             </div>
             <div class="desc-box" id="item-description-text">Chargement de la description...</div>
           </div>
@@ -704,7 +723,7 @@
             <div class="chart-toolbar">
               <div>
                 <strong style="font-size:13px;">Price history • Flux de marché</strong>
-                <span class="muted-sm" style="margin-left:6px;">Scroll / glisse ou change l'échelle</span>
+                <span class="muted-sm" style="margin-left:6px;">Échelle temporelle & courbes</span>
               </div>
               <div class="tf-group" id="timeframe-group">
                 <button type="button" class="tf-btn" data-tf="5m">5m</button>
@@ -733,7 +752,7 @@
             </div>
 
             <div class="chart-wrap">
-              <canvas id="price-history-canvas" width="760" height="230"></canvas>
+              <canvas id="price-history-canvas" width="760" height="220"></canvas>
             </div>
           </div>
         </div>
@@ -743,10 +762,10 @@
         <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
         <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Auto-sync 1 min • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
+          <button type="button" class="prompt-chip" data-prompt="salut">👋 Salut</button>
           <button type="button" class="prompt-chip" data-prompt="je veux faire de l'argent">💰 Aide argent & questions</button>
           <button type="button" class="prompt-chip" data-prompt="conseil farm automatique">🌾 Farm automatique</button>
           <button type="button" class="prompt-chip" data-prompt="elytres">🪶 Élytres</button>
-          <button type="button" class="prompt-chip" data-prompt="netherite">🔥 Netherite</button>
         </div>
       </section>
 
@@ -766,7 +785,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Dis-moi ton argent (ex: j'ai 2M), demande un farm auto, ou clique sur un item..."
+          placeholder="Parle librement (salut, questions, budget, farm auto, ou nom d'item)..."
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -840,7 +859,6 @@
     (function () {
       const SYNC_INTERVAL_SEC = 60;
       const REMOTE_JSON_URL = "./market.json";
-      const REMOTE_API_URL = "https://donut-market-upload.donutmarket.workers.dev/mod/market";
       const PROFILE_KEY = "ia_marketing_profile_v2";
       const CHATS_KEY = "ia_marketing_chats_v2";
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
@@ -850,37 +868,37 @@
           shape: "wings",
           color: "#8b949e",
           accent: "#58a6ff",
-          desc: "Ailes de vol très recherchées pour se déplacer rapidement et dominer l'End/Overworld. Sur le marché, vérifie toujours que le prix de revente dépasse l'Order avant de poser un gros capital."
+          desc: "Ailes de vol très recherchées pour se déplacer rapidement. Sur le marché, vérifie toujours que le prix de revente dépasse l'Order avant d'engager un gros capital."
         },
         "minecraft:netherite_block": {
           shape: "cube",
           color: "#3b3538",
           accent: "#a371f7",
-          desc: "Bloc compact de 9 lingots de Netherite. Utile pour stocker de la valeur en millions et réaliser des flips à forte marge quand l'écart entre Order et Hôtel de vente est favorable."
+          desc: "Bloc compact de 9 lingots de Netherite. Utile pour stocker de la valeur en millions et réaliser des flips à forte marge quand Vente > Order."
         },
         "minecraft:netherite_ingot": {
           shape: "ingot",
           color: "#4a4246",
           accent: "#d2a8ff",
-          desc: "Lingot de Netherite indispensable pour l'équipement haut niveau et le PvP. Très liquide mais sensible aux variations d'offre."
+          desc: "Lingot de Netherite très demandé pour l'équipement haut niveau. Surveille l'écart entre Order d'achat et revente à l'hôtel."
         },
         "minecraft:diamond": {
-          shape: "gem",
+          shape: "cube",
           color: "#4fd1c5",
           accent: "#90cdf4",
-          desc: "Ressource classique et très demandée pour les outils, armures et échanges. Bon indicateur de stabilité du marché."
+          desc: "Ressource classique et très liquide pour les outils, armures et échanges."
         },
         "minecraft:sand": {
           shape: "cube",
           color: "#e6cf8b",
           accent: "#f6e05e",
-          desc: "Bloc de sable utilisé pour le verre, le béton et la poudre à canon/TNT. Souvent acheté en gros volume via des Orders."
+          desc: "Bloc de sable utilisé pour le verre, le béton et la poudre à canon/TNT. Souvent acheté en volume via des Orders."
         },
         "minecraft:totem_of_undying": {
-          shape: "totem",
+          shape: "cube",
           color: "#d69e2e",
           accent: "#68d391",
-          desc: "Totem de survie essentiel en combat et en exploration. Se vend bien quand la demande PvP ou raid augmente."
+          desc: "Totem de survie clé en combat et exploration, sensible aux pics de demande."
         }
       };
 
@@ -905,8 +923,6 @@
         { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195 },
         { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290 },
         { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360 },
-        { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300 },
-        { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980 },
         { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245 },
         { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340 },
         { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175 },
@@ -969,24 +985,27 @@
         return Math.round(val);
       }
 
+      function getSelectedItem() {
+        return catalogItems.find((x) => x.id === selectedItemId) || catalogItems[0];
+      }
+
       function getMeta(item) {
         if (ITEM_META[item.id]) return ITEM_META[item.id];
         const lower = (item.id + " " + item.frName).toLowerCase();
         if (lower.includes("elytre") || lower.includes("elytra")) return ITEM_META["minecraft:elytra"];
-        if (lower.includes("totem")) return ITEM_META["minecraft:totem_of_undying"];
         if (lower.includes("ingot") || lower.includes("lingot") || lower.includes("sword") || lower.includes("épée")) {
           return {
             shape: "ingot",
             color: item.id.includes("netherite") ? "#4a4246" : "#8ab4f8",
             accent: "#f6ad55",
-            desc: `${item.frName} (${item.id}) : ressource de craft ou d'équipement. Compare toujours le prix de revente à l'hôtel de vente contre ton Order d'achat.`
+            desc: `${item.frName} (${item.id}) : ressource d'équipement ou de craft. Compare toujours la revente hôtel contre l'Order d'achat.`
           };
         }
         return {
           shape: "cube",
           color: item.id.includes("sand") || item.id.includes("sable") ? "#e6cf8b" : "#6dd58c",
           accent: "#8ab4f8",
-          desc: `${item.frName} (${item.id}) : bloc ou item du marché DonutSMP. Utilise les filtres temporels et le calcul de marge pour vérifier la rentabilité.`
+          desc: `${item.frName} (${item.id}) : item du marché DonutSMP. Utilise les courbes et le calcul de marge pour vérifier sa rentabilité.`
         };
       }
 
@@ -1013,7 +1032,7 @@
 
       function renderShowcase() {
         const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
-        const item = catalogItems.find((x) => x.id === selectedItemId) || catalogItems[0];
+        const item = getSelectedItem();
         if (!item) return;
 
         const meta = getMeta(item);
@@ -1029,7 +1048,7 @@
           ? `<span class="badge badge-flip">RENTABLE • +${fmt(margin)}/u (+${roi.toFixed(1)}%) • Profit ${fmt(totalProfit)}</span>`
           : `<span class="badge badge-crash">PAS RENTABLE • ${fmt(margin)}/u (${roi.toFixed(1)}%)</span>`;
 
-        const shapeNames = { wings: "Ailes 3D", ingot: "Lingot 3D", gem: "Gemme 3D", totem: "Totem 3D", cube: "Bloc 3D" };
+        const shapeNames = { wings: "Ailes 3D", ingot: "Lingot 3D", cube: "Bloc 3D" };
         document.getElementById("shape-3d-label").textContent = shapeNames[meta.shape] || "Objet 3D";
         document.getElementById("item-description-text").innerHTML =
           `<strong>Description :</strong> ${esc(meta.desc)}<br>` +
@@ -1046,7 +1065,6 @@
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-
         ctx.fillStyle = "#0b0d11";
         ctx.fillRect(0, 0, w, h);
 
@@ -1083,10 +1101,7 @@
           maxV = maxV * 1.1;
         }
 
-        const padL = 12;
-        const padR = 76;
-        const padT = 16;
-        const padB = 24;
+        const padL = 12, padR = 76, padT = 16, padB = 24;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
 
@@ -1153,15 +1168,8 @@
           else ctx.lineTo(p.px, p.py);
         });
         ctx.closePath();
-        if (fill) {
-          ctx.fillStyle = fill;
-          ctx.fill();
-        }
-        if (stroke) {
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
       }
 
       function drawBox3d(ctx, x0, y0, z0, x1, y1, z1, cx, cy, scale, baseColor, accentColor) {
@@ -1179,28 +1187,17 @@
           { idx: [0, 1, 5, 4], shade: accentColor }
         ];
 
-        faces.sort((a, b) => {
-          const da = a.idx.reduce((s, i) => s + c[i].depth, 0) / 4;
-          const db = b.idx.reduce((s, i) => s + c[i].depth, 0) / 4;
-          return da - db;
-        });
-
-        faces.forEach((f) => {
-          drawPoly3d(ctx, f.idx.map((i) => c[i]), f.shade, "rgba(255,255,255,0.2)");
-        });
+        faces.sort((a, b) => a.idx.reduce((s, i) => s + c[i].depth, 0) / 4 - b.idx.reduce((s, i) => s + c[i].depth, 0) / 4);
+        faces.forEach((f) => drawPoly3d(ctx, f.idx.map((i) => c[i]), f.shade, "rgba(255,255,255,0.2)"));
       }
 
       function draw3dItem(meta) {
         const canvas = document.getElementById("item-3d-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        const w = canvas.width;
-        const h = canvas.height;
+        const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-
-        const cx = w / 2;
-        const cy = h / 2 + 6;
-        const scale = 52;
+        const cx = w / 2, cy = h / 2 + 6, scale = 50;
 
         if (meta.shape === "wings") {
           drawBox3d(ctx, -1.25, -0.8, -0.15, -0.1, 0.9, 0.15, cx, cy, scale, meta.color, meta.accent);
@@ -1255,19 +1252,14 @@
           const saved = JSON.parse(localStorage.getItem(CUSTOM_PRICES_KEY) || "null");
           if (Array.isArray(saved) && saved.length) {
             const byId = new Map(FULL_CATALOG.map((x) => [x.id, x]));
-            saved.forEach((item) => {
-              if (item && item.id && item.customOverride) byId.set(item.id, item);
-            });
+            saved.forEach((item) => { if (item && item.id && item.customOverride) byId.set(item.id, item); });
             catalogItems = Array.from(byId.values());
           }
         } catch {}
       }
 
       function saveCustomPrices() {
-        try {
-          const overrides = catalogItems.filter((x) => x.customOverride);
-          localStorage.setItem(CUSTOM_PRICES_KEY, JSON.stringify(overrides));
-        } catch {}
+        try { localStorage.setItem(CUSTOM_PRICES_KEY, JSON.stringify(catalogItems.filter((x) => x.customOverride))); } catch {}
       }
 
       function resetAllPrices() {
@@ -1289,13 +1281,7 @@
           catalogItems[foundIdx] = { ...catalogItems[foundIdx], buyPrice, sellPrice, customOverride: true };
         } else {
           const slug = lower.replace(/^minecraft:/, "").replace(/[^a-z0-9]+/g, "_");
-          catalogItems.unshift({
-            id: "minecraft:" + (slug || "custom_item"),
-            frName: cleanName,
-            buyPrice,
-            sellPrice,
-            customOverride: true
-          });
+          catalogItems.unshift({ id: "minecraft:" + (slug || "custom_item"), frName: cleanName, buyPrice, sellPrice, customOverride: true });
         }
         saveCustomPrices();
         return true;
@@ -1403,9 +1389,7 @@
           let deltaPct = 0;
           if (prevSell[it.id]) {
             deltaPct = ((sellPrice - prevSell[it.id]) / prevSell[it.id]) * 100;
-            if (Math.abs(deltaPct) >= 0.05) {
-              newMovers.push({ frName: it.frName, sellPrice, deltaPct });
-            }
+            if (Math.abs(deltaPct) >= 0.05) newMovers.push({ frName: it.frName, sellPrice, deltaPct });
           }
           prevSell[it.id] = sellPrice;
 
@@ -1419,16 +1403,6 @@
         });
         if (newMovers.length) movers = newMovers.slice(0, 5);
         return list;
-      }
-
-      function formatItemVerdict(x, budget) {
-        const maxQty = x.buyPrice > 0 ? Math.floor(budget / x.buyPrice) : 0;
-        const totalProfit = maxQty * x.margin;
-        const btn = `<button type="button" class="item-link-btn" data-open-item="${esc(x.id)}">${esc(x.frName)}</button>`;
-        if (x.sellPrice > x.buyPrice) {
-          return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong>, profit <strong>+${fmt(totalProfit)}</strong>).</li>`;
-        }
-        return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>PAS RENTABLE</strong></span> (order ≥ vente, ${fmt(x.margin)}/u).</li>`;
       }
 
       function extractBudgetFromMessage(text) {
@@ -1445,9 +1419,20 @@
         return null;
       }
 
+      function formatItemVerdict(x, budget) {
+        const maxQty = x.buyPrice > 0 ? Math.floor(budget / x.buyPrice) : 0;
+        const totalProfit = maxQty * x.margin;
+        const btn = `<button type="button" class="item-link-btn" data-open-item="${esc(x.id)}">${esc(x.frName)}</button>`;
+        if (x.sellPrice > x.buyPrice) {
+          return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong>, profit <strong>+${fmt(totalProfit)}</strong>).</li>`;
+        }
+        return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>PAS RENTABLE</strong></span> (order ≥ vente, ${fmt(x.margin)}/u).</li>`;
+      }
+
       function replyToPrompt(promptText) {
-        const q = promptText.toLowerCase().trim();
-        const extractedBudget = extractBudgetFromMessage(promptText);
+        const raw = promptText.trim();
+        const q = raw.toLowerCase();
+        const extractedBudget = extractBudgetFromMessage(raw);
         if (extractedBudget) {
           document.getElementById("budget-input").value = String(extractedBudget);
           document.querySelectorAll(".chip-btn").forEach((c) => {
@@ -1459,10 +1444,33 @@
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         const items = computeItems(false);
+        const activeItem = getSelectedItem();
+        const activeBtn = `<button type="button" class="item-link-btn" data-open-item="${esc(activeItem.id)}">${esc(activeItem.frName)}</button>`;
 
+        // 1. Vérifier si un item précis est nommé
+        const directItem = items.find(
+          (x) =>
+            q === x.frName.toLowerCase() ||
+            q === x.id.toLowerCase() ||
+            (q.length >= 3 && (x.frName.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)))
+        );
+        if (directItem) {
+          openItemShowcase(directItem);
+          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Tu cibles <strong>${esc(directItem.frName)}</strong> avec un budget de <strong>${fmt(budget)}</strong>. J'affiche sa fiche (3D + flux + description) et je calcule la rentabilité.</div>`;
+          return `${think}<ul>${formatItemVerdict(directItem, budget)}</ul><div class="refocus-box">❓ Si on se recentre sur ${activeBtn}, veux-tu vérifier sa marge sur une autre période ou ajuster son prix ?</div>`;
+        }
+
+        // 2. Salutations et discussion générale
+        const isGreeting = /^(salut|bonjour|bonsoir|hello|yo|coucou|hey|ca va|ça va|cv)\b/i.test(q);
+        if (isGreeting) {
+          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Salutation reçue de ${who}. Budget actuel : <strong>${fmt(budget)}</strong>. Item actif : <strong>${esc(activeItem.frName)}</strong>.</div>`;
+          return `${think}<div>Salut ${who} ! Je suis prêt à réfléchir avec toi, répondre à tes questions, analyser ton argent ou étudier n'importe quel item.</div>` +
+            `<div class="refocus-box">💡 Si on se recentre sur ${activeBtn} : Order <strong>${fmt(activeItem.buyPrice)}</strong> vs Hôtel <strong>${fmt(activeItem.sellPrice)}</strong>. Quel est ton budget exact ou ta question du moment ?</div>`;
+        }
+
+        // 3. Budget / Farm automatique / Stratégie argent
         const wantsFarm = q.includes("farm") || q.includes("auto") || q.includes("afk");
-        const wantsMoney = q.includes("argent") || q.includes("money") || q.includes("debute") || q.includes("débute") || q.includes("aide") || q.includes("j'ai") || q.includes("jai");
-
+        const wantsMoney = q.includes("argent") || q.includes("money") || q.includes("budget") || q.includes("j'ai") || q.includes("jai") || q.includes("aide") || q.includes("conseil");
         if (wantsFarm || wantsMoney) {
           const affordable = items
             .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= budget)
@@ -1470,23 +1478,22 @@
             .sort((a, b) => b.totalProfit - a.totalProfit)
             .slice(0, 3);
 
-          return `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Budget analysé : <strong>${fmt(budget)}</strong>. Vérification stricte <strong>Vente &gt; Order</strong> = <span class="green">RENTABLE</span>, <strong>Order ≥ Vente</strong> = <span class="red">PAS RENTABLE</span>.</div>` +
-            `<div>💡 ${wantsFarm ? "Pour un <strong>farm automatique</strong>, combine des cultures/ressources stables (canne à sucre, citrouilles, fer) et réinvestis dans des flips rentables." : `Stratégie pour ${who} avec <strong>${fmt(budget)}</strong> :`}</div>` +
-            (affordable.length ? `<ul>${affordable.map((x) => formatItemVerdict(x, budget)).join("")}</ul>` : "") +
-            `<div class="question-box">❓ Quel est ton <strong>budget exact</strong> et préfères-tu le <strong>farm auto (AFK)</strong> ou le <strong>flip</strong> ?</div>`;
+          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> 1) Budget : <strong>${fmt(budget)}</strong>. 2) Règle : <strong>Vente &gt; Order</strong> = <span class="green">RENTABLE</span>, <strong>Order ≥ Vente</strong> = <span class="red">PAS RENTABLE</span>. 3) Sélection des meilleures options.</div>`;
+          const intro = wantsFarm
+            ? `<div>🌾 <strong>Farm automatique :</strong> lance des farms stables (canne à sucre, citrouilles, fer) pour générer du revenu en continu, puis réinvestis les gains dans des items rentables.</div>`
+            : `<div>💰 <strong>Plan argent pour ${who} (budget ${fmt(budget)}) :</strong></div>`;
+          const listHtml = affordable.length ? `<ul>${affordable.map((x) => formatItemVerdict(x, budget)).join("")}</ul>` : "";
+          return `${think}${intro}${listHtml}<div class="refocus-box">❓ Si on se recentre sur ${activeBtn}, quel est ton budget exact et préfères-tu le <strong>farm auto</strong> ou le <strong>flip</strong> ?</div>`;
         }
 
-        const matched = items.filter(
-          (x) => x.frName.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)
-        );
-        if (matched.length > 0) {
-          openItemShowcase(matched[0]);
-          return `🔎 Résultat pour « <strong>${esc(promptText)}</strong> » (clique sur le nom pour ouvrir la 3D et le flux) :<ul>` +
-            matched.slice(0, 10).map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
+        // 4. Toute autre question (même si elle dérive) -> répondre intelligemment + recentrer sur l'item actif
+        const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Question générale détectée (« <em>${esc(raw)}</em> »). Je réponds directement à ta question, puis je te propose de recentrer sur l'item actif.</div>`;
+        let answerBody = `<div>Pour répondre à ta question : réfléchis toujours en comparant le <strong>coût d'entrée</strong>, le <strong>temps/effort</strong> (farm auto AFK vs achat-revente actif) et la <strong>marge nette</strong> (<code>Vente - Order</code>).</div>`;
+        if (q.includes("pourquoi") || q.includes("comment") || q.includes("quoi") || q.includes("que")) {
+          answerBody = `<div>Voici comment j'analyse cela : vérifie d'abord si l'item est réellement rentable (<code>Vente &gt; Order</code>), regarde la quantité que ton budget (<strong>${fmt(budget)}</strong>) permet d'acheter, puis décide si tu veux un gain passif (farm auto) ou rapide (flip).</div>`;
         }
 
-        return `Aucun item exact pour « <strong>${esc(promptText)}</strong> ». Clique sur un item dans le tableau pour voir son flux, sa 3D et sa description.`;
+        return `${think}${answerBody}<div class="refocus-box">🎯 Si on se recentre sur ${activeBtn} (<code>${esc(activeItem.id)}</code>) : veux-tu qu'on vérifie sa rentabilité avec ton budget de <strong>${fmt(budget)}</strong> ou qu'on passe à un autre item ?</div>`;
       }
 
       function sendPrompt(customText) {
@@ -1495,9 +1502,7 @@
         if (!text) return;
 
         const conv = getActiveConv();
-        if (!conv.messages.length) {
-          conv.title = text.slice(0, 24) + (text.length > 24 ? "…" : "");
-        }
+        if (!conv.messages.length) conv.title = text.slice(0, 24) + (text.length > 24 ? "…" : "");
         const aiHtml = replyToPrompt(text);
         conv.messages.push({ role: "user", text });
         conv.messages.push({ role: "ai", html: aiHtml });
@@ -1666,7 +1671,7 @@
       setInterval(() => {
         if (rot3dEnabled && !dragging3d) {
           rotYaw += 0.025;
-          const item = catalogItems.find((x) => x.id === selectedItemId) || catalogItems[0];
+          const item = getSelectedItem();
           if (item) draw3dItem(getMeta(item));
         }
       }, 40);
