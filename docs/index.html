@@ -107,7 +107,7 @@
             </div>
             <span id="flux-timer" class="mono muted-sm">Scan suivant dans 15s</span>
           </div>
-          <p id="advisor-text" class="advisor-body">Chargement instantané du flux DonutSMP...</p>
+          <p id="advisor-text" class="advisor-body">Flux DonutSMP actif.</p>
           <div id="flux-ticker" class="flux-ticker"></div>
         </section>
 
@@ -180,7 +180,6 @@
     </div>
   </div>
 
-  <!-- Écran de connexion Google style sombre -->
   <div id="auth-modal" class="google-screen-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="g-login-title">
     <div class="google-screen-wrap">
       <div class="google-login-box">
@@ -199,13 +198,7 @@
         <form id="auth-form" class="google-right-col">
           <div id="g-step-email">
             <div class="floating-field">
-              <input
-                type="text"
-                id="auth-email-input"
-                class="google-underline-input"
-                placeholder=" "
-                autocomplete="username"
-              />
+              <input type="text" id="auth-email-input" class="google-underline-input" placeholder=" " autocomplete="username" />
               <label for="auth-email-input">Adresse e-mail ou téléphone</label>
             </div>
             <div class="google-links-row">
@@ -219,13 +212,7 @@
               <button type="button" id="g-back-email-btn" class="link-action">Changer</button>
             </div>
             <div class="floating-field">
-              <input
-                type="text"
-                id="auth-name-input"
-                class="google-underline-input"
-                placeholder=" "
-                maxlength="40"
-              />
+              <input type="text" id="auth-name-input" class="google-underline-input" placeholder=" " maxlength="40" />
               <label for="auth-name-input">Ton nom (retenu par l'IA)</label>
             </div>
           </div>
