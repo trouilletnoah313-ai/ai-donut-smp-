@@ -539,10 +539,10 @@
         <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
         <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
+          <button type="button" class="prompt-chip" data-prompt="je debute comment faire de l'argent">🚀 Conseils débutant</button>
           <button type="button" class="prompt-chip" data-prompt="sable">🏖️ Tous les items sable</button>
           <button type="button" class="prompt-chip" data-prompt="diamant">💎 Diamant</button>
           <button type="button" class="prompt-chip" data-prompt="meilleur flip">⚡ Meilleur flip</button>
-          <button type="button" class="prompt-chip" data-prompt="top 5 roi">📈 Top 5 ROI</button>
         </div>
       </section>
 
@@ -562,7 +562,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Cherche un item (ex: sable, diamant, netherite, élytres, totem, shulker, pioche, plastron...)"
+          placeholder="Demande des conseils (ex: je débute comment faire de l'argent) ou un item (sable, diamant, netherite...)..."
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -749,7 +749,57 @@
         { id: "minecraft:obsidian", frName: "Obsidienne", buyPrice: 1600, sellPrice: 2450 },
         { id: "minecraft:crying_obsidian", frName: "Obsidienne pleureuse", buyPrice: 2800, sellPrice: 4100 },
         { id: "minecraft:glass", frName: "Verre", buyPrice: 220, sellPrice: 340 },
-        { id: "minecraft:tinted_glass", frName: "Verre teinté", buyPrice: 1450, sellPrice: 2150 }
+        { id: "minecraft:tinted_glass", frName: "Verre teinté", buyPrice: 1450, sellPrice: 2150 },
+        { id: "minecraft:iron_sword", frName: "Épée en fer", buyPrice: 3200, sellPrice: 4600 },
+        { id: "minecraft:iron_pickaxe", frName: "Pioche en fer", buyPrice: 4500, sellPrice: 6400 },
+        { id: "minecraft:iron_axe", frName: "Hache en fer", buyPrice: 4300, sellPrice: 6100 },
+        { id: "minecraft:iron_helmet", frName: "Casque en fer", buyPrice: 7200, sellPrice: 6800 },
+        { id: "minecraft:iron_chestplate", frName: "Plastron en fer", buyPrice: 11500, sellPrice: 10800 },
+        { id: "minecraft:golden_sword", frName: "Épée en or", buyPrice: 5200, sellPrice: 7400 },
+        { id: "minecraft:golden_pickaxe", frName: "Pioche en or", buyPrice: 7800, sellPrice: 11200 },
+        { id: "minecraft:golden_apple_block", frName: "Bloc d'or brut", buyPrice: 21500, sellPrice: 31800 },
+        { id: "minecraft:hopper", frName: "Entonnoir", buyPrice: 7600, sellPrice: 11200 },
+        { id: "minecraft:piston", frName: "Piston", buyPrice: 2400, sellPrice: 3500 },
+        { id: "minecraft:sticky_piston", frName: "Piston collant", buyPrice: 4200, sellPrice: 6200 },
+        { id: "minecraft:observer", frName: "Observateur", buyPrice: 3800, sellPrice: 5600 },
+        { id: "minecraft:comparator", frName: "Comparateur", buyPrice: 2900, sellPrice: 4300 },
+        { id: "minecraft:tnt", frName: "TNT", buyPrice: 7800, sellPrice: 11500 },
+        { id: "minecraft:anvils", frName: "Enclume", buyPrice: 44000, sellPrice: 58000 },
+        { id: "minecraft:enchanting_table", frName: "Table d'enchantement", buyPrice: 34000, sellPrice: 46500 },
+        { id: "minecraft:bookshelf", frName: "Bibliothèque", buyPrice: 2100, sellPrice: 3100 },
+        { id: "minecraft:paper", frName: "Papier", buyPrice: 160, sellPrice: 250 },
+        { id: "minecraft:book", frName: "Livre", buyPrice: 540, sellPrice: 820 },
+        { id: "minecraft:leather", frName: "Cuir", buyPrice: 480, sellPrice: 740 },
+        { id: "minecraft:feather", frName: "Plume", buyPrice: 240, sellPrice: 370 },
+        { id: "minecraft:string", frName: "Ficelle", buyPrice: 210, sellPrice: 325 },
+        { id: "minecraft:arrow", frName: "Flèche", buyPrice: 120, sellPrice: 190 },
+        { id: "minecraft:cooked_beef", frName: "Steak", buyPrice: 340, sellPrice: 520 },
+        { id: "minecraft:cooked_porkchop", frName: "Côtelette de porc cuite", buyPrice: 330, sellPrice: 505 },
+        { id: "minecraft:bread", frName: "Pain", buyPrice: 260, sellPrice: 400 },
+        { id: "minecraft:cake", frName: "Gâteau", buyPrice: 1900, sellPrice: 2850 },
+        { id: "minecraft:honey_bottle", frName: "Fiole de miel", buyPrice: 1450, sellPrice: 2200 },
+        { id: "minecraft:honeycomb", frName: "Rayon de miel", buyPrice: 1350, sellPrice: 2050 },
+        { id: "minecraft:bee_nest", frName: "Nid d'abeilles", buyPrice: 16500, sellPrice: 23500 },
+        { id: "minecraft:waxed_copper_block", frName: "Bloc de cuivre ciré", buyPrice: 6400, sellPrice: 9500 },
+        { id: "minecraft:prismarine_shard", frName: "Éclat de prismarine", buyPrice: 780, sellPrice: 1180 },
+        { id: "minecraft:prismarine_crystals", frName: "Cristaux de prismarine", buyPrice: 950, sellPrice: 1450 },
+        { id: "minecraft:sea_lantern", frName: "Lanterne aquatique", buyPrice: 4800, sellPrice: 7100 },
+        { id: "minecraft:sponge", frName: "Éponge", buyPrice: 18500, sellPrice: 26000 },
+        { id: "minecraft:wet_sponge", frName: "Éponge mouillée", buyPrice: 14000, sellPrice: 20000 },
+        { id: "minecraft:end_stone", frName: "Pierre de l'End", buyPrice: 260, sellPrice: 400 },
+        { id: "minecraft:purpur_block", frName: "Bloc de purpur", buyPrice: 420, sellPrice: 640 },
+        { id: "minecraft:chorus_fruit", frName: "Fruit du chorus", buyPrice: 650, sellPrice: 990 },
+        { id: "minecraft:popped_chorus_fruit", frName: "Fruit du chorus éclaté", buyPrice: 780, sellPrice: 1190 },
+        { id: "minecraft:dragon_breath", frName: "Souffle de dragon", buyPrice: 12500, sellPrice: 17800 },
+        { id: "minecraft:phantom_membrane", frName: "Membrane de fantôme", buyPrice: 2900, sellPrice: 4300 },
+        { id: "minecraft:sculk", frName: "Sculk", buyPrice: 920, sellPrice: 1400 },
+        { id: "minecraft:sculk_catalyst", frName: "Catalyseur de sculk", buyPrice: 19500, sellPrice: 27500 },
+        { id: "minecraft:echo_shard", frName: "Éclat d'écho", buyPrice: 24000, sellPrice: 33500 },
+        { id: "minecraft:recovery_compass", frName: "Boussole de récupération", buyPrice: 46000, sellPrice: 62000 },
+        { id: "minecraft:goat_horn", frName: "Corne de chèvre", buyPrice: 11000, sellPrice: 15800 },
+        { id: "minecraft:sniffer_egg", frName: "Œuf de renifleur", buyPrice: 68000, sellPrice: 91000 },
+        { id: "minecraft:torchflower_seeds", frName: "Graines de fleur-torche", buyPrice: 4500, sellPrice: 6800 },
+        { id: "minecraft:pitcher_pod", frName: "Cosse de plante-cruche", buyPrice: 4800, sellPrice: 7200 }
       ];
 
       let catalogItems = [...FULL_CATALOG];
@@ -931,6 +981,49 @@
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         const items = computeItems(false);
 
+        // Détection des demandes de conseil / débutant / comment faire de l'argent
+        const isBeginnerOrAdvice =
+          q.includes("debute") ||
+          q.includes("débute") ||
+          q.includes("commencer") ||
+          q.includes("comment") ||
+          q.includes("argent") ||
+          q.includes("money") ||
+          q.includes("conseil") ||
+          q.includes("aide") ||
+          q.includes("profit") ||
+          q.includes("flip") ||
+          q.includes("meilleur");
+
+        if (isBeginnerOrAdvice) {
+          const affordableProfitable = items
+            .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= budget)
+            .map((it) => ({ ...it, totalProfit: Math.floor(budget / it.buyPrice) * it.margin }))
+            .sort((a, b) => b.totalProfit - a.totalProfit)
+            .slice(0, 4);
+
+          const starterItems = items
+            .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= Math.max(2000, budget * 0.05))
+            .sort((a, b) => b.roi - a.roi)
+            .slice(0, 3);
+
+          const listToShow = affordableProfitable.length ? affordableProfitable : starterItems;
+
+          return `🚀 <strong>Plan d'action pour ${who} (budget ${fmt(budget)}) :</strong><br>` +
+            `1. <strong>Règle d'or :</strong> Pose un <em>Order</em> uniquement si la revente à l'hôtel de vente est <strong>supérieure</strong> au prix de l'order. Si l'order est plus haut que la revente, c'est <strong>PAS RENTABLE</strong>.<br>` +
+            `2. <strong>Rotation rapide :</strong> Commence sur des items à forte demande (sable, bois, minerais, canne à sucre, perles de l'Ender) puis monte vers des items plus chers quand ton budget grandit.<br>` +
+            `3. <strong>Exemples adaptés à ton budget (${fmt(budget)}) :</strong><ul>` +
+            listToShow.map((x) => formatItemVerdict(x, budget)).join("") +
+            `</ul>`;
+        }
+
+        if (q.includes("roi")) {
+          const topRoi = [...items].sort((a, b) => b.roi - a.roi).slice(0, 5);
+          return `📈 Top 5 ROI :<ul>` +
+            topRoi.map((x) => formatItemVerdict(x, budget)).join("") +
+            `</ul>`;
+        }
+
         const aliases = [];
         if (q.includes("sable")) aliases.push("sable", "sand", "grès");
         if (q.includes("diamant")) aliases.push("diamant", "diamond");
@@ -951,25 +1044,6 @@
           .filter((w) => w.length >= 2)
           .concat(aliases);
 
-        if (q.includes("flip") || q.includes("meilleur")) {
-          const profitable = items
-            .filter((it) => it.sellPrice > it.buyPrice)
-            .map((it) => ({ ...it, totalProfit: Math.floor(budget / it.buyPrice) * it.margin }))
-            .sort((a, b) => b.totalProfit - a.totalProfit)
-            .slice(0, 5);
-
-          return `⚡ Meilleurs items rentables pour ${who} (budget <strong>${fmt(budget)}</strong>) :<ul>` +
-            profitable.map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
-        }
-
-        if (q.includes("roi")) {
-          const topRoi = [...items].sort((a, b) => b.roi - a.roi).slice(0, 5);
-          return `📈 Top 5 ROI :<ul>` +
-            topRoi.map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
-        }
-
         const matched = items.filter((x) =>
           tokens.some((t) => x.frName.toLowerCase().includes(t) || x.id.toLowerCase().includes(t))
         );
@@ -980,7 +1054,7 @@
             `</ul>`;
         }
 
-        return `Je n'ai trouvé aucun item pour « <strong>${esc(promptText)}</strong> » dans les ${items.length} items chargés. Essaie un autre mot (ex: <em>sable</em>, <em>diamant</em>, <em>plastron</em>, <em>netherite</em>, <em>élytres</em>).`;
+        return `Je n'ai trouvé aucun item pour « <strong>${esc(promptText)}</strong> » dans les ${items.length} items chargés. Essaie un item (ex: <em>sable</em>, <em>diamant</em>, <em>plastron</em>, <em>netherite</em>, <em>élytres</em>) ou demande <em>« je débute comment faire de l'argent »</em>.`;
       }
 
       function sendPrompt(customText) {
