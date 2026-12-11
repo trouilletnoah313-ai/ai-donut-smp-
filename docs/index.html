@@ -224,11 +224,10 @@
       text-underline-offset: 2px;
     }
 
-    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
     .msg-user { align-self: flex-end; background: #223044; border: 1px solid rgba(138,180,248,0.35); padding: 8px 12px; border-radius: 12px; font-size: 13px; max-width: 80%; }
     .msg-ai { align-self: flex-start; background: var(--bg-card-alt); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; max-width: 95%; }
     .think-line { font-size: 12px; color: var(--text-muted); border-left: 2px solid var(--accent-purple); padding-left: 8px; margin-bottom: 6px; }
-    .refocus-line { margin-top: 6px; padding: 7px 10px; border-radius: 8px; background: rgba(138,180,248,0.08); border: 1px solid rgba(138,180,248,0.25); }
 
     .composer-form { display: flex; gap: 8px; }
     .search-input {
@@ -270,7 +269,7 @@
     .badge-crash { background: rgba(242,139,130,0.14); color: var(--accent-red); }
     .badge-scalp { background: rgba(197,138,249,0.14); color: var(--accent-purple); }
 
-    .import-grid { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px; }
+    .import-grid { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 8px; }
     .small-input {
       background: var(--bg-canvas);
       border: 1px solid var(--border);
@@ -329,7 +328,7 @@
           <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 60s</span>
         </div>
         <div class="top-actions">
-          <button type="button" id="toggle-import-btn" class="pill-btn">Prix / Reset</button>
+          <button type="button" id="toggle-import-btn" class="pill-btn">Prix / Cle Gemini</button>
           <button type="button" id="flux-toggle-btn" class="pill-btn active">Auto-Sync (1m) : ON</button>
           <button type="button" id="top-refresh-btn" class="pill-btn">Sync</button>
         </div>
@@ -337,7 +336,7 @@
 
       <section id="import-panel" class="panel hidden">
         <div class="panel-header">
-          <strong>Modifier ou reinitialiser les prix (K, M, B)</strong>
+          <strong>Modifier prix (K, M, B) ou configurer cle Gemini</strong>
           <div class="btn-group">
             <button type="button" id="reset-prices-btn" class="chip-btn">Reinitialiser prix</button>
             <button type="button" id="close-import-btn" class="chip-btn">Fermer</button>
@@ -421,7 +420,7 @@
       <section class="panel">
         <div id="chat-box" class="chat-box"></div>
         <form id="chat-form" class="composer-form">
-          <input type="text" id="search-input" class="search-input" placeholder="Pose une question (salut, budget, farm auto) ou filtre un item..." autocomplete="off" />
+          <input type="text" id="search-input" class="search-input" placeholder="Pose une question (budget 340K, meilleur moyen, farm auto)..." autocomplete="off" />
           <button type="submit" class="send-btn">Envoyer</button>
         </form>
       </section>
@@ -1223,7 +1222,7 @@
           "Tu es l assistant IA du site IA DonutM Calculatore (marche Minecraft / DonutSMP).",
           "Budget actuel du joueur : " + fmt(budget) + ".",
           "Apercu des items rentables : " + topSummary + ".",
-          "Reponds en francais, de facon claire, directe et utile.",
+          "Reponds en francais, de facon claire, directe et utile (3 a 5 phrases max).",
           "Question du joueur : " + userMessage
         ].join("\n");
 
@@ -1245,21 +1244,43 @@
         var budgetFromMsg = extractBudget(q);
         if (budgetFromMsg) {
           document.getElementById("budget-input").value = String(budgetFromMsg);
+          var chips = document.querySelectorAll(".chip-btn[data-budget]");
+          for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
         }
         var budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
         var activeItem = getSelectedItem();
-        var refocusHtml = '<div class="refocus-line">Recentronsur <strong>' + esc(activeItem.frName) + '</strong> (<code>' + esc(activeItem.id) + '</code>) : quel est ton budget ou ta question ?</div>';
+
+        var affordable = catalogItems
+          .filter(function (it) { return it.buyPrice > 0 && it.buyPrice <= budget && it.sellPrice > it.buyPrice; })
+          .map(function (it) {
+            var qty = Math.floor(budget / it.buyPrice);
+            var profit = qty * (it.sellPrice - it.buyPrice);
+            var roi = ((it.sellPrice - it.buyPrice) / it.buyPrice) * 100;
+            return { frName: it.frName, buyPrice: it.buyPrice, sellPrice: it.sellPrice, qty: qty, profit: profit, roi: roi };
+          })
+          .sort(function (a, b) { return b.profit - a.profit; });
+
+        var topPick = affordable[0];
+        var pickHtml = topPick
+          ? "Avec <strong>" + fmt(budget) + "</strong>, le meilleur coup rentable accessible est <strong>" + esc(topPick.frName) +
+            "</strong> (Order " + fmt(topPick.buyPrice) + " -> Vente " + fmt(topPick.sellPrice) +
+            ", x" + fmt(topPick.qty) + " max = <strong>+" + fmt(topPick.profit) + "</strong> de profit, ROI +" + topPick.roi.toFixed(1) + "%)."
+          : "Avec <strong>" + fmt(budget) + "</strong>, aucun item rentable du catalogue n'est achetable a l'unite : vise d'abord des ressources peu cheres.";
 
         if (/^(salut|bonjour|bonsoir|yo|hello|coucou|ca va|ça va)/i.test(q)) {
-          return '<div class="think-line">Reflexion IA : salutation, budget ' + fmt(budget) + ', item ' + esc(activeItem.frName) + '.</div>' +
-            'Salut ! Donne ton budget (ex: <em>j ai 5M</em>) ou pose ta question.' + refocusHtml;
+          return '<div class="think-line">Calcul local : budget ' + fmt(budget) + ', item actif ' + esc(activeItem.frName) + '.</div>' +
+            "Salut ! Ton budget est regle sur <strong>" + fmt(budget) + "</strong>. " + pickHtml;
         }
         if (q.indexOf("farm") !== -1 || q.indexOf("auto") !== -1 || q.indexOf("afk") !== -1) {
-          return '<div class="think-line">Reflexion IA : conseil farm automatique, budget ' + fmt(budget) + '.</div>' +
-            'Pour du <strong>farm automatique</strong>, privilegie des ressources stables (canne a sucre, bambou, citrouilles, fer) quand <strong>Vente &gt; Order</strong>.' + refocusHtml;
+          return '<div class="think-line">Calcul local : strategie farm avec budget ' + fmt(budget) + '.</div>' +
+            "Pour du farm auto / AFK, concentre-toi sur des items a faible cout d'entree et marge positive (canne a sucre, bambou, citrouilles, sable, fer). " + pickHtml;
         }
-        return '<div class="think-line">Reflexion IA : analyse pour budget ' + fmt(budget) + '.</div>' +
-          'Compare le cout d entree et le profit total selon ton budget de <strong>' + fmt(budget) + '</strong>.' + refocusHtml;
+        if (q.indexOf("argent") !== -1 || q.indexOf("conseil") !== -1 || q.indexOf("meilleur") !== -1 || q.indexOf("moyen") !== -1 || q.indexOf("flip") !== -1 || q.indexOf("profit") !== -1) {
+          return '<div class="think-line">Calcul local : optimisation profit pour ' + fmt(budget) + '.</div>' +
+            pickHtml + " Trie le tableau par <strong>Profit Total</strong> ou filtre sur <strong>Order Flips</strong> pour voir les rotations rapides.";
+        }
+        return '<div class="think-line">Calcul local : budget ' + fmt(budget) + ', recherche "' + esc(rawText) + '".</div>' +
+          pickHtml + " Item selectionne : <strong>" + esc(activeItem.frName) + "</strong>.";
       }
 
       function renderMessages() {
@@ -1411,15 +1432,44 @@
         renderShowcase();
       }
 
-      document.getElementById("chat-form").addEventListener("submit", function (e) {
+      document.getElementById("chat-form").addEventListener("submit", async function (e) {
         e.preventDefault();
         var input = document.getElementById("search-input");
         var txt = input.value.trim();
         if (!txt) return;
+
+        var budgetFromMsg = extractBudget(txt);
+        if (budgetFromMsg) {
+          document.getElementById("budget-input").value = String(budgetFromMsg);
+          renderAll(false);
+        }
+        var budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
+        var topSummary = catalogItems
+          .filter(function (it) { return it.sellPrice > it.buyPrice && it.buyPrice <= budget; })
+          .slice(0, 6)
+          .map(function (it) { return it.frName + " (Order " + fmt(it.buyPrice) + ", Vente " + fmt(it.sellPrice) + ")"; })
+          .join(", ") || "Aucun item achetable a ce budget";
+
         messages.push({ role: "user", text: txt });
-        messages.push({ role: "ai", html: buildAiAnswer(txt) });
+        var pendingIdx = messages.length;
+        messages.push({ role: "ai", html: "<em>Reflexion IA en cours...</em>" });
         renderMessages();
         input.value = "";
+
+        try {
+          var geminiReply = await askGemini(txt, budget, topSummary);
+          if (geminiReply) {
+            messages[pendingIdx] = { role: "ai", html: geminiReply };
+          } else {
+            messages[pendingIdx] = { role: "ai", html: buildAiAnswer(txt) };
+          }
+        } catch (err) {
+          messages[pendingIdx] = {
+            role: "ai",
+            html: buildAiAnswer(txt) + '<br><span class="muted-sm">(Secours local : ' + esc(err.message) + ")</span>"
+          };
+        }
+        renderMessages();
         renderAll(false);
       });
 
@@ -1489,6 +1539,7 @@
       document.getElementById("close-import-btn").addEventListener("click", function () { document.getElementById("import-panel").classList.add("hidden"); });
       document.getElementById("reset-prices-btn").addEventListener("click", resetAllPrices);
       document.getElementById("apply-quick-price-btn").addEventListener("click", function () {
+        getGeminiKey();
         var name = document.getElementById("quick-item-name").value.trim();
         var buy = parseShorthand(document.getElementById("quick-order-price").value);
         var sell = parseShorthand(document.getElementById("quick-sell-price").value);
@@ -1504,14 +1555,14 @@
       });
 
       document.getElementById("budget-input").addEventListener("input", function () {
-        var chips = document.querySelectorAll(".chip-btn");
+        var chips = document.querySelectorAll(".chip-btn[data-budget]");
         for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
         renderAll(false);
       });
       var budgetChips = document.querySelectorAll(".chip-btn[data-budget]");
       for (var bc = 0; bc < budgetChips.length; bc++) {
         budgetChips[bc].addEventListener("click", function () {
-          var allC = document.querySelectorAll(".chip-btn");
+          var allC = document.querySelectorAll(".chip-btn[data-budget]");
           for (var i = 0; i < allC.length; i++) allC[i].classList.remove("active");
           this.classList.add("active");
           document.getElementById("budget-input").value = this.getAttribute("data-budget");
