@@ -331,11 +331,11 @@
       border: 1px solid var(--border);
       padding: 12px 15px;
       border-radius: 14px;
-      max-width: 90%;
+      max-width: 92%;
       font-size: 13.5px;
       line-height: 1.55;
     }
-    .ai-bubble ul { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .ai-bubble ul { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
 
     .composer-form {
       display: flex;
@@ -514,7 +514,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Catalogue actif</div>
+        <div id="api-status" class="status-badge">● Catalogue chargé</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -540,7 +540,7 @@
         <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
           <button type="button" class="prompt-chip" data-prompt="sable">🏖️ Tous les items sable</button>
-          <button type="button" class="prompt-chip" data-prompt="diamant">💎 Diamant & minerais</button>
+          <button type="button" class="prompt-chip" data-prompt="diamant">💎 Diamant</button>
           <button type="button" class="prompt-chip" data-prompt="meilleur flip">⚡ Meilleur flip</button>
           <button type="button" class="prompt-chip" data-prompt="top 5 roi">📈 Top 5 ROI</button>
         </div>
@@ -548,7 +548,7 @@
 
       <section class="advisor-panel">
         <div class="advisor-header">
-          <strong>Conseil IA Marketing • Temps réel</strong>
+          <strong>Conseil IA Marketing • Order vs Hôtel de Vente</strong>
           <span id="flux-timer" class="mono muted-sm">Scan suivant dans 15s</span>
         </div>
         <p id="advisor-text" class="advisor-body">Initialisation...</p>
@@ -562,7 +562,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Demande n'importe quel item (ex: sable, diamant, fer, or, élytres, totem, shulker)..."
+          placeholder="Cherche un item (ex: sable, diamant, netherite, élytres, totem, shulker, épée, pioche, potion...)"
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -589,7 +589,7 @@
 
       <section class="market-panel">
         <div class="panel-header">
-          <span>Marché DonutSMP (clique sur une ligne pour analyser)</span>
+          <span>Marché DonutSMP (clique sur une ligne pour voir si l'item est rentable)</span>
           <span id="visible-count" class="mono muted-sm">0 items</span>
         </div>
         <div class="table-responsive">
@@ -597,14 +597,14 @@
             <thead>
               <tr>
                 <th>Item (FR / ID)</th>
-                <th>Achat</th>
-                <th>Vente</th>
+                <th>Order (Achat)</th>
+                <th>Hôtel Vente</th>
                 <th>Flux</th>
                 <th>Marge / u</th>
                 <th>ROI</th>
                 <th>Qté Max</th>
                 <th>Profit Total</th>
-                <th>Stratégie</th>
+                <th>Rentabilité</th>
               </tr>
             </thead>
             <tbody id="market-tbody"></tbody>
@@ -639,52 +639,132 @@
       const PROFILE_KEY = "ia_marketing_profile_v2";
       const CHATS_KEY = "ia_marketing_chats_v2";
 
-      // Catalogue complet de base (minerais, sable, end, agriculture, blocs, etc.)
-      const BASE_CATALOG = [
-        { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200, volume: 420 },
-        { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000, volume: 120 },
-        { id: "minecraft:emerald", frName: "Émeraude", buyPrice: 4200, sellPrice: 6100, volume: 500 },
-        { id: "minecraft:emerald_block", frName: "Bloc d'émeraude", buyPrice: 37500, sellPrice: 54000, volume: 140 },
-        { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150, volume: 800 },
-        { id: "minecraft:iron_block", frName: "Bloc de fer", buyPrice: 12500, sellPrice: 19200, volume: 220 },
-        { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900, volume: 600 },
-        { id: "minecraft:gold_block", frName: "Bloc d'or", buyPrice: 23000, sellPrice: 34500, volume: 180 },
-        { id: "minecraft:copper_ingot", frName: "Lingot de cuivre", buyPrice: 650, sellPrice: 980, volume: 700 },
-        { id: "minecraft:coal", frName: "Charbon", buyPrice: 450, sellPrice: 710, volume: 950 },
-        { id: "minecraft:lapis_lazuli", frName: "Lapis-lazuli", buyPrice: 520, sellPrice: 820, volume: 650 },
-        { id: "minecraft:redstone", frName: "Poudre de redstone", buyPrice: 600, sellPrice: 940, volume: 720 },
-        { id: "minecraft:quartz", frName: "Quartz du Nether", buyPrice: 900, sellPrice: 1380, volume: 540 },
-        { id: "minecraft:amethyst_shard", frName: "Éclat d'améthyste", buyPrice: 1100, sellPrice: 1680, volume: 410 },
-        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 220000, sellPrice: 265000, volume: 95 },
-        { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500, volume: 310 },
-        { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 28000, sellPrice: 34200, volume: 260 },
-        { id: "minecraft:elytra", frName: "Élytres", buyPrice: 150000, sellPrice: 210000, volume: 85 },
-        { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 42000, sellPrice: 55000, volume: 210 },
-        { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 85000, sellPrice: 102000, volume: 120 },
-        { id: "minecraft:golden_apple", frName: "Pomme dorée", buyPrice: 9500, sellPrice: 13400, volume: 340 },
-        { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000, volume: 150 },
-        { id: "minecraft:ender_pearl", frName: "Perle de l'Ender", buyPrice: 1800, sellPrice: 2650, volume: 480 },
-        { id: "minecraft:blaze_rod", frName: "Bâton de Blaze", buyPrice: 2400, sellPrice: 3600, volume: 390 },
-        { id: "minecraft:gunpowder", frName: "Poudre à canon", buyPrice: 1500, sellPrice: 2250, volume: 510 },
-        { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195, volume: 900 },
-        { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290, volume: 650 },
-        { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360, volume: 500 },
-        { id: "minecraft:red_sandstone", frName: "Grès rouge", buyPrice: 320, sellPrice: 470, volume: 380 },
-        { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300, volume: 140 },
-        { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980, volume: 420 },
-        { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245, volume: 850 },
-        { id: "minecraft:wheat", frName: "Blé", buyPrice: 180, sellPrice: 280, volume: 780 },
-        { id: "minecraft:carrot", frName: "Carotte", buyPrice: 160, sellPrice: 255, volume: 740 },
-        { id: "minecraft:potato", frName: "Pomme de terre", buyPrice: 160, sellPrice: 250, volume: 730 },
-        { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340, volume: 620 },
-        { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175, volume: 690 },
-        { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590, volume: 820 },
-        { id: "minecraft:dark_oak_log", frName: "Bûche de chêne noir", buyPrice: 440, sellPrice: 670, volume: 640 },
-        { id: "minecraft:cherry_log", frName: "Bûche de cerisier", buyPrice: 680, sellPrice: 1020, volume: 410 },
-        { id: "minecraft:deepslate", frName: "Ardoise des abîmes", buyPrice: 210, sellPrice: 330, volume: 560 }
+      // Gros catalogue d'items Minecraft couvrant minerais, sable, nether, end, equipement, culture, bois, etc.
+      const FULL_CATALOG = [
+        // Minerais & lingots & blocs précieux
+        { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200 },
+        { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000 },
+        { id: "minecraft:emerald", frName: "Émeraude", buyPrice: 4200, sellPrice: 6100 },
+        { id: "minecraft:emerald_block", frName: "Bloc d'émeraude", buyPrice: 37500, sellPrice: 54000 },
+        { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150 },
+        { id: "minecraft:iron_block", frName: "Bloc de fer", buyPrice: 12500, sellPrice: 19200 },
+        { id: "minecraft:raw_iron", frName: "Fer brut", buyPrice: 1100, sellPrice: 1650 },
+        { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900 },
+        { id: "minecraft:gold_block", frName: "Bloc d'or", buyPrice: 23000, sellPrice: 34500 },
+        { id: "minecraft:raw_gold", frName: "Or brut", buyPrice: 2100, sellPrice: 3150 },
+        { id: "minecraft:copper_ingot", frName: "Lingot de cuivre", buyPrice: 650, sellPrice: 980 },
+        { id: "minecraft:copper_block", frName: "Bloc de cuivre", buyPrice: 5800, sellPrice: 8600 },
+        { id: "minecraft:raw_copper", frName: "Cuivre brut", buyPrice: 520, sellPrice: 780 },
+        { id: "minecraft:coal", frName: "Charbon", buyPrice: 450, sellPrice: 710 },
+        { id: "minecraft:coal_block", frName: "Bloc de charbon", buyPrice: 4000, sellPrice: 6100 },
+        { id: "minecraft:charcoal", frName: "Fusain", buyPrice: 420, sellPrice: 640 },
+        { id: "minecraft:lapis_lazuli", frName: "Lapis-lazuli", buyPrice: 520, sellPrice: 820 },
+        { id: "minecraft:lapis_block", frName: "Bloc de lapis-lazuli", buyPrice: 4600, sellPrice: 7100 },
+        { id: "minecraft:redstone", frName: "Poudre de redstone", buyPrice: 600, sellPrice: 940 },
+        { id: "minecraft:redstone_block", frName: "Bloc de redstone", buyPrice: 5400, sellPrice: 8200 },
+        { id: "minecraft:quartz", frName: "Quartz du Nether", buyPrice: 900, sellPrice: 1380 },
+        { id: "minecraft:amethyst_shard", frName: "Éclat d'améthyste", buyPrice: 1100, sellPrice: 1680 },
+        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 220000, sellPrice: 265000 },
+        { id: "minecraft:netherite_block", frName: "Bloc de Netherite", buyPrice: 1980000, sellPrice: 2350000 },
+        { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500 },
+        { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 28000, sellPrice: 34200 },
+
+        // Sable & grès & blocs désert / nether
+        { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195 },
+        { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290 },
+        { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360 },
+        { id: "minecraft:smooth_sandstone", frName: "Grès lisse", buyPrice: 310, sellPrice: 460 },
+        { id: "minecraft:chiseled_sandstone", frName: "Grès sculpté", buyPrice: 340, sellPrice: 510 },
+        { id: "minecraft:red_sandstone", frName: "Grès rouge", buyPrice: 320, sellPrice: 470 },
+        { id: "minecraft:smooth_red_sandstone", frName: "Grès rouge lisse", buyPrice: 390, sellPrice: 570 },
+        { id: "minecraft:chiseled_red_sandstone", frName: "Grès rouge sculpté", buyPrice: 420, sellPrice: 610 },
+        { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300 },
+        { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980 },
+        { id: "minecraft:soul_soil", frName: "Terre des âmes", buyPrice: 580, sellPrice: 860 },
+
+        // Items rares, End, PvP & Nether
+        { id: "minecraft:elytra", frName: "Élytres", buyPrice: 150000, sellPrice: 210000 },
+        { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 42000, sellPrice: 55000 },
+        { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 85000, sellPrice: 102000 },
+        { id: "minecraft:golden_apple", frName: "Pomme dorée", buyPrice: 9500, sellPrice: 13400 },
+        { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000 },
+        { id: "minecraft:shulker_box", frName: "Boîte de Shulker", buyPrice: 105000, sellPrice: 132000 },
+        { id: "minecraft:ender_pearl", frName: "Perle de l'Ender", buyPrice: 1800, sellPrice: 2650 },
+        { id: "minecraft:ender_eye", frName: "Œil de l'Ender", buyPrice: 3100, sellPrice: 4500 },
+        { id: "minecraft:end_crystal", frName: "Cristal de l'End", buyPrice: 14000, sellPrice: 19500 },
+        { id: "minecraft:blaze_rod", frName: "Bâton de Blaze", buyPrice: 2400, sellPrice: 3600 },
+        { id: "minecraft:blaze_powder", frName: "Poudre de Blaze", buyPrice: 1300, sellPrice: 1900 },
+        { id: "minecraft:gunpowder", frName: "Poudre à canon", buyPrice: 1500, sellPrice: 2250 },
+        { id: "minecraft:ghast_tear", frName: "Larme de Ghast", buyPrice: 4200, sellPrice: 5900 },
+        { id: "minecraft:magma_cream", frName: "Crème de magma", buyPrice: 1900, sellPrice: 2750 },
+        { id: "minecraft:nether_star", frName: "Étoile du Nether", buyPrice: 95000, sellPrice: 124000 },
+        { id: "minecraft:wither_skeleton_skull", frName: "Crâne de Wither squelette", buyPrice: 38000, sellPrice: 49500 },
+        { id: "minecraft:heart_of_the_sea", frName: "Cœur de la mer", buyPrice: 52000, sellPrice: 68000 },
+        { id: "minecraft:trident", frName: "Trident", buyPrice: 78000, sellPrice: 99000 },
+        { id: "minecraft:heavy_core", frName: "Cœur lourd", buyPrice: 165000, sellPrice: 215000 },
+        { id: "minecraft:mace", frName: "Masse", buyPrice: 240000, sellPrice: 295000 },
+        { id: "minecraft:wind_charge", frName: "Charge de vent", buyPrice: 1600, sellPrice: 2350 },
+
+        // Équipements & outils (exemple non rentable aussi pour tester la règle Order > Vente)
+        { id: "minecraft:diamond_sword", frName: "Épée en diamant", buyPrice: 26000, sellPrice: 34000 },
+        { id: "minecraft:diamond_pickaxe", frName: "Pioche en diamant", buyPrice: 38000, sellPrice: 49000 },
+        { id: "minecraft:diamond_axe", frName: "Hache en diamant", buyPrice: 36000, sellPrice: 46500 },
+        { id: "minecraft:diamond_helmet", frName: "Casque en diamant", buyPrice: 62000, sellPrice: 58000 },
+        { id: "minecraft:diamond_chestplate", frName: "Plastron en diamant", buyPrice: 98000, sellPrice: 92000 },
+        { id: "minecraft:netherite_sword", frName: "Épée en Netherite", buyPrice: 265000, sellPrice: 315000 },
+        { id: "minecraft:netherite_pickaxe", frName: "Pioche en Netherite", buyPrice: 280000, sellPrice: 335000 },
+        { id: "minecraft:netherite_chestplate", frName: "Plastron en Netherite", buyPrice: 340000, sellPrice: 310000 },
+        { id: "minecraft:bow", frName: "Arc", buyPrice: 1200, sellPrice: 1850 },
+        { id: "minecraft:crossbow", frName: "Arbalète", buyPrice: 2100, sellPrice: 2950 },
+        { id: "minecraft:shield", frName: "Bouclier", buyPrice: 1500, sellPrice: 2200 },
+        { id: "minecraft:firework_rocket", frName: "Fusée de feu d'artifice", buyPrice: 900, sellPrice: 1450 },
+
+        // Agriculture, nourriture & potions
+        { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245 },
+        { id: "minecraft:sugar", frName: "Sucre", buyPrice: 170, sellPrice: 260 },
+        { id: "minecraft:wheat", frName: "Blé", buyPrice: 180, sellPrice: 280 },
+        { id: "minecraft:hay_block", frName: "Botte de foin", buyPrice: 1650, sellPrice: 2450 },
+        { id: "minecraft:carrot", frName: "Carotte", buyPrice: 160, sellPrice: 255 },
+        { id: "minecraft:golden_carrot", frName: "Carotte dorée", buyPrice: 3200, sellPrice: 4600 },
+        { id: "minecraft:potato", frName: "Pomme de terre", buyPrice: 160, sellPrice: 250 },
+        { id: "minecraft:baked_potato", frName: "Pomme de terre cuite", buyPrice: 290, sellPrice: 430 },
+        { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340 },
+        { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175 },
+        { id: "minecraft:melon", frName: "Pastèque", buyPrice: 980, sellPrice: 1480 },
+        { id: "minecraft:cactus", frName: "Cactus", buyPrice: 190, sellPrice: 295 },
+        { id: "minecraft:bamboo", frName: "Bambou", buyPrice: 140, sellPrice: 220 },
+        { id: "minecraft:cocoa_beans", frName: "Fèves de cacao", buyPrice: 260, sellPrice: 390 },
+        { id: "minecraft:nether_wart", frName: "Verrues du Nether", buyPrice: 480, sellPrice: 740 },
+        { id: "minecraft:slime_ball", frName: "Boule de slime", buyPrice: 1700, sellPrice: 2550 },
+        { id: "minecraft:bone", frName: "Os", buyPrice: 350, sellPrice: 540 },
+        { id: "minecraft:bone_meal", frName: "Poudre d'os", buyPrice: 220, sellPrice: 340 },
+        { id: "minecraft:rotten_flesh", frName: "Chair putréfiée", buyPrice: 150, sellPrice: 230 },
+        { id: "minecraft:spider_eye", frName: "Œil d'araignée", buyPrice: 420, sellPrice: 630 },
+        { id: "minecraft:fermented_spider_eye", frName: "Œil d'araignée fermenté", buyPrice: 1200, sellPrice: 1780 },
+        { id: "minecraft:experience_bottle", frName: "Fiole d'XP", buyPrice: 4800, sellPrice: 6600 },
+
+        // Bois, pierre & construction
+        { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590 },
+        { id: "minecraft:spruce_log", frName: "Bûche de sapin", buyPrice: 390, sellPrice: 600 },
+        { id: "minecraft:birch_log", frName: "Bûche de bouleau", buyPrice: 370, sellPrice: 570 },
+        { id: "minecraft:jungle_log", frName: "Bûche d'acajou", buyPrice: 410, sellPrice: 630 },
+        { id: "minecraft:acacia_log", frName: "Bûche d'acacia", buyPrice: 400, sellPrice: 615 },
+        { id: "minecraft:dark_oak_log", frName: "Bûche de chêne noir", buyPrice: 440, sellPrice: 670 },
+        { id: "minecraft:mangrove_log", frName: "Bûche de palétuvier", buyPrice: 460, sellPrice: 700 },
+        { id: "minecraft:cherry_log", frName: "Bûche de cerisier", buyPrice: 680, sellPrice: 1020 },
+        { id: "minecraft:crimson_stem", frName: "Tige carmin", buyPrice: 520, sellPrice: 790 },
+        { id: "minecraft:warped_stem", frName: "Tige biscornue", buyPrice: 520, sellPrice: 790 },
+        { id: "minecraft:cobblestone", frName: "Pierre taillée", buyPrice: 90, sellPrice: 145 },
+        { id: "minecraft:stone", frName: "Roche", buyPrice: 130, sellPrice: 205 },
+        { id: "minecraft:deepslate", frName: "Ardoise des abîmes", buyPrice: 210, sellPrice: 330 },
+        { id: "minecraft:cobbled_deepslate", frName: "Pierre des abîmes taillée", buyPrice: 170, sellPrice: 265 },
+        { id: "minecraft:obsidian", frName: "Obsidienne", buyPrice: 1600, sellPrice: 2450 },
+        { id: "minecraft:crying_obsidian", frName: "Obsidienne pleureuse", buyPrice: 2800, sellPrice: 4100 },
+        { id: "minecraft:glass", frName: "Verre", buyPrice: 220, sellPrice: 340 },
+        { id: "minecraft:tinted_glass", frName: "Verre teinté", buyPrice: 1450, sellPrice: 2150 }
       ];
 
-      let catalogItems = [...BASE_CATALOG];
+      let catalogItems = [...FULL_CATALOG];
       let frDict = {};
       let activeFilter = "ALL";
       let fluxEnabled = true;
@@ -824,6 +904,8 @@
           }
           const margin = sellPrice - it.buyPrice;
           const roi = it.buyPrice > 0 ? (margin / it.buyPrice) * 100 : 0;
+          const isProfitable = sellPrice > it.buyPrice;
+
           let deltaPct = 0;
           if (prevSell[it.id]) {
             deltaPct = ((sellPrice - prevSell[it.id]) / prevSell[it.id]) * 100;
@@ -833,15 +915,25 @@
           }
           prevSell[it.id] = sellPrice;
 
-          let strat = { label: "SCALP / SURVEILLER", css: "badge-scalp" };
-          if (roi < -15) strat = { label: "ALERTE CRASH", css: "badge-crash" };
-          else if (roi >= 18) strat = { label: "ORDER FLIP", css: "badge-flip" };
-          else if (roi >= 8) strat = { label: "INVESTIR / HOLD", css: "badge-hold" };
+          let strat = { label: "PAS RENTABLE", css: "badge-crash" };
+          if (!isProfitable) strat = { label: "PAS RENTABLE", css: "badge-crash" };
+          else if (roi >= 22) strat = { label: "ORDER FLIP", css: "badge-flip" };
+          else if (roi >= 10) strat = { label: "INVESTIR / HOLD", css: "badge-hold" };
+          else strat = { label: "RENTABLE (SCALP)", css: "badge-scalp" };
 
-          return { ...it, sellPrice, margin, roi, deltaPct, strat };
+          return { ...it, sellPrice, margin, roi, isProfitable, deltaPct, strat };
         });
         if (newMovers.length) movers = newMovers.slice(0, 5);
         return list;
+      }
+
+      function formatItemVerdict(x, budget) {
+        const maxQty = x.buyPrice > 0 ? Math.floor(budget / x.buyPrice) : 0;
+        const totalProfit = maxQty * x.margin;
+        if (x.sellPrice > x.buyPrice) {
+          return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Son order est à <strong>${fmt(x.buyPrice)}</strong>, il se revend à l'hôtel de vente à <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>donc il est RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong> u, profit estimé <strong>+${fmt(totalProfit)}</strong>).</li>`;
+        }
+        return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Son order est à <strong>${fmt(x.buyPrice)}</strong>, mais il se revend à l'hôtel de vente à <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>il n'est PAS rentable</strong></span> car l'order est plus haut ou égal au prix de vente (${fmt(x.margin)}/u).</li>`;
       }
 
       function replyToPrompt(promptText) {
@@ -849,40 +941,44 @@
         const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
-        const items = computeItems(false).map((it) => {
-          const maxQty = it.buyPrice > 0 ? Math.floor(budget / it.buyPrice) : 0;
-          const totalProfit = maxQty * it.margin;
-          return { ...it, maxQty, totalProfit };
-        });
+        const items = computeItems(false);
 
         const aliases = [];
-        if (q.includes("sable")) aliases.push("sable", "sand");
+        if (q.includes("sable")) aliases.push("sable", "sand", "grès");
         if (q.includes("diamant")) aliases.push("diamant", "diamond");
         if (q.includes("fer")) aliases.push("fer", "iron");
         if (q.includes("or")) aliases.push("or", "gold");
+        if (q.includes("netherite")) aliases.push("netherite", "débris", "debris");
         if (q.includes("elytre") || q.includes("élytre")) aliases.push("élytre", "elytra");
         if (q.includes("totem")) aliases.push("totem");
-        if (q.includes("netherite")) aliases.push("netherite");
         if (q.includes("shulker")) aliases.push("shulker");
-        if (q.includes("bois") || q.includes("buche") || q.includes("bûche")) aliases.push("bûche", "log");
+        if (q.includes("epee") || q.includes("épée")) aliases.push("épée", "sword");
+        if (q.includes("pioche")) aliases.push("pioche", "pickaxe");
+        if (q.includes("plastron") || q.includes("casque") || q.includes("armure")) aliases.push("casque", "plastron", "helmet", "chestplate");
+        if (q.includes("bois") || q.includes("buche") || q.includes("bûche")) aliases.push("bûche", "tige", "log", "stem");
 
         const tokens = q
-          .replace(/\b(je|demande|donne|moi|tous|les|des|du|de|la|le|un|une|sur|items?|minerais?)\b/g, " ")
+          .replace(/\b(je|demande|donne|moi|tous|les|des|du|de|la|le|un|une|sur|items?|est|il|rentable|prix|order|vente)\b/g, " ")
           .split(/\s+/)
           .filter((w) => w.length >= 2)
           .concat(aliases);
 
         if (q.includes("flip") || q.includes("meilleur")) {
-          const top = [...items].sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 5);
-          return `⚡ Meilleurs flips pour ${who} (budget <strong>${fmt(budget)}</strong>) :<ul>` +
-            top.map((x) => `<li><strong>${esc(x.frName)}</strong> : achat <strong>${fmt(x.buyPrice)}</strong> → vente <strong>${fmt(x.sellPrice)}</strong> | max <strong>${fmt(x.maxQty)}</strong> u → profit <strong>+${fmt(x.totalProfit)}</strong> (+${x.roi.toFixed(1)}%)</li>`).join("") +
+          const profitable = items
+            .filter((it) => it.sellPrice > it.buyPrice)
+            .map((it) => ({ ...it, totalProfit: Math.floor(budget / it.buyPrice) * it.margin }))
+            .sort((a, b) => b.totalProfit - a.totalProfit)
+            .slice(0, 5);
+
+          return `⚡ Meilleurs items rentables pour ${who} (budget <strong>${fmt(budget)}</strong>) :<ul>` +
+            profitable.map((x) => formatItemVerdict(x, budget)).join("") +
             `</ul>`;
         }
 
         if (q.includes("roi")) {
           const topRoi = [...items].sort((a, b) => b.roi - a.roi).slice(0, 5);
           return `📈 Top 5 ROI :<ul>` +
-            topRoi.map((x) => `<li><strong>${esc(x.frName)}</strong> : <strong>+${x.roi.toFixed(1)}%</strong> (marge ${fmt(x.margin)}/u)</li>`).join("") +
+            topRoi.map((x) => formatItemVerdict(x, budget)).join("") +
             `</ul>`;
         }
 
@@ -891,12 +987,12 @@
         );
 
         if (matched.length > 0) {
-          return `🔎 Items trouvés pour « <strong>${esc(promptText)}</strong> » (${matched.length}) — budget <strong>${fmt(budget)}</strong> :<ul>` +
-            matched.slice(0, 15).map((x) => `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Achat : <strong>${fmt(x.buyPrice)}</strong> | Vente : <strong>${fmt(x.sellPrice)}</strong> | Marge : <strong>${fmt(x.margin)}</strong> (+${x.roi.toFixed(1)}%) | Max : <strong>${fmt(x.maxQty)}</strong> u → <strong>${fmt(x.totalProfit)}</strong></li>`).join("") +
+          return `🔎 Résultat pour « <strong>${esc(promptText)}</strong> » (${matched.length} item(s) — budget <strong>${fmt(budget)}</strong>) :<ul>` +
+            matched.slice(0, 15).map((x) => formatItemVerdict(x, budget)).join("") +
             `</ul>`;
         }
 
-        return `Aucun item trouvé pour « <strong>${esc(promptText)}</strong> ». Essaie <em>sable</em>, <em>diamant</em>, <em>fer</em>, <em>or</em>, <em>élytres</em>, <em>meilleur flip</em> ou <em>top 5 roi</em>.`;
+        return `Je n'ai trouvé aucun item pour « <strong>${esc(promptText)}</strong> » dans les ${items.length} items chargés. Essaie un autre mot (ex: <em>sable</em>, <em>diamant</em>, <em>plastron</em>, <em>netherite</em>, <em>élytres</em>).`;
       }
 
       function sendPrompt(customText) {
@@ -939,15 +1035,18 @@
           })
           .sort((a, b) => b.totalProfit - a.totalProfit);
 
-        const best = enriched[0];
+        const best = enriched.find((x) => x.sellPrice > x.buyPrice) || enriched[0];
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         document.getElementById("budget-subtitle").textContent =
-          `Simulation DonutSMP • Budget : ${fmt(budget)} • Valeurs en K / M / B.`;
+          `Simulation DonutSMP (${items.length} items) • Budget : ${fmt(budget)} • Format K / M / B.`;
 
         if (best) {
+          const verdictText = best.sellPrice > best.buyPrice
+            ? `<span class="green"><strong>RENTABLE</strong></span> (order ${fmt(best.buyPrice)} → vente ${fmt(best.sellPrice)}, profit +${fmt(best.totalProfit)})`
+            : `<span class="red"><strong>PAS RENTABLE</strong></span> (order ${fmt(best.buyPrice)} ≥ vente ${fmt(best.sellPrice)})`;
           document.getElementById("advisor-text").innerHTML =
-            `Pour ${who} (budget <strong>${fmt(budget)}</strong>) : <strong>${esc(best.frName)}</strong> → max <strong>${fmt(best.maxQty)}</strong> u à <strong>${fmt(best.buyPrice)}</strong>, profit estimé <strong>+${fmt(best.totalProfit)}</strong> (+${best.roi.toFixed(1)}%).`;
+            `Pour ${who} (budget <strong>${fmt(budget)}</strong>) : <strong>${esc(best.frName)}</strong> → ${verdictText}.`;
         }
 
         const tickSource = movers.length ? movers : items.slice(0, 4);
@@ -961,7 +1060,7 @@
         document.getElementById("kpi-total").textContent = String(items.length);
         document.getElementById("kpi-flips").textContent = String(flipsCount);
         document.getElementById("kpi-best-roi").textContent = bestRoi ? `+${bestRoi.roi.toFixed(1)}%` : "0%";
-        document.getElementById("kpi-est-profit").textContent = best ? fmt(best.totalProfit) : "0";
+        document.getElementById("kpi-est-profit").textContent = best && best.sellPrice > best.buyPrice ? fmt(best.totalProfit) : "0";
         document.getElementById("visible-count").textContent = `${enriched.length} items`;
 
         const tbody = document.getElementById("market-tbody");
@@ -970,7 +1069,7 @@
           return;
         }
 
-        tbody.innerHTML = enriched.slice(0, 120)
+        tbody.innerHTML = enriched.slice(0, 150)
           .map((it) => {
             const fluxText =
               Math.abs(it.deltaPct) < 0.05
@@ -982,10 +1081,10 @@
               <td class="mono">${fmt(it.buyPrice)}</td>
               <td class="mono">${fmt(it.sellPrice)}</td>
               <td class="mono">${fluxText}</td>
-              <td class="mono ${it.margin >= 0 ? "green" : "red"}">${it.margin >= 0 ? "+" : ""}${fmt(it.margin)}</td>
-              <td class="mono ${it.roi >= 0 ? "green" : "red"}">${it.roi >= 0 ? "+" : ""}${it.roi.toFixed(1)}%</td>
+              <td class="mono ${it.margin > 0 ? "green" : "red"}">${it.margin > 0 ? "+" : ""}${fmt(it.margin)}</td>
+              <td class="mono ${it.roi > 0 ? "green" : "red"}">${it.roi > 0 ? "+" : ""}${it.roi.toFixed(1)}%</td>
               <td class="mono">${fmt(it.maxQty)}</td>
-              <td class="mono ${it.totalProfit > 0 ? "green" : ""}"><strong>${fmt(it.totalProfit)}</strong></td>
+              <td class="mono ${it.totalProfit > 0 ? "green" : "red"}"><strong>${fmt(it.totalProfit)}</strong></td>
               <td><span class="badge ${it.strat.css}">${esc(it.strat.label)}</span></td>
             </tr>`;
           })
@@ -1013,13 +1112,12 @@
                   id,
                   frName: translateId(id, e.frName),
                   buyPrice,
-                  sellPrice,
-                  volume: Number(e.volume ?? e.count ?? 100)
+                  sellPrice
                 };
               })
               .filter(Boolean);
             if (mapped.length > 0) {
-              const byId = new Map(BASE_CATALOG.map((x) => [x.id, x]));
+              const byId = new Map(FULL_CATALOG.map((x) => [x.id, x]));
               mapped.forEach((m) => byId.set(m.id, m));
               catalogItems = Array.from(byId.values());
               document.getElementById("api-status").textContent = `● API Live (${catalogItems.length} items)`;
