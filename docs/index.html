@@ -173,7 +173,7 @@
     }
 
     .canvas-3d-wrap {
-      height: 235px;
+      height: 240px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.08);
@@ -197,7 +197,7 @@
 
     .chart-wrap {
       position: relative;
-      height: 235px;
+      height: 240px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.06);
@@ -293,7 +293,7 @@
     <aside class="sidebar">
       <div>
         <span class="brand-title">IA DonutM Calculatore</span>
-        <span class="brand-sub">Flux marché • 3D • Rentabilité</span>
+        <span class="brand-sub">Flux marché • Voxel 3D • Rentabilité</span>
       </div>
 
       <div>
@@ -369,11 +369,11 @@
         <div class="showcase-grid">
           <div class="item-3d-box">
             <div class="panel-header">
-              <span class="muted-sm">Modèle 3D sculpté (glisse pour tourner)</span>
-              <span id="shape-3d-label" class="mono muted-sm">Élytres articulées 3D</span>
+              <span class="muted-sm">Voxel 3D 16×16 (glisse pour tourner)</span>
+              <span id="shape-3d-label" class="mono muted-sm">Élytres Voxel 3D</span>
             </div>
             <div class="canvas-3d-wrap">
-              <canvas id="item-3d-canvas" width="340" height="235"></canvas>
+              <canvas id="item-3d-canvas" width="340" height="240"></canvas>
             </div>
             <div class="desc-card" id="item-description-text"></div>
           </div>
@@ -411,7 +411,7 @@
             </div>
 
             <div class="chart-wrap">
-              <canvas id="price-history-canvas" width="780" height="235"></canvas>
+              <canvas id="price-history-canvas" width="780" height="240"></canvas>
             </div>
           </div>
         </div>
@@ -446,7 +446,7 @@
 
       <section class="panel" style="padding:0;overflow:hidden;">
         <div style="background:var(--bg-card-alt);padding:10px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);">
-          <span class="muted-sm">Clique sur un nom d'item pour afficher son flux de marché, sa 3D et sa description</span>
+          <span class="muted-sm">Clique sur un nom d'item pour afficher son flux de marché, son voxel 3D et sa description</span>
           <span id="visible-count" class="mono muted-sm">0 items</span>
         </div>
         <div class="table-responsive">
@@ -476,50 +476,392 @@
       const SYNC_INTERVAL_SEC = 60;
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
-      const ITEM_META = {
-        // 16 items de base
-        "minecraft:elytra": { model: "elytra", label3d: "Élytres articulées 3D", desc: "Ailes de vol doubles avec charnières et membrane courbée. Vérifie toujours que la revente à l'hôtel dépasse l'Order d'achat." },
-        "minecraft:netherite_block": { model: "netherite_block", label3d: "Bloc Netherite 3D", desc: "Bloc compact de 9 lingots de Netherite avec cadre biseauté et reflets violets." },
-        "minecraft:netherite_ingot": { model: "netherite_ingot", label3d: "Lingot Netherite 3D", desc: "Lingot trapézoïdal biseauté en Netherite sombre avec reflets violets." },
-        "minecraft:netherite_sword": { model: "sword", main: "#4a4246", edge: "#c58af9", label3d: "Épée Netherite 3D", desc: "Lame biseautée à arête centrale, garde transversale, manche et pommeau en 3D." },
-        "minecraft:enchanted_golden_apple": { model: "apple", main: "#ecc94b", hi: "#fefcbf", dk: "#b7791f", label3d: "Pomme dorée 3D", desc: "Pomme dorée sculptée avec tige, feuille verte et éclat enchanté." },
-        "minecraft:ancient_debris": { model: "debris", label3d: "Débris antiques 3D", desc: "Bloc brun-cuivré du Nether avec incrustations métalliques en relief." },
-        "minecraft:totem_of_undying": { model: "totem", label3d: "Totem 3D", desc: "Statuette de totem avec tête dorée, torse cyan et bras levés en 3D." },
-        "minecraft:diamond_block": { model: "diamond_block", label3d: "Bloc Diamant 3D", desc: "Bloc de diamant cyan à facettes en relief." },
-        "minecraft:diamond": { model: "gem", main: "#4fd1c5", hi: "#e6fffa", dk: "#234e52", label3d: "Diamant taillé 3D", desc: "Cristal/gemme de diamant taillé en 3D avec reflets cyan." },
-        "minecraft:diamond_helmet": { model: "helmet", main: "#4fd1c5", hi: "#e6fffa", dk: "#234e52", label3d: "Casque Diamant 3D", desc: "Casque en diamant sculpté avec dôme, bord inférieur et visière." },
-        "minecraft:sand": { model: "sand", label3d: "Sable 3D", desc: "Bloc de sable jaune-doré sculpté en 3D, très utilisé pour les Orders." },
-        "minecraft:red_sand": { model: "red_sand", label3d: "Sable rouge 3D", desc: "Bloc de sable rouge-orangé sculpté en 3D." },
-        "minecraft:sugar_cane": { model: "cane", label3d: "Canne à sucre 3D", desc: "Tiges de canne à sucre segmentées en 3D, classique pour les farms auto." },
-        "minecraft:pumpkin": { model: "pumpkin", label3d: "Citrouille 3D", desc: "Citrouille orange côtelée en 3D avec tige verte sur le dessus." },
-        "minecraft:iron_ingot": { model: "iron_ingot", label3d: "Lingot de fer 3D", desc: "Lingot trapézoïdal biseauté en fer gris métallique." },
-        "minecraft:obsidian": { model: "obsidian", label3d: "Obsidienne 3D", desc: "Bloc d'obsidienne sombre à reflets violets et arêtes nettes." },
+      // Palette de caracteres pour grilles 16x16 type sprite Minecraft
+      const PALETTE = {
+        ".": null,
+        "K": "#141418", // contour sombre pixel
+        "P": "#c58af9", // violet netherite / enchant
+        "V": "#7c3aed", // violet profond
+        "M": "#463f44", // gris sombre netherite
+        "D": "#2d282c", // netherite fonce
+        "L": "#9e959c", // reflet clair netherite
+        "W": "#6b778d", // gris bleu elytre
+        "S": "#a0aec0", // gris acier / fer
+        "E": "#edf2f7", // blanc eclat fer/quartz
+        "B": "#4fd1c5", // cyan diamant
+        "C": "#b2f5ea", // cyan clair
+        "G": "#ecc94b", // or / jaune
+        "Y": "#fefcbf", // jaune vif
+        "O": "#dd6b20", // orange citrouille / sable rouge
+        "R": "#c05621", // brun-rouge / debris
+        "T": "#744210", // bois / tige marron
+        "H": "#48bb78", // vert feuille / canne / emeraude
+        "F": "#276749"  // vert fonce
+      };
 
-        // Items supplémentaires ajoutés
-        "minecraft:gold_ingot": { model: "ingot", main: "#ecc94b", hi: "#fefcbf", dk: "#975a16", label3d: "Lingot d'or 3D", desc: "Lingot d'or trapézoïdal biseauté en 3D." },
-        "minecraft:gold_block": { model: "block", main: "#d69e2e", hi: "#fefcbf", dk: "#744210", core: "#ecc94b", label3d: "Bloc d'or 3D", desc: "Bloc d'or massif à relief biseauté." },
-        "minecraft:emerald": { model: "gem", main: "#48bb78", hi: "#c6f6d5", dk: "#22543d", label3d: "Émeraude taillée 3D", desc: "Gemme d'émeraude verte taillée en 3D." },
-        "minecraft:emerald_block": { model: "block", main: "#38a169", hi: "#c6f6d5", dk: "#1c4532", core: "#48bb78", label3d: "Bloc Émeraude 3D", desc: "Bloc d'émeraude vert intense sculpté en 3D." },
-        "minecraft:ender_pearl": { model: "gem", main: "#319795", hi: "#c58af9", dk: "#1a202c", label3d: "Perle de l'Ender 3D", desc: "Perle sombre de l'Ender avec reflets cyan et violets." },
-        "minecraft:shulker_shell": { model: "chest", main: "#9f7aea", hi: "#e9d8fd", dk: "#44337a", trim: "#d6bcfa", label3d: "Carapace Shulker 3D", desc: "Carapace de Shulker violette sculptée en 3D." },
-        "minecraft:shulker_box": { model: "chest", main: "#805ad5", hi: "#e9d8fd", dk: "#322659", trim: "#f6ad55", label3d: "Boîte Shulker 3D", desc: "Coffre portable Shulker avec couvercle articulé en 3D." },
-        "minecraft:ender_chest": { model: "chest", main: "#1a202c", hi: "#4fd1c5", dk: "#090a0e", trim: "#805ad5", label3d: "Coffre de l'Ender 3D", desc: "Coffre de l'Ender sombre avec serrure/liseré cyan et violet." },
-        "minecraft:chest": { model: "chest", main: "#b7791f", hi: "#fefcbf", dk: "#5f370e", trim: "#e2e8f0", label3d: "Coffre 3D", desc: "Coffre en bois sculpté avec couvercle et loquet." },
-        "minecraft:blaze_rod": { model: "rod", main: "#ecc94b", hi: "#fefcbf", dk: "#c05621", label3d: "Bâton de Blaze 3D", desc: "Bâton incandescent du Nether avec anneaux en relief." },
-        "minecraft:trident": { model: "trident", main: "#4fd1c5", hi: "#e6fffa", dk: "#234e52", label3d: "Trident 3D", desc: "Trident marin à trois pointes et hampe allongée en 3D." },
-        "minecraft:netherite_pickaxe": { model: "pickaxe", main: "#4a4246", edge: "#c58af9", label3d: "Pioche Netherite 3D", desc: "Pioche courbée en Netherite à pointes biseautées." },
-        "minecraft:diamond_pickaxe": { model: "pickaxe", main: "#4fd1c5", edge: "#e6fffa", label3d: "Pioche Diamant 3D", desc: "Pioche en diamant à tête courbée et manche renforcé." },
-        "minecraft:netherite_leggings": { model: "helmet", main: "#4a4246", hi: "#c58af9", dk: "#1d191c", label3d: "Jambières Netherite 3D", desc: "Pièce d'armure en Netherite sculptée en 3D." },
-        "minecraft:golden_apple": { model: "apple", main: "#ecc94b", hi: "#fefcbf", dk: "#975a16", label3d: "Pomme en or 3D", desc: "Pomme dorée classique avec tige et feuille." },
-        "minecraft:melon": { model: "pumpkin", label3d: "Pastèque 3D", desc: "Bloc de pastèque rayé vert et rouge-rose en 3D." },
-        "minecraft:bamboo": { model: "cane", label3d: "Bambou 3D", desc: "Tiges de bambou segmentées pour farm rapide." },
-        "minecraft:crying_obsidian": { model: "block", main: "#2d1b4e", hi: "#c58af9", dk: "#0f0a1a", core: "#805ad5", label3d: "Obsidienne pleureuse 3D", desc: "Obsidienne violette avec cristaux lumineux en relief." },
-        "minecraft:quartz": { model: "gem", main: "#edf2f7", hi: "#ffffff", dk: "#a0aec0", label3d: "Quartz du Nether 3D", desc: "Cristal de quartz blanc pur taillé en 3D." },
-        "minecraft:glowstone_dust": { model: "rod", main: "#f6e05e", hi: "#fffff0", dk: "#b7791f", label3d: "Pierre lumineuse 3D", desc: "Poudre/cristal doré lumineux en 3D." }
+      // Sprites 16x16 reconnaissables
+      const SPRITES_16 = {
+        elytra: [
+          "....KKKK..KKKK..",
+          "...KWSSWK.KWSWK.",
+          "..KWSBBSSKSSBBWK",
+          "..KWBBBBBBBBBBWK",
+          ".KWBBBBWWWWBBBBWK",
+          ".KWBBWWKKKKWWBBWK",
+          ".KWBWWK....KWWBWK",
+          ".KWBWK......KWBWK",
+          ".KWBK........KBWK",
+          ".KWK..........KWK",
+          ".KWK..........KWK",
+          "..KK..........KK.",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        sword: [
+          "..............KK",
+          ".............KCEK",
+          "............KCECK",
+          "...........KCECK.",
+          "..........KCECK..",
+          ".........KCECK...",
+          "........KCECK....",
+          ".......KCECK.....",
+          "......KCECK......",
+          ".....KCECK.......",
+          "...KKKCECKKK.....",
+          "..KPPKCECKPPK....",
+          "...KK.KKKK.KK....",
+          ".....KTKTK.......",
+          "....KTKTK........",
+          "...KKKKK........."
+        ],
+        pickaxe: [
+          "....KKKKKKKK....",
+          "..KKBBBBBBBBKK..",
+          ".KBBCCCCCCCCBBK.",
+          "KBBCCBBBBBBCCBBK",
+          "KBBCK......KCCBK",
+          "KBBK........KBBK",
+          ".KK....KTK....KK",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KTK......",
+          ".......KKK......"
+        ],
+        ingot_netherite: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "....KKKKKKKKKK..",
+          "...KLLLLLLLLLLK.",
+          "..KLMMMMMMMMMMK.",
+          ".KLMMMPPPPPPMMMK",
+          ".KMMMMMMMMMMMMMK",
+          ".KDDDDDDDDDDDDMK",
+          "..KKKKKKKKKKKKK.",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        ingot_iron: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "....KKKKKKKKKK..",
+          "...KEEEEEEEEEEEK",
+          "..KESSSSSSSSSSSK",
+          ".KESSSSSSEESSSSK",
+          ".KSSSSSSSSSSSSSK",
+          ".KDDDDDDDDDDDDMK",
+          "..KKKKKKKKKKKKK.",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        ingot_gold: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "....KKKKKKKKKK..",
+          "...KYYYYYYYYYYYK",
+          "..KYGGGGGGGGGGYK",
+          ".KYGGGGGGYYGGGGK",
+          ".KGGGGGGGGGGGGGK",
+          ".KRRRRRRRRRRRRGK",
+          "..KKKKKKKKKKKKK.",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        gem_diamond: [
+          "................",
+          "....KKKKKKKK....",
+          "...KCCCCCCCCK...",
+          "..KCBBBBBBBBBK..",
+          ".KCBBBBBBBBBBBK.",
+          "KCCBBBBBBBBBBCCK",
+          ".KBBBBBBBBBBBBK.",
+          "..KBBBBBBBBBBK..",
+          "...KBBBBBBBBK...",
+          "....KBBBBBBK....",
+          ".....KBBBBK.....",
+          "......KBBK......",
+          ".......KK.......",
+          "................",
+          "................",
+          "................"
+        ],
+        gem_emerald: [
+          "................",
+          "....KKKKKKKK....",
+          "...KHHHHHHHHK...",
+          "..KHHFFFFFFHHK..",
+          ".KHHFFFFFFFFHHK.",
+          "KHHFFFFFFFFFFHHK",
+          ".KFFFFFFFFFFFFK.",
+          "..KFFFFFFFFFFK..",
+          "...KFFFFFFFFK...",
+          "....KFFFFFFK....",
+          ".....KFFFFK.....",
+          "......KFFK......",
+          ".......KK.......",
+          "................",
+          "................",
+          "................"
+        ],
+        apple: [
+          ".......KK.......",
+          "......KFFHK.....",
+          ".....KFHGGHK....",
+          "...KKKKKKKKKK...",
+          "..KYYYYGGGGGGK..",
+          ".KYYGGGGGGGGGGK.",
+          ".KYGGGGGGGGGGGK.",
+          ".KGGGGGGGGGGGGK.",
+          ".KGGGGGGGGGGGGK.",
+          ".KGGGGGRRRRRRGK.",
+          "..KGGGGRRRRRRGK.",
+          "...KRRRRRRRRRK..",
+          "....KKKKKKKKK...",
+          "................",
+          "................",
+          "................"
+        ],
+        totem: [
+          "......KKKKKK....",
+          ".....KYYYYYYK...",
+          ".....KYGGGGYK...",
+          "....KKKKKKKKKK..",
+          "..KKYGGGGGGYYKK.",
+          ".KYYKCCCCCCKYYK.",
+          ".KYYKCCBBCCKYYK.",
+          "..KKKCCBBCCKKK..",
+          "....KCCBBCCK....",
+          "....KCCBBCCK....",
+          "....KCCBBCCK....",
+          "....KCCBBCCK....",
+          "....KCCBBCCK....",
+          "....KCCBBCCK....",
+          ".....KKKKKK.....",
+          "................"
+        ],
+        helmet: [
+          "....KKKKKKKK....",
+          "...KCCCCCCCCK...",
+          "..KCBBBBBBBBBK..",
+          "..KCBBBBBBBBBK..",
+          ".KCBBBBBBBBBBBK.",
+          ".KCBBBBBBBBBBBK.",
+          ".KCBBBBBBBBBBBK.",
+          ".KCBBBBBBBBBBBK.",
+          ".KCBBBBBBBBBBBK.",
+          ".KBBBBBBBBBBBBK.",
+          ".KBBBBK..KBBBBK.",
+          ".KBBBBK..KBBBBK.",
+          ".KKKKKK..KKKKKK.",
+          "................",
+          "................",
+          "................"
+        ],
+        cane: [
+          "..........KK....",
+          ".........KHHK...",
+          ".........KHHK...",
+          "....KK...KHHK...",
+          "...KHHK..KHHK...",
+          "...KHHK..KFFK...",
+          "...KHHK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "...KFFK..KFFK...",
+          "....KK....KK....",
+          "................"
+        ],
+        pumpkin: [
+          ".......KK.......",
+          "......KFFK......",
+          "....KKKKKKKK....",
+          "..KOOOOOOOYYOK..",
+          ".KOOOOOYYYYYYOK.",
+          ".KOOOOOYYYYYYOK.",
+          "KOOOOOOYYYYYYOOK",
+          "KOOOOOOYYYYYYOOK",
+          "KOOOOOOYYYYYYOOK",
+          "KOOOOOOYYYYYYOOK",
+          ".KOOOOOYYYYYYOK.",
+          ".KRRRRRRRRRRRRK.",
+          "..KKKKKKKKKKKK..",
+          "................",
+          "................",
+          "................"
+        ],
+        chest: [
+          "................",
+          "..KKKKKKKKKKKK..",
+          ".KYYYYYYYYYYYYK.",
+          ".KYGGGGGGGGGGYK.",
+          ".KGGGGGGGGGGGGK.",
+          ".KGGGGKGGKGGGGK.",
+          ".KKKKKKKKKKKKKK.",
+          ".KGGGGKGGKGGGGK.",
+          ".KRRRRRRRRRRRRK.",
+          ".KRRRRRRRRRRRRK.",
+          ".KRRRRRRRRRRRRK.",
+          "..KKKKKKKKKKKK..",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        rod: [
+          ".............KK.",
+          "............KYYK",
+          "...........KYYK.",
+          "..........KGGK..",
+          ".........KGGK...",
+          "........KYYK....",
+          ".......KGGK.....",
+          "......KGGK......",
+          ".....KYYK.......",
+          "....KGGK........",
+          "...KGGK.........",
+          "..KYYK..........",
+          ".KGGK...........",
+          ".KKK............",
+          "................",
+          "................"
+        ],
+        trident: [
+          ".......KK.......",
+          "......KCCK......",
+          "....KKKCCKKK....",
+          "...KCCKCCKCCK...",
+          "...KCCKCCKCCK...",
+          "...KCCKCCKCCK...",
+          "...KCCCCCCCCK...",
+          "....KKKKKKKK....",
+          ".......KBBK.....",
+          ".......KBBK.....",
+          ".......KBBK.....",
+          ".......KBBK.....",
+          ".......KBBK.....",
+          ".......KBBK.....",
+          ".......KKK......",
+          "................"
+        ]
+      };
+
+      // Blocks 16x16 en Voxel 3D
+      function makeBlockSprite(base, hi, dk, accent) {
+        const rows = [];
+        for (let y = 0; y < 16; y++) {
+          let row = "";
+          for (let x = 0; x < 16; x++) {
+            const border = x === 0 || y === 0 || x === 15 || y === 15;
+            if (border) row += "K";
+            else if (x === 1 || y === 1) row += hi;
+            else if (x === 14 || y === 14) row += dk;
+            else if ((x + y) % 5 === 0) row += accent;
+            else row += base;
+          }
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      const BLOCK_SPRITES = {
+        netherite_block: makeBlockSprite("M", "P", "D", "V"),
+        diamond_block: makeBlockSprite("B", "C", "F", "C"),
+        gold_block: makeBlockSprite("G", "Y", "R", "Y"),
+        emerald_block: makeBlockSprite("H", "C", "F", "H"),
+        ancient_debris: makeBlockSprite("R", "G", "T", "G"),
+        sand: makeBlockSprite("Y", "Y", "O", "G"),
+        red_sand: makeBlockSprite("O", "Y", "R", "G"),
+        obsidian: makeBlockSprite("D", "P", "K", "V"),
+        crying_obsidian: makeBlockSprite("V", "P", "K", "P"),
+        melon: makeBlockSprite("H", "H", "F", "R")
+      };
+
+      const ITEM_META = {
+        "minecraft:elytra": { sprite: "elytra", depth: 2, label3d: "Élytres Voxel 3D", desc: "Ailes de vol en voxel 3D avec bordures claires et charnière centrale." },
+        "minecraft:netherite_sword": { sprite: "sword", depth: 2, label3d: "Épée Netherite Voxel 3D", desc: "Lame biseautée, garde violette et manche en voxel 3D." },
+        "minecraft:netherite_pickaxe": { sprite: "pickaxe", depth: 2, label3d: "Pioche Netherite Voxel 3D", desc: "Pioche en voxel 3D avec tête courbée et manche." },
+        "minecraft:diamond_pickaxe": { sprite: "pickaxe", depth: 2, label3d: "Pioche Diamant Voxel 3D", desc: "Pioche cyan en voxel 3D." },
+        "minecraft:netherite_ingot": { sprite: "ingot_netherite", depth: 4, label3d: "Lingot Netherite Voxel 3D", desc: "Lingot de Netherite en voxel 3D avec reflets violets." },
+        "minecraft:iron_ingot": { sprite: "ingot_iron", depth: 4, label3d: "Lingot Fer Voxel 3D", desc: "Lingot de fer en voxel 3D." },
+        "minecraft:gold_ingot": { sprite: "ingot_gold", depth: 4, label3d: "Lingot Or Voxel 3D", desc: "Lingot d'or en voxel 3D." },
+        "minecraft:diamond": { sprite: "gem_diamond", depth: 3, label3d: "Diamant Voxel 3D", desc: "Gemme de diamant taillée en voxel 3D." },
+        "minecraft:emerald": { sprite: "gem_emerald", depth: 3, label3d: "Émeraude Voxel 3D", desc: "Émeraude verte en voxel 3D." },
+        "minecraft:quartz": { sprite: "gem_diamond", depth: 3, label3d: "Quartz Voxel 3D", desc: "Cristal clair en voxel 3D." },
+        "minecraft:ender_pearl": { sprite: "gem_emerald", depth: 3, label3d: "Perle Ender Voxel 3D", desc: "Perle sombre de l'Ender en voxel 3D." },
+        "minecraft:enchanted_golden_apple": { sprite: "apple", depth: 4, label3d: "Pomme Dorée Voxel 3D", desc: "Pomme dorée avec tige et feuille en voxel 3D." },
+        "minecraft:golden_apple": { sprite: "apple", depth: 4, label3d: "Pomme Or Voxel 3D", desc: "Pomme dorée en voxel 3D." },
+        "minecraft:totem_of_undying": { sprite: "totem", depth: 3, label3d: "Totem Voxel 3D", desc: "Totem d'immortalité en voxel 3D avec tête dorée et torse cyan." },
+        "minecraft:diamond_helmet": { sprite: "helmet", depth: 5, label3d: "Casque Diamant Voxel 3D", desc: "Casque en diamant en voxel 3D." },
+        "minecraft:netherite_leggings": { sprite: "helmet", depth: 5, label3d: "Armure Netherite Voxel 3D", desc: "Pièce d'armure en voxel 3D." },
+        "minecraft:sugar_cane": { sprite: "cane", depth: 3, label3d: "Canne à sucre Voxel 3D", desc: "Canne à sucre verte en voxel 3D." },
+        "minecraft:bamboo": { sprite: "cane", depth: 3, label3d: "Bambou Voxel 3D", desc: "Bambou en voxel 3D." },
+        "minecraft:pumpkin": { sprite: "pumpkin", depth: 8, label3d: "Citrouille Voxel 3D", desc: "Citrouille orange en voxel 3D avec tige verte." },
+        "minecraft:shulker_box": { sprite: "chest", depth: 8, label3d: "Shulker Voxel 3D", desc: "Boîte Shulker en voxel 3D." },
+        "minecraft:shulker_shell": { sprite: "chest", depth: 6, label3d: "Carapace Voxel 3D", desc: "Carapace de Shulker en voxel 3D." },
+        "minecraft:ender_chest": { sprite: "chest", depth: 8, label3d: "Ender Chest Voxel 3D", desc: "Coffre de l'Ender en voxel 3D." },
+        "minecraft:chest": { sprite: "chest", depth: 8, label3d: "Coffre Voxel 3D", desc: "Coffre en voxel 3D." },
+        "minecraft:blaze_rod": { sprite: "rod", depth: 3, label3d: "Blaze Rod Voxel 3D", desc: "Bâton de Blaze en voxel 3D." },
+        "minecraft:glowstone_dust": { sprite: "rod", depth: 3, label3d: "Glowstone Voxel 3D", desc: "Poudre lumineuse en voxel 3D." },
+        "minecraft:trident": { sprite: "trident", depth: 2, label3d: "Trident Voxel 3D", desc: "Trident marin à trois pointes en voxel 3D." },
+        "minecraft:netherite_block": { blockKey: "netherite_block", depth: 12, label3d: "Bloc Netherite Voxel 3D", desc: "Bloc de Netherite en voxel 3D." },
+        "minecraft:diamond_block": { blockKey: "diamond_block", depth: 12, label3d: "Bloc Diamant Voxel 3D", desc: "Bloc de diamant en voxel 3D." },
+        "minecraft:gold_block": { blockKey: "gold_block", depth: 12, label3d: "Bloc Or Voxel 3D", desc: "Bloc d'or en voxel 3D." },
+        "minecraft:emerald_block": { blockKey: "emerald_block", depth: 12, label3d: "Bloc Émeraude Voxel 3D", desc: "Bloc d'émeraude en voxel 3D." },
+        "minecraft:ancient_debris": { blockKey: "ancient_debris", depth: 12, label3d: "Débris Antiques Voxel 3D", desc: "Débris antiques en voxel 3D." },
+        "minecraft:sand": { blockKey: "sand", depth: 12, label3d: "Sable Voxel 3D", desc: "Bloc de sable en voxel 3D." },
+        "minecraft:red_sand": { blockKey: "red_sand", depth: 12, label3d: "Sable Rouge Voxel 3D", desc: "Bloc de sable rouge en voxel 3D." },
+        "minecraft:obsidian": { blockKey: "obsidian", depth: 12, label3d: "Obsidienne Voxel 3D", desc: "Bloc d'obsidienne en voxel 3D." },
+        "minecraft:crying_obsidian": { blockKey: "crying_obsidian", depth: 12, label3d: "Obsidienne Pleureuse 3D", desc: "Obsidienne pleureuse en voxel 3D." },
+        "minecraft:melon": { blockKey: "melon", depth: 12, label3d: "Pastèque Voxel 3D", desc: "Bloc de pastèque en voxel 3D." }
       };
 
       const FULL_CATALOG = [
-        // 16 items d'origine
         { id: "minecraft:elytra", frName: "Élytres", buyPrice: 310000000, sellPrice: 368724428 },
         { id: "minecraft:netherite_block", frName: "Bloc de Netherite", buyPrice: 35000000, sellPrice: 41800208 },
         { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 3900000, sellPrice: 4706928 },
@@ -536,8 +878,6 @@
         { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340 },
         { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150 },
         { id: "minecraft:obsidian", frName: "Obsidienne", buyPrice: 1600, sellPrice: 2450 },
-
-        // Nouveaux items ajoutés
         { id: "minecraft:shulker_box", frName: "Boîte Shulker", buyPrice: 950000, sellPrice: 1240000 },
         { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 420000, sellPrice: 545000 },
         { id: "minecraft:ender_chest", frName: "Coffre de l'Ender", buyPrice: 85000, sellPrice: 118000 },
@@ -572,8 +912,8 @@
       let showAvgSeries = true;
       let hideAboveCap = null;
       let rot3dEnabled = true;
-      let rotYaw = 0.55;
-      let rotPitch = 0.28;
+      let rotYaw = 0.52;
+      let rotPitch = 0.25;
       let dragging3d = false;
       let dragStartX = 0;
       let dragStartY = 0;
@@ -627,34 +967,18 @@
         return catalogItems.find((x) => x.id === selectedItemId) || catalogItems[0];
       }
 
-      function inferMetaFromItem(item) {
+      function inferMeta(item) {
         if (ITEM_META[item.id]) return ITEM_META[item.id];
         const s = (item.id + " " + item.frName).toLowerCase();
-        if (s.includes("elytre") || s.includes("elytra") || s.includes("aile")) {
-          return { model: "elytra", label3d: "Ailes 3D", desc: `${item.frName} (${item.id}) : modèle d'ailes articulées en 3D.` };
-        }
-        if (s.includes("épée") || s.includes("sword") || s.includes("dague") || s.includes("lame")) {
-          return { model: "sword", main: "#6b778d", edge: "#8ab4f8", label3d: "Épée 3D", desc: `${item.frName} (${item.id}) : lame et garde en 3D.` };
-        }
-        if (s.includes("pioche") || s.includes("pickaxe") || s.includes("hache") || s.includes("axe")) {
-          return { model: "pickaxe", main: "#6b778d", edge: "#8ab4f8", label3d: "Outil 3D", desc: `${item.frName} (${item.id}) : outil sculpté en 3D.` };
-        }
-        if (s.includes("lingot") || s.includes("ingot")) {
-          return { model: "ingot", main: "#a0aec0", hi: "#edf2f7", dk: "#4a5568", label3d: "Lingot 3D", desc: `${item.frName} (${item.id}) : lingot trapézoïdal en 3D.` };
-        }
-        if (s.includes("coffre") || s.includes("chest") || s.includes("shulker")) {
-          return { model: "chest", main: "#9f7aea", hi: "#e9d8fd", dk: "#44337a", trim: "#f6ad55", label3d: "Coffre 3D", desc: `${item.frName} (${item.id}) : coffre/boîte sculptée en 3D.` };
-        }
-        if (s.includes("pomme") || s.includes("apple") || s.includes("fruit")) {
-          return { model: "apple", main: "#f56565", hi: "#fed7d7", dk: "#9b2c2c", label3d: "Fruit 3D", desc: `${item.frName} (${item.id}) : objet arrondi sculpté en 3D.` };
-        }
-        if (s.includes("canne") || s.includes("cane") || s.includes("bambou") || s.includes("bamboo") || s.includes("tige")) {
-          return { model: "cane", label3d: "Tiges 3D", desc: `${item.frName} (${item.id}) : tiges segmentées en 3D.` };
-        }
-        if (s.includes("gemme") || s.includes("cristal") || s.includes("perle") || s.includes("pearl")) {
-          return { model: "gem", main: "#8ab4f8", hi: "#e8eaed", dk: "#223044", label3d: "Cristal 3D", desc: `${item.frName} (${item.id}) : gemme taillée en 3D.` };
-        }
-        return { model: "block", main: "#3b3538", hi: "#8ab4f8", dk: "#18161a", core: "#554b52", label3d: "Bloc 3D", desc: `${item.frName} (${item.id}) : bloc sculpté en 3D.` };
+        if (s.includes("elytre") || s.includes("elytra")) return ITEM_META["minecraft:elytra"];
+        if (s.includes("épée") || s.includes("sword")) return ITEM_META["minecraft:netherite_sword"];
+        if (s.includes("pioche") || s.includes("pickaxe")) return ITEM_META["minecraft:diamond_pickaxe"];
+        if (s.includes("lingot") || s.includes("ingot")) return ITEM_META["minecraft:iron_ingot"];
+        if (s.includes("pomme") || s.includes("apple")) return ITEM_META["minecraft:golden_apple"];
+        if (s.includes("canne") || s.includes("cane") || s.includes("bambou")) return ITEM_META["minecraft:sugar_cane"];
+        if (s.includes("citrouille") || s.includes("pumpkin")) return ITEM_META["minecraft:pumpkin"];
+        if (s.includes("coffre") || s.includes("chest") || s.includes("shulker")) return ITEM_META["minecraft:shulker_box"];
+        return { blockKey: "netherite_block", depth: 12, label3d: "Bloc Voxel 3D", desc: `${item.frName} (${item.id}) : objet en voxel 3D.` };
       }
 
       function openItemShowcase(itemId) {
@@ -673,7 +997,7 @@
         const item = getSelectedItem();
         if (!item) return;
 
-        const meta = inferMetaFromItem(item);
+        const meta = inferMeta(item);
         const margin = item.sellPrice - item.buyPrice;
         const roi = item.buyPrice > 0 ? (margin / item.buyPrice) * 100 : 0;
         const maxQty = item.buyPrice > 0 ? Math.floor(budget / item.buyPrice) : 0;
@@ -692,7 +1016,7 @@
           `<span class="muted-sm mono">Order: ${fmt(item.buyPrice)} • Hôtel Vente: ${fmt(item.sellPrice)} • Qté max budget: ${fmt(maxQty)}</span>`;
 
         drawPriceHistoryChart(item);
-        drawReal3dItem(meta);
+        drawVoxel3dItem(meta);
       }
 
       function drawPriceHistoryChart(item) {
@@ -782,7 +1106,7 @@
         const cosX = Math.cos(rotPitch), sinX = Math.sin(rotPitch);
         const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
         const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
-        const persp = 360 / (360 + z2);
+        const persp = 420 / (420 + z2);
         return { px: cx + x1 * scale * persp, py: cy + y2 * scale * persp, depth: z2 };
       }
 
@@ -791,197 +1115,86 @@
         pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.1; ctx.stroke(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.6; ctx.stroke(); }
       }
 
-      function addBox(facesOut, x0, y0, z0, x1, y1, z1, colors) {
-        facesOut.push(
-          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c: colors.front },
-          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], c: colors.back },
-          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], c: colors.left },
-          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], c: colors.right },
-          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], c: colors.top },
-          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], c: colors.bottom }
+      function shadeHex(hex, factor) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function addVoxel(faces, gx, gy, gz, vSize, hexColor) {
+        const x0 = gx * vSize, y0 = gy * vSize, z0 = gz * vSize;
+        const x1 = x0 + vSize, y1 = y0 + vSize, z1 = z0 + vSize;
+        faces.push(
+          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c: shadeHex(hexColor, 1.0) },
+          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], c: shadeHex(hexColor, 0.72) },
+          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], c: shadeHex(hexColor, 0.88) },
+          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], c: shadeHex(hexColor, 0.80) },
+          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], c: shadeHex(hexColor, 1.12) },
+          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], c: shadeHex(hexColor, 0.62) }
         );
       }
 
-      function drawIngot(faces, mainCol, hiCol, dkCol) {
-        addBox(faces, -1.05, -0.05, -0.56, 1.05, 0.45, 0.56, {
-          front: mainCol, back: dkCol, left: hiCol, right: mainCol, top: hiCol, bottom: dkCol
-        });
-        addBox(faces, -0.82, -0.45, -0.36, 0.82, -0.05, 0.36, {
-          front: hiCol, back: mainCol, left: "#ffffff", right: hiCol, top: "#ffffff", bottom: mainCol
-        });
-      }
-
-      function drawSculptedBlock(faces, baseCol, hiCol, dkCol, coreCol) {
-        addBox(faces, -0.82, -0.82, -0.82, 0.82, 0.82, 0.82, {
-          front: baseCol, back: dkCol, left: hiCol, right: baseCol, top: hiCol, bottom: dkCol
-        });
-        addBox(faces, -0.46, -0.46, -0.90, 0.46, 0.46, 0.90, {
-          front: coreCol, back: dkCol, left: hiCol, right: coreCol, top: hiCol, bottom: dkCol
-        });
-        addBox(faces, -0.90, -0.46, -0.46, 0.90, 0.46, 0.46, {
-          front: baseCol, back: dkCol, left: coreCol, right: hiCol, top: hiCol, bottom: dkCol
-        });
-      }
-
-      function drawReal3dItem(meta) {
+      function drawVoxel3dItem(meta) {
         const canvas = document.getElementById("item-3d-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        const cx = w / 2, cy = h / 2 + 8, scale = 48;
+        const cx = w / 2, cy = h / 2 + 4;
         const faces = [];
 
-        switch (meta.model) {
-          case "elytra": {
-            const flap = Math.sin(Date.now() / 420) * 0.14;
-            addBox(faces, -0.08, -0.85, -0.08, 0.08, 0.85, 0.08, { front: "#4a5568", back: "#2d3748", left: "#718096", right: "#718096", top: "#a0aec0", bottom: "#1a202c" });
-            addBox(faces, -0.68, -0.82, -0.05 + flap, -0.08, 0.78, 0.06, { front: "#6b778d", back: "#3c4554", left: "#90cdf4", right: "#4a5568", top: "#a0aec0", bottom: "#262c36" });
-            addBox(faces, -1.25, -0.55, -0.18 + flap, -0.68, 0.92, -0.04, { front: "#566275", back: "#323a47", left: "#63b3ed", right: "#4a5568", top: "#8ab4f8", bottom: "#1f242d" });
-            addBox(faces, 0.08, -0.82, -0.05 - flap, 0.68, 0.78, 0.06, { front: "#6b778d", back: "#3c4554", left: "#4a5568", right: "#90cdf4", top: "#a0aec0", bottom: "#262c36" });
-            addBox(faces, 0.68, -0.55, -0.18 - flap, 1.25, 0.92, -0.04, { front: "#566275", back: "#323a47", left: "#4a5568", right: "#63b3ed", top: "#8ab4f8", bottom: "#1f242d" });
-            break;
+        if (meta.blockKey && BLOCK_SPRITES[meta.blockKey]) {
+          const grid = BLOCK_SPRITES[meta.blockKey];
+          const vSize = 0.14;
+          const half = 8;
+          for (let y = 0; y < 16; y++) {
+            for (let x = 0; x < 16; x++) {
+              const ch = grid[y][x];
+              const col = PALETTE[ch];
+              if (!col) continue;
+              const isEdge = x === 0 || y === 0 || x === 15 || y === 15;
+              const zMin = isEdge ? -half : -half + 1;
+              const zMax = isEdge ? half : half - 1;
+              addVoxel(faces, x - half, y - half, zMin, vSize, col);
+              addVoxel(faces, x - half, y - half, zMax, vSize, col);
+              if (isEdge) {
+                for (let z = -half + 1; z < half; z += 2) {
+                  addVoxel(faces, x - half, y - half, z, vSize * 2, col);
+                }
+              }
+            }
           }
-          case "netherite_block":
-            drawSculptedBlock(faces, "#3b3538", "#c58af9", "#18161a", "#554b52");
-            break;
-          case "netherite_ingot":
-            drawIngot(faces, "#4a4246", "#c58af9", "#1d191c");
-            break;
-          case "iron_ingot":
-            drawIngot(faces, "#a0aec0", "#edf2f7", "#4a5568");
-            break;
-          case "ingot":
-            drawIngot(faces, meta.main || "#ecc94b", meta.hi || "#fefcbf", meta.dk || "#975a16");
-            break;
-          case "sword": {
-            const mCol = meta.main || "#4a4246";
-            const eCol = meta.edge || "#c58af9";
-            addBox(faces, -0.1, 0.45, -0.1, 0.1, 1.15, 0.1, { front: "#744210", back: "#4a2511", left: "#975a16", right: "#975a16", top: "#b7791f", bottom: "#2d1608" });
-            addBox(faces, -0.15, 1.12, -0.15, 0.15, 1.32, 0.15, { front: "#805ad5", back: "#553c9a", left: eCol, right: "#6b46c1", top: eCol, bottom: "#322659" });
-            addBox(faces, -0.55, 0.28, -0.14, 0.55, 0.48, 0.14, { front: "#6b46c1", back: "#44337a", left: eCol, right: "#553c9a", top: eCol, bottom: "#322659" });
-            addBox(faces, -0.18, -1.05, -0.06, 0.18, 0.28, 0.06, { front: mCol, back: "#2d282b", left: eCol, right: "#71656c", top: eCol, bottom: "#1a1719" });
-            addBox(faces, -0.06, -1.32, -0.04, 0.06, -1.05, 0.04, { front: "#71656c", back: mCol, left: eCol, right: "#8ab4f8", top: "#ffffff", bottom: "#2d282b" });
-            break;
+        } else {
+          const grid = SPRITES_16[meta.sprite] || SPRITES_16.gem_diamond;
+          const vSize = 0.14;
+          const half = 8;
+          const zHalf = Math.max(1, Math.round((meta.depth || 2) / 2));
+          for (let y = 0; y < 16; y++) {
+            for (let x = 0; x < 16; x++) {
+              const col = PALETTE[grid[y][x]];
+              if (!col) continue;
+              for (let z = -zHalf; z < zHalf; z++) {
+                addVoxel(faces, x - half, y - half, z, vSize, col);
+              }
+            }
           }
-          case "pickaxe": {
-            const mCol = meta.main || "#4a4246";
-            const eCol = meta.edge || "#c58af9";
-            addBox(faces, -0.09, -0.45, -0.09, 0.09, 1.25, 0.09, { front: "#744210", back: "#4a2511", left: "#975a16", right: "#975a16", top: "#b7791f", bottom: "#2d1608" });
-            addBox(faces, -0.45, -0.78, -0.12, 0.45, -0.52, 0.12, { front: mCol, back: "#2d282b", left: eCol, right: mCol, top: eCol, bottom: "#1a1719" });
-            addBox(faces, -1.08, -0.45, -0.1, -0.45, -0.68, 0.1, { front: mCol, back: "#2d282b", left: eCol, right: mCol, top: eCol, bottom: "#1a1719" });
-            addBox(faces, 0.45, -0.68, -0.1, 1.08, -0.45, 0.1, { front: mCol, back: "#2d282b", left: mCol, right: eCol, top: eCol, bottom: "#1a1719" });
-            break;
-          }
-          case "apple": {
-            const mCol = meta.main || "#ecc94b";
-            const hCol = meta.hi || "#fefcbf";
-            const dCol = meta.dk || "#b7791f";
-            addBox(faces, -0.55, -0.42, -0.52, 0.55, 0.58, 0.52, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.07, -0.78, -0.07, 0.07, -0.42, 0.07, { front: "#744210", back: "#4a2511", left: "#975a16", right: "#975a16", top: "#b7791f", bottom: "#2d1608" });
-            addBox(faces, 0.06, -0.82, -0.05, 0.42, -0.62, 0.05, { front: "#48bb78", back: "#276749", left: "#68d391", right: "#38a169", top: "#9ae6b4", bottom: "#22543d" });
-            break;
-          }
-          case "debris":
-            drawSculptedBlock(faces, "#6b442a", "#d69e2e", "#2d1a0e", "#8c583a");
-            break;
-          case "totem": {
-            addBox(faces, -0.32, -1.05, -0.26, 0.32, -0.42, 0.26, { front: "#ecc94b", back: "#b7791f", left: "#fef08a", right: "#d69e2e", top: "#fefcbf", bottom: "#975a16" });
-            addBox(faces, -0.38, -0.42, -0.24, 0.38, 0.85, 0.24, { front: "#4fd1c5", back: "#2c7a7b", left: "#81e6d9", right: "#319795", top: "#b2f5ea", bottom: "#234e52" });
-            addBox(faces, -0.82, -0.68, -0.18, -0.38, 0.25, 0.18, { front: "#d69e2e", back: "#975a16", left: "#faf089", right: "#b7791f", top: "#fefcbf", bottom: "#744210" });
-            addBox(faces, 0.38, -0.68, -0.18, 0.82, 0.25, 0.18, { front: "#d69e2e", back: "#975a16", left: "#b7791f", right: "#faf089", top: "#fefcbf", bottom: "#744210" });
-            break;
-          }
-          case "diamond_block":
-            drawSculptedBlock(faces, "#319795", "#b2f5ea", "#1d4044", "#4fd1c5");
-            break;
-          case "gem": {
-            const mCol = meta.main || "#4fd1c5";
-            const hCol = meta.hi || "#e6fffa";
-            const dCol = meta.dk || "#234e52";
-            addBox(faces, -0.52, -0.22, -0.52, 0.52, 0.22, 0.52, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.34, -0.68, -0.34, 0.34, -0.22, 0.34, { front: hCol, back: dCol, left: "#ffffff", right: mCol, top: "#ffffff", bottom: mCol });
-            addBox(faces, -0.28, 0.22, -0.28, 0.28, 0.78, 0.28, { front: dCol, back: "#090a0e", left: mCol, right: dCol, top: mCol, bottom: dCol });
-            break;
-          }
-          case "helmet": {
-            const mCol = meta.main || "#4fd1c5";
-            const hCol = meta.hi || "#e6fffa";
-            const dCol = meta.dk || "#234e52";
-            addBox(faces, -0.62, -0.78, -0.62, 0.62, -0.15, 0.62, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.66, -0.15, -0.66, -0.32, 0.52, 0.66, { front: mCol, back: dCol, left: hCol, right: dCol, top: mCol, bottom: dCol });
-            addBox(faces, 0.32, -0.15, -0.66, 0.66, 0.52, 0.66, { front: mCol, back: dCol, left: dCol, right: hCol, top: mCol, bottom: dCol });
-            addBox(faces, -0.66, -0.15, -0.66, 0.66, 0.52, -0.34, { front: dCol, back: "#090a0e", left: hCol, right: mCol, top: mCol, bottom: dCol });
-            break;
-          }
-          case "chest": {
-            const mCol = meta.main || "#9f7aea";
-            const hCol = meta.hi || "#e9d8fd";
-            const dCol = meta.dk || "#44337a";
-            const tCol = meta.trim || "#f6ad55";
-            addBox(faces, -0.78, -0.12, -0.72, 0.78, 0.78, 0.72, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.82, -0.76, -0.76, 0.82, -0.14, 0.76, { front: hCol, back: dCol, left: "#ffffff", right: hCol, top: "#ffffff", bottom: mCol });
-            addBox(faces, -0.14, -0.28, 0.72, 0.14, 0.22, 0.86, { front: tCol, back: dCol, left: tCol, right: tCol, top: "#ffffff", bottom: dCol });
-            break;
-          }
-          case "rod": {
-            const mCol = meta.main || "#ecc94b";
-            const hCol = meta.hi || "#fefcbf";
-            const dCol = meta.dk || "#c05621";
-            addBox(faces, -0.14, -1.15, -0.14, 0.14, 1.15, 0.14, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.24, -0.55, -0.24, 0.24, -0.25, 0.24, { front: hCol, back: dCol, left: "#ffffff", right: hCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.24, 0.25, -0.24, 0.24, 0.55, 0.24, { front: hCol, back: dCol, left: "#ffffff", right: hCol, top: hCol, bottom: dCol });
-            break;
-          }
-          case "trident": {
-            const mCol = meta.main || "#4fd1c5";
-            const hCol = meta.hi || "#e6fffa";
-            const dCol = meta.dk || "#234e52";
-            addBox(faces, -0.07, -0.45, -0.07, 0.07, 1.25, 0.07, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.55, -0.55, -0.08, 0.55, -0.35, 0.08, { front: mCol, back: dCol, left: hCol, right: mCol, top: hCol, bottom: dCol });
-            addBox(faces, -0.55, -1.18, -0.06, -0.38, -0.55, 0.06, { front: hCol, back: dCol, left: "#ffffff", right: mCol, top: "#ffffff", bottom: mCol });
-            addBox(faces, -0.09, -1.32, -0.06, 0.09, -0.55, 0.06, { front: hCol, back: dCol, left: "#ffffff", right: mCol, top: "#ffffff", bottom: mCol });
-            addBox(faces, 0.38, -1.18, -0.06, 0.55, -0.55, 0.06, { front: hCol, back: dCol, left: mCol, right: "#ffffff", top: "#ffffff", bottom: mCol });
-            break;
-          }
-          case "sand":
-            drawSculptedBlock(faces, "#e6cf8b", "#fefcbf", "#b7954f", "#f6e05e");
-            break;
-          case "red_sand":
-            drawSculptedBlock(faces, "#c05621", "#fbd38d", "#7b341e", "#dd6b20");
-            break;
-          case "cane": {
-            addBox(faces, -0.58, -1.05, -0.14, -0.22, 1.05, 0.22, { front: "#48bb78", back: "#276749", left: "#9ae6b4", right: "#38a169", top: "#c6f6d5", bottom: "#22543d" });
-            addBox(faces, 0.14, -0.75, -0.25, 0.52, 1.05, 0.12, { front: "#38a169", back: "#22543d", left: "#68d391", right: "#2f855a", top: "#9ae6b4", bottom: "#1c4532" });
-            addBox(faces, -0.62, -0.05, -0.18, -0.18, 0.08, 0.26, { front: "#2f855a", back: "#1c4532", left: "#68d391", right: "#276749", top: "#9ae6b4", bottom: "#1c4532" });
-            break;
-          }
-          case "pumpkin": {
-            addBox(faces, -0.78, -0.58, -0.78, 0.78, 0.68, 0.78, { front: "#ed8936", back: "#9c4221", left: "#fbd38d", right: "#dd6b20", top: "#feebc8", bottom: "#7b341e" });
-            addBox(faces, -0.28, -0.62, -0.84, 0.28, 0.72, 0.84, { front: "#dd6b20", back: "#7b341e", left: "#f6ad55", right: "#c05621", top: "#fbd38d", bottom: "#652b19" });
-            addBox(faces, -0.14, -1.02, -0.14, 0.14, -0.58, 0.14, { front: "#48bb78", back: "#276749", left: "#9ae6b4", right: "#38a169", top: "#c6f6d5", bottom: "#22543d" });
-            break;
-          }
-          case "block":
-            drawSculptedBlock(faces, meta.main || "#3b3538", meta.hi || "#8ab4f8", meta.dk || "#18161a", meta.core || "#554b52");
-            break;
-          case "obsidian":
-          default:
-            drawSculptedBlock(faces, "#1a1423", "#805ad5", "#09070d", "#2d1b4e");
-            break;
         }
 
+        const scale = 68;
         const projected = faces.map((f) => {
           const pts3 = f.pts.map(([x, y, z]) => p3(x, y, z, cx, cy, scale));
           const depth = pts3.reduce((acc, q) => acc + q.depth, 0) / pts3.length;
           return { pts3, depth, c: f.c };
         });
         projected.sort((a, b) => a.depth - b.depth);
-        projected.forEach((p) => poly3(ctx, p.pts3, p.c, "rgba(255,255,255,0.22)"));
+        projected.forEach((p) => poly3(ctx, p.pts3, p.c, "rgba(0,0,0,0.28)"));
       }
 
       function buildAiAnswer(rawText) {
@@ -1190,7 +1403,7 @@
         if (rot3dEnabled && !dragging3d) {
           rotYaw += 0.025;
           const item = getSelectedItem();
-          if (item) drawReal3dItem(inferMetaFromItem(item));
+          if (item) drawVoxel3dItem(inferMeta(item));
         }
       }, 40);
 
