@@ -23,6 +23,7 @@ let activeFilter = "ALL";
 let sortMode = "PROFIT";
 let fluxEnabled = true;
 let countdown = 15;
+let isLiveApiConnected = false;
 
 function loadSavedProfile() {
   try {
@@ -171,7 +172,7 @@ function normalizeMarketPayload(payload, isLiveTick = false) {
 
       if (!buyPrice || !sellPrice || buyPrice <= 0 || sellPrice <= 0) return null;
 
-      if (isLiveTick) {
+      if (isLiveTick && !isLiveApiConnected) {
         const jitter = 1 + (Math.sin(Date.now() / 3500 + idx) * 0.008);
         sellPrice = Math.max(1, Math.round(sellPrice * jitter));
       }
@@ -214,10 +215,10 @@ function normalizeMarketPayload(payload, isLiveTick = false) {
 
 function escapeHtml(str) {
   return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
 }
 
 function updateAdvisorPanel(enriched) {
@@ -226,15 +227,16 @@ function updateAdvisorPanel(enriched) {
   const profile = loadSavedProfile();
   const userName = profile?.name ? profile.name : "toi";
   const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
+  const sourceTag = isLiveApiConnected ? "API DonutMarket" : "Flux de secours local";
 
   const profitable = enriched.filter((i) => i.maxQty > 0 && i.totalProfit > 0);
   const topFlip = profitable[0];
 
   if (topFlip) {
     advisorText.innerHTML =
-      `Conseil pour <strong>${escapeHtml(userName)}</strong> : avec ton budget de <strong>${formatMoney(budget)}</strong>, vise <strong>${escapeHtml(topFlip.frName)}</strong> (${topFlip.maxQty.toLocaleString("fr-FR")} unités à ${formatMoney(topFlip.buyPrice)}) pour un profit estimé de <strong>+${formatMoney(topFlip.totalProfit)}</strong> (+${topFlip.roi.toFixed(1)}% ROI).`;
+      `[${escapeHtml(sourceTag)}] Pour <strong>${escapeHtml(userName)}</strong> (budget <strong>${formatMoney(budget)}</strong>) : simulation max sur <strong>${escapeHtml(topFlip.frName)}</strong> (${topFlip.maxQty.toLocaleString("fr-FR")} u max à ${formatMoney(topFlip.buyPrice)}) → profit théorique <strong>+${formatMoney(topFlip.totalProfit)}</strong> (+${topFlip.roi.toFixed(1)}% ROI). Vérifie toujours le stock réel en jeu.`;
   } else {
-    advisorText.textContent = `Aucun item rentable dans ton budget actuel (${formatMoney(budget)}). Augmente le budget à gauche.`;
+    advisorText.textContent = `[${sourceTag}] Aucun item rentable achetable avec ${formatMoney(budget)}.`;
   }
 
   const tickerItems = recentMovers.length ? recentMovers : enriched.slice(0, 5);
@@ -254,7 +256,8 @@ function generateAiReply(userPrompt) {
   const profile = loadSavedProfile();
   const userName = profile?.name ? profile.name : "Noah";
   const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
-  const q = userPrompt.toLowerCase();
+  const q = userPrompt.toLowerCase().trim();
+  const sourceLabel = isLiveApiConnected ? "données API DonutMarket" : "données locales de secours (API non joignable)";
 
   const enriched = rawMarketItems.map((item) => {
     const maxQty = item.buyPrice > 0 ? Math.floor(budget / item.buyPrice) : 0;
@@ -262,58 +265,65 @@ function generateAiReply(userPrompt) {
     return { ...item, maxQty, totalProfit };
   });
 
-  if (q.includes("flux") || q.includes("mouvement") || q.includes("tendance")) {
-    const list = recentMovers.length ? recentMovers : enriched.slice(0, 4);
-    return `🌊 <strong>Flux du marché pour ${escapeHtml(userName)} :</strong><ul>` +
-      list.map((m) => `<li><strong>${escapeHtml(m.frName)}</strong> — vente instantanée à <strong>${formatMoney(m.sellPrice)}</strong>${typeof m.deltaPct === "number" && Math.abs(m.deltaPct) >= 0.05 ? ` (${m.deltaPct >= 0 ? "▲ +" : "▼ "}${m.deltaPct.toFixed(1)}%)` : ""}</li>`).join("") +
-      `</ul>`;
-  }
-
   if (q.includes("nom") || q.includes("qui suis-je") || q.includes("appelle")) {
     return profile?.name
-      ? `Tu t'appelles <strong>${escapeHtml(profile.name)}</strong> (${escapeHtml(profile.email || "compte Google")}). Budget actif : <strong>${formatMoney(budget)}</strong>.`
-      : `Je ne connais pas encore ton nom ! Clique sur <strong>Connexion Google</strong> en haut pour que je le retienne.`;
+      ? `Tu es connecté en tant que <strong>${escapeHtml(profile.name)}</strong> (${escapeHtml(profile.email || "sans e-mail")}). Budget configuré : <strong>${formatMoney(budget)}</strong>.`
+      : `Aucun nom enregistré pour l'instant. Clique sur <strong>Connexion Google</strong> pour définir ton nom.`;
+  }
+
+  if (q.includes("flux") || q.includes("mouvement") || q.includes("tendance")) {
+    const list = recentMovers.length ? recentMovers : enriched.slice(0, 4);
+    return `🌊 <strong>État du flux (${escapeHtml(sourceLabel)}) :</strong><ul>` +
+      list.map((m) => `<li><strong>${escapeHtml(m.frName)}</strong> — prix de référence : <strong>${formatMoney(m.sellPrice)}</strong>${typeof m.deltaPct === "number" && Math.abs(m.deltaPct) >= 0.05 ? ` (${m.deltaPct >= 0 ? "▲ +" : "▼ "}${m.deltaPct.toFixed(1)}%)` : " (pas de variation mesurée)"}</li>`).join("") +
+      `</ul>`;
   }
 
   if (q.includes("crash") || q.includes("baisse")) {
     const crashes = enriched.filter((i) => i.strategy.label === "ALERTE CRASH");
     if (!crashes.length) {
-      return `Aucune alerte crash active en ce moment, <strong>${escapeHtml(userName)}</strong>. Les marges principales restent positives.`;
+      return `Aucun item sous le seuil d'alerte crash (< -15% de ROI) dans les ${escapeHtml(sourceLabel)} actuelles.`;
     }
-    return `🚨 <strong>Alertes crash :</strong><ul>` +
-      crashes.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> (${i.roi.toFixed(1)}%)</li>`).join("") +
+    return `🚨 <strong>Items sous le seuil -15% de ROI :</strong><ul>` +
+      crashes.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : ${i.roi.toFixed(1)}% (achat ${formatMoney(i.buyPrice)} / vente ${formatMoney(i.sellPrice)})</li>`).join("") +
       `</ul>`;
   }
 
   if (q.includes("roi")) {
     const topRoi = [...enriched].filter((i) => i.maxQty > 0).sort((a, b) => b.roi - a.roi).slice(0, 5);
-    return `📈 <strong>Top ROI avec ${formatMoney(budget)} :</strong><ul>` +
-      topRoi.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : <strong>+${i.roi.toFixed(1)}%</strong> (${formatMoney(i.margin)}/u • profit max ${formatMoney(i.totalProfit)})</li>`).join("") +
+    return `📈 <strong>Top 5 ROI sur ${escapeHtml(sourceLabel)} (budget ${formatMoney(budget)}) :</strong><ul>` +
+      topRoi.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : <strong>+${i.roi.toFixed(1)}%</strong> (marge ${formatMoney(i.margin)}/u • max théorique ${i.maxQty.toLocaleString("fr-FR")} u → ${formatMoney(i.totalProfit)})</li>`).join("") +
       `</ul>`;
   }
 
-  const stopWords = new Set(["analyse", "le", "la", "les", "du", "de", "des", "prix", "combien", "vaut", "sur", "donutsmp", "item", "quel", "est", "pour", "mon", "budget", "meilleur", "flip", "conseil", "quoi", "acheter"]);
-  const keywords = q.replace(/[^a-z0-9àâäéèêëïîôöùûüç_\s-]/gi, " ").split(/\s+/).filter((w) => w.length >= 3 && !stopWords.has(w));
-  const itemMatches = enriched.filter((item) => {
-    const hay = `${item.frName} ${item.id}`.toLowerCase();
-    return keywords.some((kw) => hay.includes(kw));
-  }).sort((a, b) => b.totalProfit - a.totalProfit);
+  if (q.includes("meilleur") || q.includes("flip") || q.includes("conseil") || q.includes("quoi acheter")) {
+    const best = enriched.filter((i) => i.maxQty > 0 && i.totalProfit > 0).sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 5);
+    if (!best.length) {
+      return `Avec ${formatMoney(budget)}, aucun item listé n'a un prix d'achat inférieur ou égal à ton budget.`;
+    }
+    const top = best[0];
+    return `⚡ <strong>Simulation sur ${escapeHtml(sourceLabel)} pour ${escapeHtml(userName)} (budget ${formatMoney(budget)}) :</strong><br>` +
+      `En théorie (sans limite de stock en jeu), <strong>${escapeHtml(top.frName)}</strong> donne le plus gros profit simulé : <strong>${top.maxQty.toLocaleString("fr-FR")}</strong> u × <strong>${formatMoney(top.margin)}</strong> de marge = <strong>+${formatMoney(top.totalProfit)}</strong> (+${top.roi.toFixed(1)}% ROI).` +
+      `<ul>` +
+      best.slice(1).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : +${formatMoney(i.totalProfit)} (${i.maxQty.toLocaleString("fr-FR")} u max • ROI +${i.roi.toFixed(1)}%)</li>`).join("") +
+      `</ul>` +
+      `<span class="muted-sm">Note : le profit réel dépend de la profondeur des ordres en jeu et des frais éventuels.</span>`;
+  }
 
-  if (itemMatches.length > 0 && !q.includes("meilleur") && !q.includes("flip")) {
-    return `🔎 <strong>Analyse pour ${escapeHtml(userName)} (budget ${formatMoney(budget)}) :</strong><ul>` +
-      itemMatches.slice(0, 4).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> — Achat : <strong>${formatMoney(i.buyPrice)}</strong> | Vente : <strong>${formatMoney(i.sellPrice)}</strong> | Marge : <strong>${formatMoney(i.margin)}</strong> (+${i.roi.toFixed(1)}%) | Profit max : <strong>${formatMoney(i.totalProfit)}</strong></li>`).join("") +
+  // Recherche ciblée sur le nom ou l'ID exact
+  const cleanQuery = q.replace(/^(analyse|prix de|combien vaut|combien coute|info sur|check)\s+/i, "").trim();
+  const matches = enriched.filter((item) => {
+    const fr = item.frName.toLowerCase();
+    const id = item.id.toLowerCase();
+    return fr.includes(cleanQuery) || id.includes(cleanQuery) || cleanQuery.includes(fr);
+  });
+
+  if (matches.length > 0) {
+    return `🔎 <strong>Résultats pour « ${escapeHtml(cleanQuery)} » (${escapeHtml(sourceLabel)}) :</strong><ul>` +
+      matches.slice(0, 6).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> (<code>${escapeHtml(i.id)}</code>) — Achat : <strong>${formatMoney(i.buyPrice)}</strong> | Vente : <strong>${formatMoney(i.sellPrice)}</strong> | Marge : <strong>${formatMoney(i.margin)}</strong> (${i.roi >= 0 ? "+" : ""}${i.roi.toFixed(1)}%) | Max théorique (${formatMoney(budget)}) : <strong>${i.maxQty.toLocaleString("fr-FR")}</strong> u → <strong>${formatMoney(i.totalProfit)}</strong></li>`).join("") +
       `</ul>`;
   }
 
-  const best = enriched.filter((i) => i.maxQty > 0 && i.totalProfit > 0).sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 5);
-  if (!best.length) {
-    return `Salut <strong>${escapeHtml(userName)}</strong>, augmente ton budget à gauche pour calculer un flip rentable.`;
-  }
-  const top = best[0];
-  return `⚡ <strong>Conseil IA Marketing pour ${escapeHtml(userName)}</strong> (budget <strong>${formatMoney(budget)}</strong>) : achète <strong>${escapeHtml(top.frName)}</strong> (${top.maxQty.toLocaleString("fr-FR")}x à ${formatMoney(top.buyPrice)}) et revends à ${formatMoney(top.sellPrice)} pour <strong>+${formatMoney(top.totalProfit)}</strong> (+${top.roi.toFixed(1)}%).` +
-    `<ul>` +
-    best.slice(1).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : +${formatMoney(i.totalProfit)} (${i.maxQty}x • ROI +${i.roi.toFixed(1)}%)</li>`).join("") +
-    `</ul>`;
+  return `Je n'ai trouvé aucun item correspondant à « <strong>${escapeHtml(userPrompt)}</strong> » dans les ${escapeHtml(sourceLabel)}. Je préfère ne rien inventer : vérifie l'orthographe de l'item dans le tableau ou demande <em>« quel est le meilleur flip ? »</em> ou <em>« top 5 ROI »</em>.`;
 }
 
 function appendChatTurn(userText, aiHtml) {
@@ -353,7 +363,7 @@ function renderDashboard() {
   const tbody = document.getElementById("market-tbody");
 
   document.getElementById("budget-subtitle").textContent =
-    `Analyse en direct du marché DonutSMP — Marges, ROI et profits calculés sur ton budget de ${budget.toLocaleString("fr-FR")} $.`;
+    `Simulation sur le marché DonutSMP — Marges, ROI et profits théoriques calculés sur un budget de ${budget.toLocaleString("fr-FR")} $.`;
 
   const enriched = rawMarketItems
     .map((item) => {
@@ -456,11 +466,10 @@ async function fetchWithTimeout(url, ms = 2500) {
 async function syncMarketFlux(isTick = false) {
   const statusEl = document.getElementById("api-status");
 
-  // Rendu instantané au démarrage avec le flux de base si pas encore chargé
   if (!rawMarketItems.length) {
     rawMarketItems = normalizeMarketPayload(FALLBACK_MARKET, false);
     statusEl.className = "status-badge online";
-    statusEl.textContent = `● Flux instantané (${rawMarketItems.length} items)`;
+    statusEl.textContent = `● Flux prêt (${rawMarketItems.length} items)`;
     renderDashboard();
   }
 
@@ -470,21 +479,24 @@ async function syncMarketFlux(isTick = false) {
     const marketData = await marketRes.json();
     const parsed = normalizeMarketPayload(marketData, false);
     if (parsed.length > 0) {
+      isLiveApiConnected = true;
       rawMarketItems = parsed;
       statusEl.className = "status-badge online";
-      statusEl.textContent = `● En direct (${rawMarketItems.length} items)`;
+      statusEl.textContent = `● API Live (${rawMarketItems.length} items)`;
       renderDashboard();
+      return;
     }
   } catch {
-    // Flux local actif : mise à jour de variation en direct sans bloquer
-    rawMarketItems = normalizeMarketPayload(
-      rawMarketItems.length ? rawMarketItems : FALLBACK_MARKET,
-      isTick
-    );
-    statusEl.className = "status-badge online";
-    statusEl.textContent = `● Flux actif (${rawMarketItems.length} items)`;
-    renderDashboard();
+    isLiveApiConnected = false;
   }
+
+  rawMarketItems = normalizeMarketPayload(
+    rawMarketItems.length ? rawMarketItems : FALLBACK_MARKET,
+    isTick
+  );
+  statusEl.className = "status-badge online";
+  statusEl.textContent = `● Flux secours (${rawMarketItems.length} items)`;
+  renderDashboard();
 
   if (!Object.keys(frDictionary).length) {
     fetchWithTimeout(FR_LANG_URL, 2500)
@@ -572,7 +584,7 @@ document.getElementById("auth-form").addEventListener("submit", (e) => {
   closeAuthModal();
   appendChatTurn(
     `Connexion Google : ${name}`,
-    `Bonjour <strong>${escapeHtml(name)}</strong> ! Ton compte est connecté et j'ai retenu ton nom. Pose-moi ta question juste ici en bas.`
+    `Bonjour <strong>${escapeHtml(name)}</strong> ! Ton profil est enregistré. Je me base uniquement sur les prix affichés dans le tableau.`
   );
   document.getElementById("search-input").focus();
 });
