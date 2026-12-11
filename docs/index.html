@@ -347,6 +347,7 @@
           <input type="text" id="quick-item-name" class="small-input" placeholder="Nom item (ex: Elytres)" />
           <input type="text" id="quick-order-price" class="small-input mono" placeholder="Order (ex: 310M)" />
           <input type="text" id="quick-sell-price" class="small-input mono" placeholder="Hotel vente (ex: 368.7M)" />
+          <input type="password" id="gemini-api-key" class="small-input mono" placeholder="Cle API Gemini (optionnel)" />
         </div>
         <div>
           <button type="button" id="apply-quick-price-btn" class="send-btn">Appliquer</button>
@@ -1193,6 +1194,50 @@
         for (var i = 0; i < projected.length; i++) {
           poly3(ctx, projected[i].pts3, projected[i].c, "rgba(0,0,0,0.28)");
         }
+      }
+
+      function getGeminiKey() {
+        var el = document.getElementById("gemini-api-key");
+        var v = el ? el.value.trim() : "";
+        if (v) {
+          try { localStorage.setItem("donut_gemini_key", v); } catch (e) {}
+          return v;
+        }
+        try { return localStorage.getItem("donut_gemini_key") || ""; } catch (e) { return ""; }
+      }
+
+      (function restoreGeminiKey() {
+        var el = document.getElementById("gemini-api-key");
+        if (!el) return;
+        try {
+          var saved = localStorage.getItem("donut_gemini_key") || "";
+          if (saved) el.value = saved;
+        } catch (e) {}
+      })();
+
+      async function askGemini(userMessage, budget, topSummary) {
+        var apiKey = getGeminiKey();
+        if (!apiKey) return null;
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+        var prompt = [
+          "Tu es l assistant IA du site IA DonutM Calculatore (marche Minecraft / DonutSMP).",
+          "Budget actuel du joueur : " + fmt(budget) + ".",
+          "Apercu des items rentables : " + topSummary + ".",
+          "Reponds en francais, de facon claire, directe et utile.",
+          "Question du joueur : " + userMessage
+        ].join("\n");
+
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+          data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].text;
+        return txt ? esc(txt).replace(/\n/g, "<br>") : null;
       }
 
       function buildAiAnswer(rawText) {
