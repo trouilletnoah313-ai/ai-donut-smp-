@@ -32,7 +32,11 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.gemini-shell {
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
   display: flex;
   height: 100vh;
   width: 100vw;
@@ -250,17 +254,30 @@ body {
 }
 
 .profile-row {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-row:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
 }
 
 .avatar-circle {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #b3261e;
+  background: #1a73e8;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -272,16 +289,23 @@ body {
 .profile-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .profile-name {
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .profile-sub {
   font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Main workspace */
@@ -317,6 +341,44 @@ body {
   gap: 10px;
 }
 
+.google-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.google-pill:hover {
+  background: var(--bg-hover);
+  border-color: rgba(124, 172, 248, 0.4);
+}
+
+.g-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a73e8;
+  font-weight: 700;
+  font-size: 11px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.g-badge.lg {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+}
+
 .live-pill {
   background: var(--bg-card-alt);
   border: 1px solid var(--border);
@@ -331,7 +393,7 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #b3261e;
+  background: #1a73e8;
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -597,6 +659,142 @@ tbody tr:hover td {
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 7px;
+}
+
+/* Modal Connexion Google */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.google-header-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-card h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.modal-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-input {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+.memory-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.memory-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+.memory-box p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-primary,
+.btn-secondary {
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #1a73e8;
+  border: none;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1666cf;
+}
+
+.btn-secondary {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
 }
 
 @media (max-width: 900px) {

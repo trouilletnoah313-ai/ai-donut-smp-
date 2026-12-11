@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini — IA DonutM Calculatore</title>
+  <title>IA Marketing — IA DonutM Calculatore</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="gemini-shell">
+  <div class="app-shell">
     <!-- Barre latérale gauche -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <button type="button" id="toggle-sidebar-btn" class="icon-btn" title="Réduire le menu">☰</button>
         <div class="brand-stack">
-          <span class="brand-name">Gemini</span>
+          <span class="brand-name">IA Marketing</span>
           <span class="brand-caption">IA DonutM Calculatore • DonutSMP</span>
         </div>
       </div>
@@ -51,13 +51,13 @@
 
       <div class="sidebar-footer">
         <div id="api-status" class="status-badge loading">● En cours de connexion...</div>
-        <div class="profile-row">
-          <div class="avatar-circle">N</div>
+        <button type="button" id="open-auth-btn" class="profile-row" title="Gérer le compte Google et le nom">
+          <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div class="profile-info">
-            <span class="profile-name">Noah Trouillet</span>
-            <span class="profile-sub">DonutSMP Market AI</span>
+            <span id="sidebar-user-name" class="profile-name">Se connecter</span>
+            <span id="sidebar-user-email" class="profile-sub">Compte Google • IA Marketing</span>
           </div>
-        </div>
+        </button>
       </div>
     </aside>
 
@@ -69,8 +69,12 @@
           <span class="caret">▾</span>
         </div>
         <div class="top-actions">
+          <button type="button" id="google-connect-pill" class="google-pill">
+            <span class="g-badge">G</span>
+            <span id="top-auth-label">Connexion Google</span>
+          </button>
           <span class="live-pill">✦ Market Live</span>
-          <div class="mini-avatar" title="Noah Trouillet">N</div>
+          <div id="top-avatar" class="mini-avatar" title="Profil IA Marketing">?</div>
           <button type="button" id="top-refresh-btn" class="icon-btn" title="Actualiser">⟳</button>
         </div>
       </header>
@@ -78,7 +82,7 @@
       <main class="content-scroll" id="content-scroll">
         <section class="hero-block">
           <div class="sparkle-icon">✦</div>
-          <h1 class="hero-title">Bonjour, Noah. Quelle opportunité on vise ?</h1>
+          <h1 class="hero-title" id="hero-greeting">Bonjour. Quelle opportunité on vise ?</h1>
           <p class="hero-subtitle" id="budget-subtitle">
             Analyse en direct du marché DonutSMP — Marges, ROI et profits calculés sur ton budget de 1 000 000 $.
           </p>
@@ -132,7 +136,7 @@
         </section>
       </main>
 
-      <!-- Barre de recherche flottante en bas style Gemini -->
+      <!-- Barre de recherche flottante en bas -->
       <footer class="bottom-dock">
         <div class="composer-pill">
           <button type="button" id="clear-search-btn" class="composer-plus" title="Réinitialiser la recherche">+</button>
@@ -140,7 +144,7 @@
             type="text"
             id="search-input"
             class="composer-input"
-            placeholder="Demander un item à l'IA (ex: Diamant, Élytres, Totem)..."
+            placeholder="Demander un item à l'IA Marketing (ex: Diamant, Élytres, Totem)..."
             autocomplete="off"
           />
           <div class="composer-right">
@@ -149,9 +153,60 @@
           </div>
         </div>
         <p class="footer-note">
-          IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Vérifie toujours les ordres en jeu.
+          IA Marketing • IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Vérifie toujours les ordres en jeu.
         </p>
       </footer>
+    </div>
+  </div>
+
+  <!-- Modale Connexion Compte Google + Mémorisation du nom par l'IA -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="google-header-mark">
+          <span class="g-badge lg">G</span>
+          <div>
+            <h2 id="auth-modal-title">Connexion compte Google</h2>
+            <p class="modal-sub">IA Marketing retient ton nom et ton budget sur cet appareil.</p>
+          </div>
+        </div>
+        <button type="button" id="close-auth-btn" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+
+      <form id="auth-form" class="modal-form">
+        <label class="field-group">
+          <span>Ton nom (retenu par l'IA)</span>
+          <input
+            type="text"
+            id="auth-name-input"
+            class="modal-input"
+            placeholder="Ex : Noah Trouillet"
+            maxlength="40"
+            required
+          />
+        </label>
+
+        <label class="field-group">
+          <span>Adresse e-mail Google</span>
+          <input
+            type="email"
+            id="auth-email-input"
+            class="modal-input"
+            placeholder="exemple@gmail.com"
+            required
+          />
+        </label>
+
+        <div class="memory-box">
+          <span class="memory-tag">✦ Mémoire IA Marketing</span>
+          <p id="memory-summary">Aucun profil enregistré pour l'instant.</p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="logout-btn" class="btn-secondary">Déconnecter</button>
+          <button type="submit" class="btn-primary">Valider et retenir mon nom</button>
+        </div>
+      </form>
     </div>
   </div>
 

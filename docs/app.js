@@ -1,10 +1,83 @@
 const MARKET_API = "https://donut-market-upload.donutmarket.workers.dev/mod/market";
 const FR_LANG_URL = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/lang/fr_fr.json";
+const PROFILE_STORAGE_KEY = "ia_marketing_google_profile_v1";
 
 let rawMarketItems = [];
 let frDictionary = {};
 let activeFilter = "ALL";
 let sortMode = "PROFIT"; // PROFIT | ROI | MARGIN
+
+function loadSavedProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfile(profile) {
+  try {
+    if (profile) {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } else {
+      localStorage.removeItem(PROFILE_STORAGE_KEY);
+    }
+  } catch (e) {
+    console.warn("Mémoire locale indisponible :", e);
+  }
+}
+
+function getInitials(name) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  return parts.length === 1
+    ? parts[0].slice(0, 2).toUpperCase()
+    : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function applyProfileToUI() {
+  const profile = loadSavedProfile();
+  const greetingEl = document.getElementById("hero-greeting");
+  const sidebarNameEl = document.getElementById("sidebar-user-name");
+  const sidebarEmailEl = document.getElementById("sidebar-user-email");
+  const sidebarAvatarEl = document.getElementById("sidebar-avatar");
+  const topAvatarEl = document.getElementById("top-avatar");
+  const topAuthLabelEl = document.getElementById("top-auth-label");
+  const memorySummaryEl = document.getElementById("memory-summary");
+
+  if (profile && profile.name) {
+    const initials = getInitials(profile.name);
+    greetingEl.textContent = `Bonjour, ${profile.name}. Quelle opportunité on vise ?`;
+    sidebarNameEl.textContent = profile.name;
+    sidebarEmailEl.textContent = profile.email || "Compte Google connecté";
+    sidebarAvatarEl.textContent = initials;
+    topAvatarEl.textContent = initials;
+    topAuthLabelEl.textContent = profile.name;
+    memorySummaryEl.textContent = `IA Marketing a retenu le nom « ${profile.name} » (${profile.email || "compte Google"}).`;
+  } else {
+    greetingEl.textContent = "Bonjour. Quelle opportunité on vise ?";
+    sidebarNameEl.textContent = "Se connecter";
+    sidebarEmailEl.textContent = "Compte Google • IA Marketing";
+    sidebarAvatarEl.textContent = "?";
+    topAvatarEl.textContent = "?";
+    topAuthLabelEl.textContent = "Connexion Google";
+    memorySummaryEl.textContent = "Entre ton nom et ton compte Google : l'IA les retiendra automatiquement.";
+  }
+}
+
+function openAuthModal() {
+  const profile = loadSavedProfile();
+  document.getElementById("auth-name-input").value = profile?.name || "";
+  document.getElementById("auth-email-input").value = profile?.email || "";
+  applyProfileToUI();
+  document.getElementById("auth-modal").classList.remove("hidden");
+  document.getElementById("auth-name-input").focus();
+}
+
+function closeAuthModal() {
+  document.getElementById("auth-modal").classList.add("hidden");
+}
 
 const formatMoney = (num) => {
   if (num === null || num === undefined || isNaN(num)) return "—";
@@ -174,6 +247,32 @@ document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
 document.getElementById("new-scan-btn").addEventListener("click", initApp);
 document.getElementById("top-refresh-btn").addEventListener("click", initApp);
 
+document.getElementById("open-auth-btn").addEventListener("click", openAuthModal);
+document.getElementById("google-connect-pill").addEventListener("click", openAuthModal);
+document.getElementById("close-auth-btn").addEventListener("click", closeAuthModal);
+
+document.getElementById("auth-modal").addEventListener("click", (e) => {
+  if (e.target.id === "auth-modal") closeAuthModal();
+});
+
+document.getElementById("auth-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("auth-name-input").value.trim();
+  const email = document.getElementById("auth-email-input").value.trim();
+  if (!name) return;
+  saveProfile({ name, email, updatedAt: new Date().toISOString() });
+  applyProfileToUI();
+  closeAuthModal();
+});
+
+document.getElementById("logout-btn").addEventListener("click", () => {
+  saveProfile(null);
+  document.getElementById("auth-name-input").value = "";
+  document.getElementById("auth-email-input").value = "";
+  applyProfileToUI();
+  closeAuthModal();
+});
+
 document.getElementById("budget-input").addEventListener("input", () => {
   document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("active"));
   renderDashboard();
@@ -222,4 +321,5 @@ document.getElementById("cycle-sort-btn").addEventListener("click", (e) => {
   renderDashboard();
 });
 
+applyProfileToUI();
 initApp();
