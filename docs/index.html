@@ -820,6 +820,7 @@
         var sign = n < 0 ? "-" : "";
         var abs = Math.abs(n);
         if (abs >= 1e12) return sign + (abs / 1e12).toFixed(2).replace(/\.0+$/, "").replace(/(\.\d*?[1-9])0+$/, "$1") + "T";
+        if (abs >= 1e12) return sign + (abs / 1e12).toFixed(2).replace(/\.0+$/, "").replace(/(\.\d*?[1-9])0+$/, "$1") + "T";
         if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2).replace(/\.0+$/, "").replace(/(\.\d*?[1-9])0+$/, "$1") + "B";
         if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2).replace(/\.0+$/, "").replace(/(\.\d*?[1-9])0+$/, "$1") + "M";
         if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
@@ -850,6 +851,7 @@
           if (last === "t" || last === "b" || last === "m" || last === "k") {
             var n = parseFloat(p.slice(0, -1));
             if (!isNaN(n) && n > 0) {
+              if (last === "t") return Math.round(n * 1e12);
               if (last === "t") return Math.round(n * 1e12);
               if (last === "b") return Math.round(n * 1e9);
               if (last === "m") return Math.round(n * 1e6);
