@@ -532,7 +532,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Auto-sync actif</div>
+        <div id="api-status" class="status-badge">● Auto-sync 1 min</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -549,7 +549,7 @@
         <div class="top-actions">
           <button type="button" id="toggle-import-btn" class="google-pill">📋 Recopier / Prix</button>
           <button type="button" id="google-connect-pill" class="google-pill">G • <span id="top-auth-label">Connexion Google</span></button>
-          <button type="button" id="flux-toggle-btn" class="live-pill active">✦ Auto-Sync : ON</button>
+          <button type="button" id="flux-toggle-btn" class="live-pill active">✦ Auto-Sync (1m) : ON</button>
           <button type="button" id="top-refresh-btn" class="icon-btn" title="Rafraîchir maintenant">⟳</button>
         </div>
       </header>
@@ -576,7 +576,7 @@
 
       <section>
         <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
-        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Format K / M / B.</p>
+        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Mise à jour toutes les 1 min • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
           <button type="button" class="prompt-chip" data-prompt="je debute comment faire de l'argent">🚀 Conseils débutant</button>
           <button type="button" class="prompt-chip" data-prompt="sable">🏖️ Tous les items sable</button>
@@ -587,8 +587,8 @@
 
       <section class="advisor-panel">
         <div class="advisor-header">
-          <strong>Conseil IA Marketing • Mise à jour automatique</strong>
-          <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 15s</span>
+          <strong>Conseil IA Marketing • Mise à jour toutes les 1 min</strong>
+          <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 60s</span>
         </div>
         <p id="advisor-text" class="advisor-body">Initialisation...</p>
         <div id="flux-ticker" class="flux-ticker"></div>
@@ -673,6 +673,7 @@
 
   <script>
     (function () {
+      const SYNC_INTERVAL_SEC = 60;
       const REMOTE_JSON_URL = "./market.json";
       const REMOTE_API_URL = "https://donut-market-upload.donutmarket.workers.dev/mod/market";
       const PROFILE_KEY = "ia_marketing_profile_v2";
@@ -743,7 +744,7 @@
       let catalogItems = [...FULL_CATALOG];
       let activeFilter = "ALL";
       let fluxEnabled = true;
-      let countdown = 15;
+      let countdown = SYNC_INTERVAL_SEC;
       let prevSell = {};
       let movers = [];
       let conversations = [];
@@ -816,7 +817,7 @@
             const list = Array.isArray(data) ? data : data?.items || data?.data || [];
             if (mergeExternalItems(list)) {
               synced = true;
-              document.getElementById("api-status").textContent = "● Auto-sync (market.json)";
+              document.getElementById("api-status").textContent = "● Auto-sync 1 min (JSON)";
             }
           }
         } catch {}
@@ -832,14 +833,14 @@
               const list2 = Array.isArray(data2) ? data2 : data2?.items || data2?.data || [];
               if (mergeExternalItems(list2)) {
                 synced = true;
-                document.getElementById("api-status").textContent = "● Auto-sync (API)";
+                document.getElementById("api-status").textContent = "● Auto-sync 1 min (API)";
               }
             }
           } catch {}
         }
 
         if (!synced) {
-          document.getElementById("api-status").textContent = "● Auto-sync (catalogue local)";
+          document.getElementById("api-status").textContent = "● Auto-sync 1 min (local)";
         }
         renderAll(true);
       }
@@ -1057,7 +1058,7 @@
 
           return `🚀 <strong>Plan d'action pour ${who} (budget ${fmt(budget)}) :</strong><br>` +
             `1. <strong>Règle d'or :</strong> Pose un <em>Order</em> uniquement si la revente à l'hôtel de vente est <strong>supérieure</strong> au prix de l'order. Si l'order est plus haut que la revente, c'est <strong>PAS RENTABLE</strong>.<br>` +
-            `2. <strong>Mise à jour automatique :</strong> Le flux vérifie automatiquement les sources configurées et met à jour les prix dès que <strong>Auto-Sync</strong> est actif.<br>` +
+            `2. <strong>Mise à jour automatique (1 min) :</strong> Les prix se mettent à jour toutes les 60 secondes quand <strong>Auto-Sync (1m)</strong> est actif.<br>` +
             `3. <strong>Exemples adaptés à ton budget (${fmt(budget)}) :</strong><ul>` +
             listToShow.map((x) => formatItemVerdict(x, budget)).join("") +
             `</ul>`;
@@ -1145,7 +1146,7 @@
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         document.getElementById("budget-subtitle").textContent =
-          `Simulation DonutSMP (${items.length} items) • Budget : ${fmt(budget)} • Format K / M / B.`;
+          `Simulation DonutSMP (${items.length} items) • Auto-sync 1 min • Budget : ${fmt(budget)} • Format K / M / B.`;
 
         if (best) {
           const verdictText = best.sellPrice > best.buyPrice
@@ -1303,11 +1304,11 @@
       document.getElementById("flux-toggle-btn").addEventListener("click", (e) => {
         fluxEnabled = !fluxEnabled;
         e.target.classList.toggle("active", fluxEnabled);
-        e.target.textContent = fluxEnabled ? "✦ Auto-Sync : ON" : "✦ Auto-Sync : PAUSE";
+        e.target.textContent = fluxEnabled ? "✦ Auto-Sync (1m) : ON" : "✦ Auto-Sync (1m) : PAUSE";
       });
 
       document.getElementById("top-refresh-btn").addEventListener("click", () => {
-        countdown = 15;
+        countdown = SYNC_INTERVAL_SEC;
         autoSyncRemotePrices();
       });
 
@@ -1353,7 +1354,7 @@
         }
         countdown -= 1;
         if (countdown <= 0) {
-          countdown = 15;
+          countdown = SYNC_INTERVAL_SEC;
           autoSyncRemotePrices();
         } else {
           el.textContent = `Prochaine sync dans ${countdown}s`;
