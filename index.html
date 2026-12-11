@@ -36,12 +36,12 @@
       position: fixed;
       inset: -8%;
       z-index: -2;
-      background-color: #060709;
+      background-color: #0a0c10;
       background-image: url("./bg-fluid.jpg");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      filter: contrast(1.08) brightness(0.84);
+      filter: contrast(1.15) brightness(1.05);
       animation: fluidDrift 28s ease-in-out infinite alternate;
       will-change: transform;
       pointer-events: none;
@@ -371,17 +371,17 @@
     <aside class="sidebar">
       <div>
         <span class="brand-title">IA DonutM Calculatore</span>
-        <span class="brand-sub">Flux marche - Voxel 3D - Rentabilite</span>
+        <span class="brand-sub">Combien tu gagnes sur chaque objet</span>
       </div>
 
       <div>
-        <label for="budget-input" class="section-label">BUDGET DISPONIBLE</label>
+        <label for="budget-input" class="section-label">TON ARGENT DISPO <span id="budget-pretty" class="mono blue" style="margin-left:6px;"></span></label>
         <div class="budget-card">
           <input type="number" id="budget-input" class="budget-input mono" value="1000000" min="100" step="50000" />
           <div class="budget-chips">
             <button type="button" class="chip-btn" data-budget="250000">250K</button>
             <button type="button" class="chip-btn active" data-budget="1000000">1M</button>
-            <button type="button" class="chip-btn" data-budget="10000000">10M</button>
+            <button type="button" class="chip-btn" data-budget="25000000">25M</button>
             <button type="button" class="chip-btn" data-budget="100000000">100M</button>
           </div>
         </div>
@@ -390,10 +390,10 @@
       <div>
         <span class="section-label">FILTRES</span>
         <div id="strategy-filters" class="nav-list">
-          <button type="button" class="nav-item active" data-filter="ALL">Tous les items</button>
-          <button type="button" class="nav-item" data-filter="ORDER FLIP">Order Flips</button>
-          <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">Investir / Hold</button>
-          <button type="button" class="nav-item" data-filter="PAS RENTABLE">Pas rentable</button>
+          <button type="button" class="nav-item active" data-filter="ALL">Tout voir</button>
+          <button type="button" class="nav-item" data-filter="ORDER FLIP">Achat -> Revente rapide</button>
+          <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">Gros objets / Garder</button>
+          <button type="button" class="nav-item" data-filter="PAS RENTABLE">Perte d'argent (eviter)</button>
         </div>
       </div>
 
@@ -1165,6 +1165,13 @@
         var apiKey = getGeminiKey();
         if (!apiKey) return null;
         var stage = getEvolutionStage(budget);
+        var bPretty = document.getElementById("budget-pretty");
+        if (bPretty) bPretty.textContent = "(" + fmt(budget) + ")";
+        var allBudgetChips = document.querySelectorAll(".chip-btn[data-budget]");
+        for (var bcIdx = 0; bcIdx < allBudgetChips.length; bcIdx++) {
+          var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
+          allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
+        }
         var activeItem = getSelectedItem();
         var recentHistory = messages.slice(-6).map(function (m) {
           return (m.role === "user" ? "Joueur : " : "IA : ") + (m.text || "").replace(/<[^>]+>/g, " ").trim();
@@ -1239,6 +1246,13 @@
 
         var allowLowUnit = q.indexOf("farm") !== -1 || q.indexOf("volume") !== -1 || q.indexOf("canne") !== -1;
         var stage = getEvolutionStage(budget);
+        var bPretty = document.getElementById("budget-pretty");
+        if (bPretty) bPretty.textContent = "(" + fmt(budget) + ")";
+        var allBudgetChips = document.querySelectorAll(".chip-btn[data-budget]");
+        for (var bcIdx = 0; bcIdx < allBudgetChips.length; bcIdx++) {
+          var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
+          allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
+        }
         var activeItem = getSelectedItem();
         var candidates = scoreCandidatesForStage(budget, stage, allowLowUnit);
 
@@ -1365,6 +1379,13 @@
         var budget = Math.max(0, Number(bEl && bEl.value) || 1000000);
         recordBudget(budget);
         var stage = getEvolutionStage(budget);
+        var bPretty = document.getElementById("budget-pretty");
+        if (bPretty) bPretty.textContent = "(" + fmt(budget) + ")";
+        var allBudgetChips = document.querySelectorAll(".chip-btn[data-budget]");
+        for (var bcIdx = 0; bcIdx < allBudgetChips.length; bcIdx++) {
+          var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
+          allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
+        }
         var search = ((sEl && sEl.value) || "").trim().toLowerCase();
         var items = computeItems(tick);
 
@@ -1465,6 +1486,13 @@
           var budget = Math.max(0, Number(bEl && bEl.value) || 1000000);
           recordBudget(budget);
           var stage = getEvolutionStage(budget);
+        var bPretty = document.getElementById("budget-pretty");
+        if (bPretty) bPretty.textContent = "(" + fmt(budget) + ")";
+        var allBudgetChips = document.querySelectorAll(".chip-btn[data-budget]");
+        for (var bcIdx = 0; bcIdx < allBudgetChips.length; bcIdx++) {
+          var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
+          allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
+        }
           var allowLowUnit = txt.toLowerCase().indexOf("farm") !== -1 || txt.toLowerCase().indexOf("volume") !== -1;
           var topSummary = scoreCandidatesForStage(budget, stage, allowLowUnit)
             .slice(0, 4)
