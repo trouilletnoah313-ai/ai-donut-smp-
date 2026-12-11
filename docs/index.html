@@ -162,7 +162,7 @@
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 0;
+      padding: 5px 8px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -349,11 +349,29 @@
       border: 1px solid var(--border);
       padding: 12px 15px;
       border-radius: 14px;
-      max-width: 92%;
+      max-width: 94%;
       font-size: 13.5px;
       line-height: 1.55;
     }
-    .ai-bubble ul { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .ai-bubble ul, .ai-bubble ol { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    .thinking-box {
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--accent-purple);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .question-box {
+      background: rgba(138, 180, 248, 0.08);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
 
     .composer-form {
       display: flex;
@@ -532,7 +550,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Auto-sync 1 min</div>
+        <div id="api-status" class="status-badge">● Cerveau IA actif</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -556,18 +574,21 @@
 
       <section id="import-panel" class="import-panel hidden">
         <div class="advisor-header">
-          <strong>Recopier / Modifier les prix d'items (accepte K, M, B ou nombres bruts)</strong>
-          <button type="button" id="close-import-btn" class="chip-btn">Fermer</button>
+          <strong>Recopier / Modifier les prix d'items (K, M, B ou nombres bruts)</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="reset-prices-btn" class="chip-btn">Réinitialiser prix</button>
+            <button type="button" id="close-import-btn" class="chip-btn">Fermer</button>
+          </div>
         </div>
         <div class="import-grid">
-          <input type="text" id="quick-item-name" class="small-input" placeholder="Nom item (ex: Sable ou Élytres)" />
-          <input type="text" id="quick-order-price" class="small-input mono" placeholder="Order achat (ex: 120 ou 310M)" />
-          <input type="text" id="quick-sell-price" class="small-input mono" placeholder="Prix Hôtel vente (ex: 195 ou 368.7M)" />
+          <input type="text" id="quick-item-name" class="small-input" placeholder="Nom item (ex: Élytres)" />
+          <input type="text" id="quick-order-price" class="small-input mono" placeholder="Order achat (ex: 310M)" />
+          <input type="text" id="quick-sell-price" class="small-input mono" placeholder="Prix Hôtel vente (ex: 368.7M)" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="apply-quick-price-btn" class="send-btn">Appliquer cet item</button>
         </div>
-        <span class="muted-sm">Ou colle plusieurs lignes au format <code>NomItem: order, vente</code> (ex: <code>Sable: 120, 195</code>) :</span>
+        <span class="muted-sm">Ou colle plusieurs lignes au format <code>NomItem: order, vente</code> :</span>
         <textarea id="bulk-paste-input" class="small-textarea" placeholder="Sable: 120, 195&#10;Élytres: 310M, 368.7M"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="apply-bulk-btn" class="send-btn">Importer les lignes collées</button>
@@ -576,18 +597,18 @@
 
       <section>
         <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
-        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Mise à jour toutes les 1 min • Format K / M / B.</p>
+        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Auto-sync 1 min • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
-          <button type="button" class="prompt-chip" data-prompt="je debute comment faire de l'argent">🚀 Conseils débutant</button>
-          <button type="button" class="prompt-chip" data-prompt="sable">🏖️ Tous les items sable</button>
+          <button type="button" class="prompt-chip" data-prompt="je veux faire de l'argent">💰 Aide argent & questions</button>
+          <button type="button" class="prompt-chip" data-prompt="conseil farm automatique">🌾 Farm automatique</button>
           <button type="button" class="prompt-chip" data-prompt="elytres">🪶 Élytres</button>
-          <button type="button" class="prompt-chip" data-prompt="meilleur flip">⚡ Meilleur flip</button>
+          <button type="button" class="prompt-chip" data-prompt="netherite">🔥 Netherite</button>
         </div>
       </section>
 
       <section class="advisor-panel">
         <div class="advisor-header">
-          <strong>Conseil IA Marketing • Mise à jour toutes les 1 min</strong>
+          <strong>Conseil IA Marketing • Analyse & Questions</strong>
           <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 60s</span>
         </div>
         <p id="advisor-text" class="advisor-body">Initialisation...</p>
@@ -601,7 +622,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Demande des conseils (ex: je débute comment faire de l'argent) ou un item (sable, diamant, élytres, netherite)..."
+          placeholder="Dis-moi ton argent (ex: j'ai 2M), demande un farm auto, ou cherche un item..."
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -681,24 +702,23 @@
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
       const FULL_CATALOG = [
-        { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200 },
-        { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000 },
-        { id: "minecraft:emerald", frName: "Émeraude", buyPrice: 4200, sellPrice: 6100 },
-        { id: "minecraft:emerald_block", frName: "Bloc d'émeraude", buyPrice: 37500, sellPrice: 54000 },
-        { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150 },
-        { id: "minecraft:iron_block", frName: "Bloc de fer", buyPrice: 12500, sellPrice: 19200 },
-        { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900 },
-        { id: "minecraft:gold_block", frName: "Bloc d'or", buyPrice: 23000, sellPrice: 34500 },
-        { id: "minecraft:copper_ingot", frName: "Lingot de cuivre", buyPrice: 650, sellPrice: 980 },
-        { id: "minecraft:coal", frName: "Charbon", buyPrice: 450, sellPrice: 710 },
-        { id: "minecraft:lapis_lazuli", frName: "Lapis-lazuli", buyPrice: 520, sellPrice: 820 },
-        { id: "minecraft:redstone", frName: "Poudre de redstone", buyPrice: 600, sellPrice: 940 },
-        { id: "minecraft:quartz", frName: "Quartz du Nether", buyPrice: 900, sellPrice: 1380 },
-        { id: "minecraft:amethyst_shard", frName: "Éclat d'améthyste", buyPrice: 1100, sellPrice: 1680 },
-        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 3900000, sellPrice: 4706928 },
+        { id: "minecraft:elytra", frName: "Élytres", buyPrice: 310000000, sellPrice: 368724428 },
         { id: "minecraft:netherite_block", frName: "Bloc de Netherite", buyPrice: 35000000, sellPrice: 41800208 },
-        { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500 },
+        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 3900000, sellPrice: 4706928 },
+        { id: "minecraft:netherite_sword", frName: "Épée en Netherite", buyPrice: 5200000, sellPrice: 6279304 },
+        { id: "minecraft:netherite_helmet", frName: "Casque en Netherite", buyPrice: 4500000, sellPrice: 5401267 },
+        { id: "minecraft:netherite_chestplate", frName: "Plastron en Netherite", buyPrice: 4100000, sellPrice: 4902147 },
+        { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 1250000, sellPrice: 1600314 },
         { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 1150000, sellPrice: 1409756 },
+        { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 48000, sellPrice: 61981 },
+        { id: "minecraft:golden_apple", frName: "Pomme dorée", buyPrice: 24000, sellPrice: 31645 },
+        { id: "minecraft:end_crystal", frName: "Cristal de l'End", buyPrice: 21000, sellPrice: 27040 },
+        { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000 },
+        { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200 },
+        { id: "minecraft:diamond_helmet", frName: "Casque en diamant", buyPrice: 62000, sellPrice: 58000 },
+        { id: "minecraft:diamond_chestplate", frName: "Plastron en diamant", buyPrice: 98000, sellPrice: 92000 },
+        { id: "minecraft:shulker_box", frName: "Boîte de Shulker", buyPrice: 105000, sellPrice: 132000 },
+        { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000 },
         { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195 },
         { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290 },
         { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360 },
@@ -710,34 +730,17 @@
         { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300 },
         { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980 },
         { id: "minecraft:soul_soil", frName: "Terre des âmes", buyPrice: 580, sellPrice: 860 },
-        { id: "minecraft:elytra", frName: "Élytres", buyPrice: 310000000, sellPrice: 368724428 },
-        { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 48000, sellPrice: 61981 },
-        { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 1250000, sellPrice: 1600314 },
-        { id: "minecraft:golden_apple", frName: "Pomme dorée", buyPrice: 24000, sellPrice: 31645 },
-        { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000 },
-        { id: "minecraft:shulker_box", frName: "Boîte de Shulker", buyPrice: 105000, sellPrice: 132000 },
+        { id: "minecraft:firework_rocket", frName: "Fusée de feu d'artifice", buyPrice: 420, sellPrice: 559 },
         { id: "minecraft:ender_pearl", frName: "Perle de l'Ender", buyPrice: 1800, sellPrice: 2650 },
-        { id: "minecraft:end_crystal", frName: "Cristal de l'End", buyPrice: 21000, sellPrice: 27040 },
         { id: "minecraft:blaze_rod", frName: "Bâton de Blaze", buyPrice: 2400, sellPrice: 3600 },
         { id: "minecraft:gunpowder", frName: "Poudre à canon", buyPrice: 1500, sellPrice: 2250 },
-        { id: "minecraft:firework_rocket", frName: "Fusée de feu d'artifice", buyPrice: 420, sellPrice: 559 },
-        { id: "minecraft:diamond_helmet", frName: "Casque en diamant", buyPrice: 62000, sellPrice: 58000 },
-        { id: "minecraft:diamond_chestplate", frName: "Plastron en diamant", buyPrice: 98000, sellPrice: 92000 },
-        { id: "minecraft:netherite_sword", frName: "Épée en Netherite", buyPrice: 5200000, sellPrice: 6279304 },
-        { id: "minecraft:netherite_helmet", frName: "Casque en Netherite", buyPrice: 4500000, sellPrice: 5401267 },
-        { id: "minecraft:netherite_chestplate", frName: "Plastron en Netherite", buyPrice: 4100000, sellPrice: 4902147 },
         { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245 },
         { id: "minecraft:wheat", frName: "Blé", buyPrice: 180, sellPrice: 280 },
-        { id: "minecraft:carrot", frName: "Carotte", buyPrice: 160, sellPrice: 255 },
-        { id: "minecraft:potato", frName: "Pomme de terre", buyPrice: 160, sellPrice: 250 },
         { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340 },
         { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175 },
+        { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150 },
+        { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900 },
         { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590 },
-        { id: "minecraft:spruce_log", frName: "Bûche de sapin", buyPrice: 390, sellPrice: 600 },
-        { id: "minecraft:birch_log", frName: "Bûche de bouleau", buyPrice: 370, sellPrice: 570 },
-        { id: "minecraft:dark_oak_log", frName: "Bûche de chêne noir", buyPrice: 440, sellPrice: 670 },
-        { id: "minecraft:cherry_log", frName: "Bûche de cerisier", buyPrice: 680, sellPrice: 1020 },
-        { id: "minecraft:deepslate", frName: "Ardoise des abîmes", buyPrice: 210, sellPrice: 330 },
         { id: "minecraft:obsidian", frName: "Obsidienne", buyPrice: 1600, sellPrice: 2450 }
       ];
 
@@ -781,6 +784,20 @@
         return Math.round(val);
       }
 
+      function extractBudgetFromMessage(text) {
+        const clean = text.toLowerCase().replace(/,/g, ".");
+        const match = clean.match(/(?:j['’]?ai|budget|argent|solde|avec|environ|à|a)?\s*(\d+(?:\.\d+)?)\s*(b|m|k|milliard|millions?|million|mille|k)?\b/i);
+        if (!match) return null;
+        const num = parseFloat(match[1]);
+        if (isNaN(num) || num <= 0) return null;
+        const unit = (match[2] || "").toLowerCase();
+        if (unit === "b" || unit === "milliard") return Math.round(num * 1e9);
+        if (unit === "m" || unit.startsWith("million")) return Math.round(num * 1e6);
+        if (unit === "k" || unit === "mille") return Math.round(num * 1e3);
+        if (num >= 1000) return Math.round(num);
+        return null;
+      }
+
       function mergeExternalItems(arr) {
         if (!Array.isArray(arr) || !arr.length) return false;
         const byId = new Map(catalogItems.map((x) => [x.id, x]));
@@ -806,7 +823,6 @@
       async function autoSyncRemotePrices() {
         if (!fluxEnabled) return;
         let synced = false;
-
         try {
           const ctrl = new AbortController();
           const t = setTimeout(() => ctrl.abort(), 1600);
@@ -815,10 +831,7 @@
           if (res.ok) {
             const data = await res.json();
             const list = Array.isArray(data) ? data : data?.items || data?.data || [];
-            if (mergeExternalItems(list)) {
-              synced = true;
-              document.getElementById("api-status").textContent = "● Auto-sync 1 min (JSON)";
-            }
+            if (mergeExternalItems(list)) synced = true;
           }
         } catch {}
 
@@ -831,16 +844,9 @@
             if (r2.ok) {
               const data2 = await r2.json();
               const list2 = Array.isArray(data2) ? data2 : data2?.items || data2?.data || [];
-              if (mergeExternalItems(list2)) {
-                synced = true;
-                document.getElementById("api-status").textContent = "● Auto-sync 1 min (API)";
-              }
+              if (mergeExternalItems(list2)) synced = true;
             }
           } catch {}
-        }
-
-        if (!synced) {
-          document.getElementById("api-status").textContent = "● Auto-sync 1 min (local)";
         }
         renderAll(true);
       }
@@ -851,7 +857,7 @@
           if (Array.isArray(saved) && saved.length) {
             const byId = new Map(FULL_CATALOG.map((x) => [x.id, x]));
             saved.forEach((item) => {
-              if (item && item.id) byId.set(item.id, item);
+              if (item && item.id && item.customOverride) byId.set(item.id, item);
             });
             catalogItems = Array.from(byId.values());
           }
@@ -860,8 +866,19 @@
 
       function saveCustomPrices() {
         try {
-          localStorage.setItem(CUSTOM_PRICES_KEY, JSON.stringify(catalogItems));
+          const overrides = catalogItems.filter((x) => x.customOverride);
+          localStorage.setItem(CUSTOM_PRICES_KEY, JSON.stringify(overrides));
         } catch {}
+      }
+
+      function resetAllPrices() {
+        try {
+          localStorage.removeItem(CUSTOM_PRICES_KEY);
+        } catch {}
+        catalogItems = [...FULL_CATALOG];
+        prevSell = {};
+        movers = [];
+        renderAll(false);
       }
 
       function upsertItemPrice(nameOrId, buyPrice, sellPrice) {
@@ -872,14 +889,15 @@
           (it) => it.frName.toLowerCase() === lower || it.id.toLowerCase() === lower || it.id.toLowerCase() === "minecraft:" + lower
         );
         if (foundIdx >= 0) {
-          catalogItems[foundIdx] = { ...catalogItems[foundIdx], buyPrice, sellPrice };
+          catalogItems[foundIdx] = { ...catalogItems[foundIdx], buyPrice, sellPrice, customOverride: true };
         } else {
           const slug = lower.replace(/^minecraft:/, "").replace(/[^a-z0-9]+/g, "_");
           catalogItems.unshift({
             id: "minecraft:" + (slug || "custom_item"),
             frName: cleanName,
             buyPrice,
-            sellPrice
+            sellPrice,
+            customOverride: true
           });
         }
         saveCustomPrices();
@@ -985,7 +1003,7 @@
         const list = catalogItems.map((it, idx) => {
           let sellPrice = it.sellPrice;
           if (tick) {
-            const factor = 1 + Math.sin(Date.now() / 3000 + idx) * 0.012;
+            const factor = 1 + Math.sin(Date.now() / 3000 + idx) * 0.008;
             sellPrice = Math.max(1, Math.round(it.sellPrice * factor));
           }
           const margin = sellPrice - it.buyPrice;
@@ -1017,71 +1035,108 @@
         const maxQty = x.buyPrice > 0 ? Math.floor(budget / x.buyPrice) : 0;
         const totalProfit = maxQty * x.margin;
         if (x.sellPrice > x.buyPrice) {
-          return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Son order est à <strong>${fmt(x.buyPrice)}</strong>, il se revend à l'hôtel de vente à <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>donc il est RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong> u, profit estimé <strong>+${fmt(totalProfit)}</strong>).</li>`;
+          return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong>, profit <strong>+${fmt(totalProfit)}</strong>).</li>`;
         }
-        return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Son order est à <strong>${fmt(x.buyPrice)}</strong>, mais il se revend à l'hôtel de vente à <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>il n'est PAS rentable</strong></span> car l'order est plus haut ou égal au prix de vente (${fmt(x.margin)}/u).</li>`;
+        return `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>PAS RENTABLE</strong></span> (order ≥ vente, ${fmt(x.margin)}/u).</li>`;
+      }
+
+      function buildAutoFarmAdvice(budget, items) {
+        const farmCandidates = items.filter((it) =>
+          ["sugar_cane", "pumpkin", "melon_slice", "wheat", "iron_ingot", "gold_ingot", "oak_log"].some((slug) =>
+            it.id.includes(slug)
+          )
+        );
+
+        let stageAdvice = "";
+        if (budget < 500000) {
+          stageAdvice =
+            "<strong>Phase 1 (< 500K — Démarrage AFK) :</strong> Monte une farm automatique compacte à faible coût (canne à sucre avec pistons/observateurs ou citrouilles/pastèques), puis revends les récoltes par lots une fois le stockage plein.";
+        } else if (budget < 10000000) {
+          stageAdvice =
+            "<strong>Phase 2 (500K – 10M — Scalabilité) :</strong> Agrandis tes chunks de farm auto (canne à sucre / cactus / fer) et utilise le profit généré pendant que tu es AFK pour poser des <em>Orders</em> sur des items rentables (<code>Vente > Order</code>).";
+        } else {
+          stageAdvice =
+            "<strong>Phase 3 (10M+ — Capitalisation) :</strong> Combine des farms automatiques stables pour le revenu passif et des flips à plus gros capital (totems, cristaux de l'End, débris/netherite) uniquement quand la revente dépasse l'order.";
+        }
+
+        const listHtml = farmCandidates.length
+          ? `<ul>${farmCandidates.slice(0, 5).map((x) => formatItemVerdict(x, budget)).join("")}</ul>`
+          : "";
+
+        return `${stageAdvice}${listHtml}`;
       }
 
       function replyToPrompt(promptText) {
         const q = promptText.toLowerCase().trim();
+        const extractedBudget = extractBudgetFromMessage(promptText);
+        if (extractedBudget) {
+          document.getElementById("budget-input").value = String(extractedBudget);
+          document.querySelectorAll(".chip-btn").forEach((c) => {
+            c.classList.toggle("active", Number(c.dataset.budget) === extractedBudget);
+          });
+        }
+
         const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         const items = computeItems(false);
 
-        const isBeginnerOrAdvice =
+        const wantsFarm =
+          q.includes("farm") ||
+          q.includes("auto") ||
+          q.includes("afk") ||
+          q.includes("canne") ||
+          q.includes("citrouille") ||
+          q.includes("fer");
+
+        const wantsMoneyOrAdvice =
+          q.includes("argent") ||
+          q.includes("money") ||
           q.includes("debute") ||
           q.includes("débute") ||
           q.includes("commencer") ||
           q.includes("comment") ||
-          q.includes("argent") ||
-          q.includes("money") ||
           q.includes("conseil") ||
           q.includes("aide") ||
           q.includes("profit") ||
-          q.includes("flip") ||
-          q.includes("meilleur");
+          q.includes("j'ai") ||
+          q.includes("jai") ||
+          q.includes("budget");
 
-        if (isBeginnerOrAdvice) {
-          const affordableProfitable = items
+        if (wantsFarm || wantsMoneyOrAdvice) {
+          const affordable = items
             .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= budget)
             .map((it) => ({ ...it, totalProfit: Math.floor(budget / it.buyPrice) * it.margin }))
             .sort((a, b) => b.totalProfit - a.totalProfit)
-            .slice(0, 4);
-
-          const starterItems = items
-            .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= Math.max(2000, budget * 0.05))
-            .sort((a, b) => b.roi - a.roi)
             .slice(0, 3);
 
-          const listToShow = affordableProfitable.length ? affordableProfitable : starterItems;
+          const thinkingHtml = `<div class="thinking-box">🧠 <strong>Réflexion de l'IA :</strong><br>` +
+            `1. J'analyse ton budget actuel : <strong>${fmt(budget)}</strong>${extractedBudget ? " (mis à jour depuis ton message)" : ""}.<br>` +
+            `2. Je vérifie la règle stricte : <strong>Vente hôtel &gt; Order</strong> = <span class="green">RENTABLE</span>, <strong>Order ≥ Vente</strong> = <span class="red">PAS RENTABLE</span>.<br>` +
+            `3. Je croise la rentabilité des farms automatiques et des flips accessibles avec <strong>${fmt(budget)}</strong>.</div>`;
 
-          return `🚀 <strong>Plan d'action pour ${who} (budget ${fmt(budget)}) :</strong><br>` +
-            `1. <strong>Règle d'or :</strong> Pose un <em>Order</em> uniquement si la revente à l'hôtel de vente est <strong>supérieure</strong> au prix de l'order. Si l'order est plus haut que la revente, c'est <strong>PAS RENTABLE</strong>.<br>` +
-            `2. <strong>Mise à jour automatique (1 min) :</strong> Les prix se mettent à jour toutes les 60 secondes quand <strong>Auto-Sync (1m)</strong> est actif.<br>` +
-            `3. <strong>Exemples adaptés à ton budget (${fmt(budget)}) :</strong><ul>` +
-            listToShow.map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
-        }
+          const farmBlock = wantsFarm ? `<div style="margin-top:6px;">${buildAutoFarmAdvice(budget, items)}</div>` : "";
+          const flipsBlock = affordable.length
+            ? `<div style="margin-top:8px;"><strong>Meilleurs flips compatibles avec ${fmt(budget)} :</strong><ul>${affordable.map((x) => formatItemVerdict(x, budget)).join("")}</ul></div>`
+            : `<div style="margin-top:8px;">Avec <strong>${fmt(budget)}</strong>, privilégie d'abord des ressources peu coûteuses à l'unité ou du farm automatique pour faire grossir ton capital.</div>`;
 
-        if (q.includes("roi")) {
-          const topRoi = [...items].sort((a, b) => b.roi - a.roi).slice(0, 5);
-          return `📈 Top 5 ROI :<ul>` +
-            topRoi.map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
+          const questionHtml = `<div class="question-box">❓ <strong>Questions pour affiner ton plan avec ${who} :</strong>` +
+            `<ol>` +
+            `<li>Combien d'argent as-tu exactement en main en ce moment (ex : <em>250K</em>, <em>2M</em>, <em>50M</em>) ?</li>` +
+            `<li>Tu préfères du <strong>farm automatique (AFK)</strong>, du <strong>flip à l'hôtel de vente</strong>, ou un mix des deux ?</li>` +
+            `<li>Combien de temps tu joues par session et sur quel item veux-tu te concentrer ?</li>` +
+            `</ol></div>`;
+
+          return `${thinkingHtml}<div>💡 <strong>Conseil stratégique pour ${who} :</strong></div>${farmBlock}${flipsBlock}${questionHtml}`;
         }
 
         const aliases = [];
         if (q.includes("sable")) aliases.push("sable", "sand", "grès");
         if (q.includes("diamant")) aliases.push("diamant", "diamond");
-        if (q.includes("fer")) aliases.push("fer", "iron");
-        if (q.includes("or")) aliases.push("or", "gold");
         if (q.includes("netherite")) aliases.push("netherite", "débris", "debris");
         if (q.includes("elytre") || q.includes("élytre")) aliases.push("élytre", "elytra");
         if (q.includes("totem")) aliases.push("totem");
         if (q.includes("shulker")) aliases.push("shulker");
-        if (q.includes("plastron") || q.includes("casque") || q.includes("armure")) aliases.push("casque", "plastron", "helmet", "chestplate");
-        if (q.includes("bois") || q.includes("buche") || q.includes("bûche")) aliases.push("bûche", "log");
 
         const tokens = q
           .replace(/\b(je|demande|donne|moi|tous|les|des|du|de|la|le|un|une|sur|items?|est|il|rentable|prix|order|vente)\b/g, " ")
@@ -1094,12 +1149,12 @@
         );
 
         if (matched.length > 0) {
-          return `🔎 Résultat pour « <strong>${esc(promptText)}</strong> » (${matched.length} item(s) — budget <strong>${fmt(budget)}</strong>) :<ul>` +
-            matched.slice(0, 15).map((x) => formatItemVerdict(x, budget)).join("") +
-            `</ul>`;
+          return `<div class="thinking-box">🧠 <strong>Réflexion de l'IA :</strong> Recherche sur « <strong>${esc(promptText)}</strong> » avec un budget de <strong>${fmt(budget)}</strong> et comparaison Order vs Hôtel de vente.</div>` +
+            `<ul>${matched.slice(0, 12).map((x) => formatItemVerdict(x, budget)).join("")}</ul>` +
+            `<div class="question-box">❓ Veux-tu que je te dise comment <strong>farmer automatiquement</strong> ce type de ressource ou quel est ton <strong>budget exact</strong> ?</div>`;
         }
 
-        return `Aucun item trouvé pour « <strong>${esc(promptText)}</strong> ». Essaie un item (ex: <em>sable</em>, <em>diamant</em>, <em>élytres</em>, <em>netherite</em>) ou demande <em>« je débute comment faire de l'argent »</em>.`;
+        return `Je n'ai pas trouvé d'item exact pour « <strong>${esc(promptText)}</strong> ». Dis-moi combien d'argent tu as (ex: <em>j'ai 1M</em>) ou demande un <em>farm automatique</em> pour que je te guide.`;
       }
 
       function sendPrompt(customText) {
@@ -1153,7 +1208,7 @@
             ? `<span class="green"><strong>RENTABLE</strong></span> (order ${fmt(best.buyPrice)} → vente ${fmt(best.sellPrice)}, profit +${fmt(best.totalProfit)})`
             : `<span class="red"><strong>PAS RENTABLE</strong></span> (order ${fmt(best.buyPrice)} ≥ vente ${fmt(best.sellPrice)})`;
           document.getElementById("advisor-text").innerHTML =
-            `Pour ${who} (budget <strong>${fmt(budget)}</strong>) : <strong>${esc(best.frName)}</strong> → ${verdictText}.`;
+            `Pour ${who} (budget <strong>${fmt(budget)}</strong>) : <strong>${esc(best.frName)}</strong> → ${verdictText}. Dis-moi ton budget exact ou demande un farm auto !`;
         }
 
         const tickSource = movers.length ? movers : items.slice(0, 4);
@@ -1206,6 +1261,10 @@
         document.getElementById("import-panel").classList.add("hidden");
       });
 
+      document.getElementById("reset-prices-btn").addEventListener("click", () => {
+        resetAllPrices();
+      });
+
       document.getElementById("apply-quick-price-btn").addEventListener("click", () => {
         const name = document.getElementById("quick-item-name").value.trim();
         const buy = parseShorthand(document.getElementById("quick-order-price").value);
@@ -1232,9 +1291,7 @@
             if (upsertItemPrice(name, buy, sell)) updated += 1;
           }
         });
-        if (updated > 0) {
-          renderAll(false);
-        }
+        if (updated > 0) renderAll(false);
       });
 
       document.getElementById("chat-form").addEventListener("submit", (e) => {
