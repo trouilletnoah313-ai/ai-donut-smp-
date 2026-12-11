@@ -160,10 +160,10 @@
     .showcase-panel { border-color: rgba(138, 180, 248, 0.35); }
     .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-    .showcase-grid { display: grid; grid-template-columns: minmax(270px, 340px) 1fr; gap: 14px; align-items: stretch; }
+    .showcase-grid { display: grid; grid-template-columns: minmax(290px, 360px) 1fr; gap: 14px; align-items: stretch; }
 
     .item-3d-box {
-      background: radial-gradient(circle at 50% 25%, #1d293b 0%, #0e1015 78%);
+      background: radial-gradient(circle at 50% 25%, #1e2d42 0%, #0c0e14 80%);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -173,12 +173,12 @@
     }
 
     .canvas-3d-wrap {
-      height: 220px;
+      height: 235px;
       border-radius: 10px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
       cursor: grab;
-      background: #090b0f;
+      background: #080a0e;
     }
     .canvas-3d-wrap:active { cursor: grabbing; }
 
@@ -224,7 +224,7 @@
       text-underline-offset: 2px;
     }
 
-    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
     .msg-user { align-self: flex-end; background: #223044; border: 1px solid rgba(138,180,248,0.35); padding: 8px 12px; border-radius: 12px; font-size: 13px; max-width: 80%; }
     .msg-ai { align-self: flex-start; background: var(--bg-card-alt); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; max-width: 95%; }
     .think-line { font-size: 12px; color: var(--text-muted); border-left: 2px solid var(--accent-purple); padding-left: 8px; margin-bottom: 6px; }
@@ -369,11 +369,11 @@
         <div class="showcase-grid">
           <div class="item-3d-box">
             <div class="panel-header">
-              <span class="muted-sm">Vue 3D (glisse pour tourner)</span>
-              <span id="shape-3d-label" class="mono muted-sm">Ailes 3D</span>
+              <span class="muted-sm">Modèle 3D sculpté (glisse pour tourner)</span>
+              <span id="shape-3d-label" class="mono muted-sm">Élytres 3D</span>
             </div>
             <div class="canvas-3d-wrap">
-              <canvas id="item-3d-canvas" width="320" height="220"></canvas>
+              <canvas id="item-3d-canvas" width="340" height="235"></canvas>
             </div>
             <div class="desc-card" id="item-description-text"></div>
           </div>
@@ -474,39 +474,63 @@
   <script>
     (function () {
       const SYNC_INTERVAL_SEC = 60;
-      const REMOTE_JSON_URL = "./market.json";
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
       const ITEM_META = {
         "minecraft:elytra": {
-          shape: "wings",
-          color: "#8b949e",
-          accent: "#58a6ff",
-          desc: "Ailes de vol permettant de planer et de se déplacer rapidement. Vérifie toujours que le prix de revente à l'hôtel dépasse l'Order d'achat avant d'investir."
+          model: "elytra",
+          label3d: "Élytres articulées 3D",
+          desc: "Ailes de vol doubles avec charnières et membrane courbée. Vérifie toujours que la revente à l'hôtel dépasse l'Order d'achat avant d'engager un gros capital."
         },
-        "minecraft:netherite_block": {
-          shape: "cube",
-          color: "#3b3538",
-          accent: "#a371f7",
-          desc: "Bloc compact de 9 lingots de Netherite. Idéal pour stocker de la valeur et flip avec une forte marge quand Vente > Order."
+        "minecraft:netherite_sword": {
+          model: "sword",
+          label3d: "Épée Netherite 3D",
+          desc: "Lame biseautée en Netherite avec garde transversale, manche et pommeau. Très utilisée en PvP et farm."
         },
         "minecraft:netherite_ingot": {
-          shape: "ingot",
-          color: "#4a4246",
-          accent: "#d2a8ff",
-          desc: "Lingot de Netherite très demandé pour l'équipement et les améliorations. Surveille l'écart entre Order et prix de vente."
+          model: "ingot",
+          label3d: "Lingot Netherite 3D",
+          desc: "Lingot trapézoïdal biseauté en Netherite sombre avec reflets violets/argentés."
+        },
+        "minecraft:netherite_block": {
+          model: "block",
+          label3d: "Bloc Netherite 3D",
+          desc: "Bloc compact de 9 lingots de Netherite avec cadre biseauté et noyau sombre."
         },
         "minecraft:diamond": {
-          shape: "cube",
-          color: "#4fd1c5",
-          accent: "#90cdf4",
-          desc: "Diamant : ressource classique et liquide pour outils, armures et échanges sur le marché."
+          model: "gem",
+          label3d: "Diamant facetté 3D",
+          desc: "Cristal/gemme de diamant taillé en 3D avec reflets cyan brillants."
+        },
+        "minecraft:diamond_block": {
+          model: "block",
+          label3d: "Bloc Diamant 3D",
+          desc: "Bloc de diamant 3D à facettes cyan et bordure lumineuse."
+        },
+        "minecraft:totem_of_undying": {
+          model: "totem",
+          label3d: "Totem 3D",
+          desc: "Statuette de totem avec tête, torse et bras levés en 3D."
+        },
+        "minecraft:enchanted_golden_apple": {
+          model: "apple",
+          label3d: "Pomme dorée 3D",
+          desc: "Pomme sculptée avec creux supérieur, tige et feuille en 3D."
         },
         "minecraft:sand": {
-          shape: "cube",
-          color: "#e6cf8b",
-          accent: "#f6e05e",
-          desc: "Sable : bloc utilisé en grande quantité pour le verre, le béton et la poudre/TNT. Très fréquent dans les Orders."
+          model: "sand",
+          label3d: "Bloc Sable 3D",
+          desc: "Bloc de sable 3D à grains fins jaune-doré, très utilisé en volume et pour les Orders."
+        },
+        "minecraft:red_sand": {
+          model: "sand",
+          label3d: "Bloc Sable rouge 3D",
+          desc: "Bloc de sable rouge-orangé sculpté en 3D."
+        },
+        "minecraft:obsidian": {
+          model: "block",
+          label3d: "Obsidienne 3D",
+          desc: "Bloc volcanique violet-noir dense avec arêtes vives."
         }
       };
 
@@ -541,8 +565,8 @@
       let showAvgSeries = true;
       let hideAboveCap = null;
       let rot3dEnabled = true;
-      let rotYaw = 0.65;
-      let rotPitch = 0.35;
+      let rotYaw = 0.55;
+      let rotPitch = 0.28;
       let dragging3d = false;
       let dragStartX = 0;
       let dragStartY = 0;
@@ -600,10 +624,20 @@
         if (ITEM_META[item.id]) return ITEM_META[item.id];
         const lower = (item.id + " " + item.frName).toLowerCase();
         if (lower.includes("elytre") || lower.includes("elytra")) return ITEM_META["minecraft:elytra"];
-        if (lower.includes("ingot") || lower.includes("lingot") || lower.includes("sword") || lower.includes("épée")) {
-          return { shape: "ingot", color: "#4a4246", accent: "#d2a8ff", desc: `${item.frName} (${item.id}) : objet d'équipement ou ressource de craft.` };
+        if (lower.includes("sword") || lower.includes("épée")) return ITEM_META["minecraft:netherite_sword"];
+        if (lower.includes("ingot") || lower.includes("lingot")) {
+          return { model: "ingot", label3d: "Lingot 3D", desc: `${item.frName} (${item.id}) : lingot biseauté en 3D.` };
         }
-        return { shape: "cube", color: "#6dd58c", accent: "#8ab4f8", desc: `${item.frName} (${item.id}) : item de marché.` };
+        if (lower.includes("apple") || lower.includes("pomme")) {
+          return { model: "apple", label3d: "Pomme 3D", desc: `${item.frName} (${item.id}) : pomme 3D avec feuille et tige.` };
+        }
+        if (lower.includes("totem")) {
+          return { model: "totem", label3d: "Totem 3D", desc: `${item.frName} (${item.id}) : totem sculpté en 3D.` };
+        }
+        if (lower.includes("sand") || lower.includes("sable")) {
+          return { model: "sand", label3d: "Sable 3D", desc: `${item.frName} (${item.id}) : bloc sableux sculpté en 3D.` };
+        }
+        return { model: "block", label3d: "Bloc 3D", desc: `${item.frName} (${item.id}) : bloc 3D avec arêtes biseautées.` };
       }
 
       function openItemShowcase(itemId) {
@@ -635,14 +669,13 @@
           ? `<span class="badge badge-flip">RENTABLE • +${fmt(margin)}/u (+${roi.toFixed(1)}%) • Profit ${fmt(totalProfit)}</span>`
           : `<span class="badge badge-crash">PAS RENTABLE • ${fmt(margin)}/u (${roi.toFixed(1)}%)</span>`;
 
-        const shapeNames = { wings: "Ailes 3D", ingot: "Lingot 3D", cube: "Bloc 3D" };
-        document.getElementById("shape-3d-label").textContent = shapeNames[meta.shape] || "Objet 3D";
+        document.getElementById("shape-3d-label").textContent = meta.label3d;
         document.getElementById("item-description-text").innerHTML =
           `<strong>Description :</strong> ${esc(meta.desc)}<br>` +
           `<span class="muted-sm mono">Order: ${fmt(item.buyPrice)} • Hôtel Vente: ${fmt(item.sellPrice)} • Qté max budget: ${fmt(maxQty)}</span>`;
 
         drawPriceHistoryChart(item);
-        draw3dItem(meta);
+        drawReal3dItem(item, meta);
       }
 
       function drawPriceHistoryChart(item) {
@@ -727,56 +760,141 @@
         ctx.fillText("Now", padL + plotW - 18, h - 7);
       }
 
-      function project3d(x, y, z, cx, cy, scale) {
+      function p3(x, y, z, cx, cy, scale) {
         const cosY = Math.cos(rotYaw), sinY = Math.sin(rotYaw);
         const cosX = Math.cos(rotPitch), sinX = Math.sin(rotPitch);
         const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
         const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
-        const persp = 320 / (320 + z2);
+        const persp = 360 / (360 + z2);
         return { px: cx + x1 * scale * persp, py: cy + y2 * scale * persp, depth: z2 };
       }
 
-      function drawPoly3d(ctx, pts, fill, stroke) {
+      function poly3(ctx, pts, fill, stroke) {
         ctx.beginPath();
         pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.1; ctx.stroke(); }
       }
 
-      function drawBox3d(ctx, x0, y0, z0, x1, y1, z1, cx, cy, scale, baseColor, accentColor) {
-        const c = [
-          [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
-          [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
-        ].map(([x, y, z]) => project3d(x, y, z, cx, cy, scale));
-
-        const faces = [
-          { idx: [4, 5, 6, 7], shade: baseColor },
-          { idx: [0, 1, 2, 3], shade: "#1f242d" },
-          { idx: [0, 4, 7, 3], shade: accentColor },
-          { idx: [1, 5, 6, 2], shade: baseColor },
-          { idx: [3, 2, 6, 7], shade: "#2d333b" },
-          { idx: [0, 1, 5, 4], shade: accentColor }
+      function addBox(facesOut, x0, y0, z0, x1, y1, z1, colors) {
+        const raw = [
+          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c: colors.front },
+          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], c: colors.back },
+          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], c: colors.left },
+          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], c: colors.right },
+          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], c: colors.top },
+          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], c: colors.bottom }
         ];
-        faces.sort((a, b) => a.idx.reduce((s, i) => s + c[i].depth, 0) / 4 - b.idx.reduce((s, i) => s + c[i].depth, 0) / 4);
-        faces.forEach((f) => drawPoly3d(ctx, f.idx.map((i) => c[i]), f.shade, "rgba(255,255,255,0.2)"));
+        raw.forEach((f) => facesOut.push(f));
       }
 
-      function draw3dItem(meta) {
+      function drawReal3dItem(item, meta) {
         const canvas = document.getElementById("item-3d-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2 + 6, scale = 52;
-        if (meta.shape === "wings") {
-          drawBox3d(ctx, -1.25, -0.8, -0.15, -0.1, 0.9, 0.15, cx, cy, scale, meta.color, meta.accent);
-          drawBox3d(ctx, 0.1, -0.8, -0.15, 1.25, 0.9, 0.15, cx, cy, scale, meta.color, meta.accent);
-        } else if (meta.shape === "ingot") {
-          drawBox3d(ctx, -1.1, -0.45, -0.55, 1.1, 0.45, 0.55, cx, cy, scale, meta.color, meta.accent);
+
+        const cx = w / 2, cy = h / 2 + 8, scale = 48;
+        const faces = [];
+
+        if (meta.model === "elytra") {
+          const flap = Math.sin(Date.now() / 420) * 0.14;
+          // Charnière centrale
+          addBox(faces, -0.08, -0.85, -0.08, 0.08, 0.85, 0.08, {
+            front: "#4a5568", back: "#2d3748", left: "#718096", right: "#718096", top: "#a0aec0", bottom: "#1a202c"
+          });
+          // Aile gauche courbée en 2 segments
+          addBox(faces, -0.68, -0.82, -0.05 + flap, -0.08, 0.78, 0.06, {
+            front: "#6b778d", back: "#3c4554", left: "#90cdf4", right: "#4a5568", top: "#a0aec0", bottom: "#262c36"
+          });
+          addBox(faces, -1.25, -0.55, -0.18 + flap, -0.68, 0.92, -0.04, {
+            front: "#566275", back: "#323a47", left: "#63b3ed", right: "#4a5568", top: "#8ab4f8", bottom: "#1f242d"
+          });
+          // Aile droite courbée en 2 segments
+          addBox(faces, 0.08, -0.82, -0.05 - flap, 0.68, 0.78, 0.06, {
+            front: "#6b778d", back: "#3c4554", left: "#4a5568", right: "#90cdf4", top: "#a0aec0", bottom: "#262c36"
+          });
+          addBox(faces, 0.68, -0.55, -0.18 - flap, 1.25, 0.92, -0.04, {
+            front: "#566275", back: "#323a47", left: "#4a5568", right: "#63b3ed", top: "#8ab4f8", bottom: "#1f242d"
+          });
+        } else if (meta.model === "sword") {
+          // Manche
+          addBox(faces, -0.1, 0.45, -0.1, 0.1, 1.15, 0.1, {
+            front: "#744210", back: "#4a2511", left: "#975a16", right: "#975a16", top: "#b7791f", bottom: "#2d1608"
+          });
+          // Pommeau
+          addBox(faces, -0.15, 1.12, -0.15, 0.15, 1.32, 0.15, {
+            front: "#805ad5", back: "#553c9a", left: "#b794f4", right: "#6b46c1", top: "#d6bcfa", bottom: "#322659"
+          });
+          // Garde
+          addBox(faces, -0.55, 0.28, -0.14, 0.55, 0.48, 0.14, {
+            front: "#6b46c1", back: "#44337a", left: "#9f7aea", right: "#553c9a", top: "#d6bcfa", bottom: "#322659"
+          });
+          // Lame biseautée
+          addBox(faces, -0.18, -1.05, -0.06, 0.18, 0.28, 0.06, {
+            front: "#4a4246", back: "#2d282b", left: "#c58af9", right: "#71656c", top: "#e9d8fd", bottom: "#1a1719"
+          });
+          addBox(faces, -0.06, -1.32, -0.04, 0.06, -1.05, 0.04, {
+            front: "#71656c", back: "#3b3538", left: "#d6bcfa", right: "#8ab4f8", top: "#ffffff", bottom: "#2d282b"
+          });
+        } else if (meta.model === "ingot") {
+          const isNeth = item.id.includes("netherite");
+          const cMain = isNeth ? "#4a4246" : item.id.includes("gold") ? "#d69e2e" : "#a0aec0";
+          const cEdge = isNeth ? "#c58af9" : item.id.includes("gold") ? "#faf089" : "#e2e8f0";
+          addBox(faces, -1.05, -0.1, -0.55, 1.05, 0.45, 0.55, {
+            front: cMain, back: "#252124", left: cEdge, right: cMain, top: cEdge, bottom: "#181618"
+          });
+          addBox(faces, -0.82, -0.45, -0.36, 0.82, -0.1, 0.36, {
+            front: cEdge, back: cMain, left: "#edf2f7", right: cMain, top: "#ffffff", bottom: cMain
+          });
+        } else if (meta.model === "apple") {
+          addBox(faces, -0.55, -0.42, -0.52, 0.55, 0.58, 0.52, {
+            front: "#ecc94b", back: "#b7791f", left: "#fef08a", right: "#d69e2e", top: "#fefcbf", bottom: "#975a16"
+          });
+          addBox(faces, -0.07, -0.78, -0.07, 0.07, -0.42, 0.07, {
+            front: "#744210", back: "#4a2511", left: "#975a16", right: "#975a16", top: "#b7791f", bottom: "#2d1608"
+          });
+          addBox(faces, 0.06, -0.82, -0.05, 0.42, -0.62, 0.05, {
+            front: "#48bb78", back: "#276749", left: "#68d391", right: "#38a169", top: "#9ae6b4", bottom: "#22543d"
+          });
+        } else if (meta.model === "totem") {
+          addBox(faces, -0.32, -1.05, -0.26, 0.32, -0.42, 0.26, {
+            front: "#ecc94b", back: "#b7791f", left: "#fef08a", right: "#d69e2e", top: "#fefcbf", bottom: "#975a16"
+          });
+          addBox(faces, -0.38, -0.42, -0.24, 0.38, 0.85, 0.24, {
+            front: "#4fd1c5", back: "#2c7a7b", left: "#81e6d9", right: "#319795", top: "#b2f5ea", bottom: "#234e52"
+          });
+          addBox(faces, -0.82, -0.68, -0.18, -0.38, 0.25, 0.18, {
+            front: "#d69e2e", back: "#975a16", left: "#faf089", right: "#b7791f", top: "#fefcbf", bottom: "#744210"
+          });
+          addBox(faces, 0.38, -0.68, -0.18, 0.82, 0.25, 0.18, {
+            front: "#d69e2e", back: "#975a16", left: "#b7791f", right: "#faf089", top: "#fefcbf", bottom: "#744210"
+          });
         } else {
-          drawBox3d(ctx, -0.85, -0.85, -0.85, 0.85, 0.85, 0.85, cx, cy, scale, meta.color, meta.accent);
+          const isSand = meta.model === "sand";
+          const isRedSand = item.id.includes("red_sand");
+          const isGem = meta.model === "gem";
+          const fCol = isGem ? "#4fd1c5" : isRedSand ? "#c05621" : isSand ? "#e6cf8b" : "#3b3538";
+          const hiCol = isGem ? "#b2f5ea" : isRedSand ? "#f6ad55" : isSand ? "#fefcbf" : "#c58af9";
+          const dkCol = isGem ? "#234e52" : isRedSand ? "#7b341e" : isSand ? "#b7954f" : "#18161a";
+          addBox(faces, -0.82, -0.82, -0.82, 0.82, 0.82, 0.82, {
+            front: fCol, back: dkCol, left: hiCol, right: fCol, top: hiCol, bottom: dkCol
+          });
+          // Relief central en 3D
+          addBox(faces, -0.42, -0.42, -0.92, 0.42, 0.42, 0.92, {
+            front: hiCol, back: dkCol, left: fCol, right: hiCol, top: "#ffffff", bottom: dkCol
+          });
         }
+
+        const projected = faces.map((f) => {
+          const pts3 = f.pts.map(([x, y, z]) => p3(x, y, z, cx, cy, scale));
+          const depth = pts3.reduce((acc, q) => acc + q.depth, 0) / pts3.length;
+          return { pts3, depth, c: f.c };
+        });
+        projected.sort((a, b) => a.depth - b.depth);
+        projected.forEach((p) => poly3(ctx, p.pts3, p.c, "rgba(255,255,255,0.22)"));
       }
 
       function buildAiAnswer(rawText) {
@@ -794,19 +912,16 @@
             `Salut ! Dis-moi ton budget (ex: <em>j'ai 5M</em>), demande un conseil de <strong>farm automatique</strong> ou pose n'importe quelle question.` +
             refocusHtml;
         }
-
         if (q.includes("farm") || q.includes("auto") || q.includes("afk")) {
           return `<div class="think-line">Réflexion IA : conseil farm automatique adapté à un budget de ${fmt(budget)}.</div>` +
             `Pour du <strong>farm automatique</strong>, privilégie des systèmes réguliers (canne à sucre, citrouilles, fer) et réinvestis les gains uniquement quand <strong>Vente &gt; Order</strong>.` +
             refocusHtml;
         }
-
         if (budgetFromMsg || q.includes("argent") || q.includes("budget") || q.includes("aide")) {
           return `<div class="think-line">Réflexion IA : analyse du budget (${fmt(budget)}) et des règles de rentabilité.</div>` +
             `Avec <strong>${fmt(budget)}</strong>, vérifie toujours que le prix de revente à l'hôtel est supérieur à l'Order (sinon c'est <strong>PAS RENTABLE</strong>). Combien veux-tu investir sur un seul item ?` +
             refocusHtml;
         }
-
         return `<div class="think-line">Réflexion IA : réponse à « ${esc(rawText)} » avec recentrage sur ${esc(activeItem.frName)}.</div>` +
           `Voici mon analyse : compare le coût d'entrée et le temps nécessaire (farm auto AFK vs flip rapide) selon ton budget de <strong>${fmt(budget)}</strong>.` +
           refocusHtml;
@@ -988,7 +1103,7 @@
         if (rot3dEnabled && !dragging3d) {
           rotYaw += 0.025;
           const item = getSelectedItem();
-          if (item) draw3dItem(getMeta(item));
+          if (item) drawReal3dItem(item, getMeta(item));
         }
       }, 40);
 
