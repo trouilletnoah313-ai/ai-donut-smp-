@@ -509,12 +509,12 @@
           <button type="button" class="nav-item active" data-filter="ALL">☰ Toutes les opportunités</button>
           <button type="button" class="nav-item" data-filter="ORDER FLIP">⚡ Order Flips</button>
           <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">📈 Investir / Hold</button>
-          <button type="button" class="nav-item" data-filter="ALERTE CRASH">🚨 Alertes Crash</button>
+          <button type="button" class="nav-item" data-filter="PAS RENTABLE">🚨 Pas rentable</button>
         </div>
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Catalogue chargé</div>
+        <div id="api-status" class="status-badge">● Catalogue actif</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -562,7 +562,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Cherche un item (ex: sable, diamant, netherite, élytres, totem, shulker, épée, pioche, potion...)"
+          placeholder="Cherche un item (ex: sable, diamant, netherite, élytres, totem, shulker, pioche, plastron...)"
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -589,7 +589,7 @@
 
       <section class="market-panel">
         <div class="panel-header">
-          <span>Marché DonutSMP (clique sur une ligne pour voir si l'item est rentable)</span>
+          <span>Marché DonutSMP (clique sur une ligne pour analyser)</span>
           <span id="visible-count" class="mono muted-sm">0 items</span>
         </div>
         <div class="table-responsive">
@@ -639,9 +639,7 @@
       const PROFILE_KEY = "ia_marketing_profile_v2";
       const CHATS_KEY = "ia_marketing_chats_v2";
 
-      // Gros catalogue d'items Minecraft couvrant minerais, sable, nether, end, equipement, culture, bois, etc.
       const FULL_CATALOG = [
-        // Minerais & lingots & blocs précieux
         { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200 },
         { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000 },
         { id: "minecraft:emerald", frName: "Émeraude", buyPrice: 4200, sellPrice: 6100 },
@@ -668,8 +666,6 @@
         { id: "minecraft:netherite_block", frName: "Bloc de Netherite", buyPrice: 1980000, sellPrice: 2350000 },
         { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500 },
         { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 28000, sellPrice: 34200 },
-
-        // Sable & grès & blocs désert / nether
         { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195 },
         { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290 },
         { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360 },
@@ -681,8 +677,6 @@
         { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300 },
         { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980 },
         { id: "minecraft:soul_soil", frName: "Terre des âmes", buyPrice: 580, sellPrice: 860 },
-
-        // Items rares, End, PvP & Nether
         { id: "minecraft:elytra", frName: "Élytres", buyPrice: 150000, sellPrice: 210000 },
         { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 42000, sellPrice: 55000 },
         { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 85000, sellPrice: 102000 },
@@ -704,8 +698,6 @@
         { id: "minecraft:heavy_core", frName: "Cœur lourd", buyPrice: 165000, sellPrice: 215000 },
         { id: "minecraft:mace", frName: "Masse", buyPrice: 240000, sellPrice: 295000 },
         { id: "minecraft:wind_charge", frName: "Charge de vent", buyPrice: 1600, sellPrice: 2350 },
-
-        // Équipements & outils (exemple non rentable aussi pour tester la règle Order > Vente)
         { id: "minecraft:diamond_sword", frName: "Épée en diamant", buyPrice: 26000, sellPrice: 34000 },
         { id: "minecraft:diamond_pickaxe", frName: "Pioche en diamant", buyPrice: 38000, sellPrice: 49000 },
         { id: "minecraft:diamond_axe", frName: "Hache en diamant", buyPrice: 36000, sellPrice: 46500 },
@@ -718,8 +710,6 @@
         { id: "minecraft:crossbow", frName: "Arbalète", buyPrice: 2100, sellPrice: 2950 },
         { id: "minecraft:shield", frName: "Bouclier", buyPrice: 1500, sellPrice: 2200 },
         { id: "minecraft:firework_rocket", frName: "Fusée de feu d'artifice", buyPrice: 900, sellPrice: 1450 },
-
-        // Agriculture, nourriture & potions
         { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245 },
         { id: "minecraft:sugar", frName: "Sucre", buyPrice: 170, sellPrice: 260 },
         { id: "minecraft:wheat", frName: "Blé", buyPrice: 180, sellPrice: 280 },
@@ -742,8 +732,6 @@
         { id: "minecraft:spider_eye", frName: "Œil d'araignée", buyPrice: 420, sellPrice: 630 },
         { id: "minecraft:fermented_spider_eye", frName: "Œil d'araignée fermenté", buyPrice: 1200, sellPrice: 1780 },
         { id: "minecraft:experience_bottle", frName: "Fiole d'XP", buyPrice: 4800, sellPrice: 6600 },
-
-        // Bois, pierre & construction
         { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590 },
         { id: "minecraft:spruce_log", frName: "Bûche de sapin", buyPrice: 390, sellPrice: 600 },
         { id: "minecraft:birch_log", frName: "Bûche de bouleau", buyPrice: 370, sellPrice: 570 },
@@ -776,10 +764,10 @@
 
       function esc(s) {
         return String(s ?? "")
-          .replace(/&/g, "&")
-          .replace(/</g, "<")
-          .replace(/>/g, ">")
-          .replace(/"/g, """);
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function fmt(n) {
@@ -919,7 +907,7 @@
           if (!isProfitable) strat = { label: "PAS RENTABLE", css: "badge-crash" };
           else if (roi >= 22) strat = { label: "ORDER FLIP", css: "badge-flip" };
           else if (roi >= 10) strat = { label: "INVESTIR / HOLD", css: "badge-hold" };
-          else strat = { label: "RENTABLE (SCALP)", css: "badge-scalp" };
+          else strat = { label: "ORDER FLIP", css: "badge-scalp" };
 
           return { ...it, sellPrice, margin, roi, isProfitable, deltaPct, strat };
         });
@@ -1094,7 +1082,7 @@
       async function trySyncLiveApi() {
         try {
           const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 1800);
+          const t = setTimeout(() => ctrl.abort(), 1400);
           const res = await fetch(MARKET_API, { signal: ctrl.signal });
           clearTimeout(t);
           if (!res.ok) return;
@@ -1120,7 +1108,7 @@
               const byId = new Map(FULL_CATALOG.map((x) => [x.id, x]));
               mapped.forEach((m) => byId.set(m.id, m));
               catalogItems = Array.from(byId.values());
-              document.getElementById("api-status").textContent = `● API Live (${catalogItems.length} items)`;
+              document.getElementById("api-status").textContent = `● Catalogue sync (${catalogItems.length} items)`;
               renderAll(false);
             }
           }
@@ -1128,7 +1116,7 @@
 
         try {
           const ctrl2 = new AbortController();
-          const t2 = setTimeout(() => ctrl2.abort(), 1800);
+          const t2 = setTimeout(() => ctrl2.abort(), 1400);
           const r2 = await fetch(FR_LANG_URL, { signal: ctrl2.signal });
           clearTimeout(t2);
           if (r2.ok) {
