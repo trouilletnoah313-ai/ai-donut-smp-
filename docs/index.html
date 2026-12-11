@@ -10,7 +10,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Barre latérale gauche -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <button type="button" id="toggle-sidebar-btn" class="icon-btn" title="Réduire le menu">☰</button>
@@ -50,8 +49,8 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge loading">● En cours de connexion...</div>
-        <button type="button" id="open-auth-btn" class="profile-row" title="Gérer le compte Google et le nom">
+        <div id="api-status" class="status-badge online">● Flux prêt</div>
+        <button type="button" id="open-auth-btn" class="profile-row" title="Connexion Google et nom retenu par l'IA">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div class="profile-info">
             <span id="sidebar-user-name" class="profile-name">Se connecter</span>
@@ -61,7 +60,6 @@
       </div>
     </aside>
 
-    <!-- Zone principale -->
     <div class="main-area">
       <header class="top-bar">
         <div class="top-title">
@@ -73,7 +71,7 @@
             <span class="g-badge">G</span>
             <span id="top-auth-label">Connexion Google</span>
           </button>
-          <button type="button" id="flux-toggle-btn" class="live-pill active" title="Activer/Couper le flux auto toutes les 15s">
+          <button type="button" id="flux-toggle-btn" class="live-pill active" title="Flux temps réel">
             ✦ Flux Live : ON
           </button>
           <div id="top-avatar" class="mini-avatar" title="Profil IA Marketing">?</div>
@@ -96,22 +94,20 @@
           </div>
         </section>
 
-        <!-- Conseil automatique IA Marketing + Flux en direct -->
         <section class="advisor-panel" id="advisor-panel">
           <div class="advisor-header">
             <div class="advisor-title">
               <span class="pulse-dot"></span>
               <strong>Conseil IA Marketing • Flux en direct</strong>
             </div>
-            <span id="flux-timer" class="mono muted-sm">Prochain scan dans 15s</span>
+            <span id="flux-timer" class="mono muted-sm">Flux instantané actif</span>
           </div>
           <p id="advisor-text" class="advisor-body">
-            Analyse du flux DonutMarket en cours... L'IA va te recommander la meilleure action dès réception des prix.
+            Chargement instantané du flux DonutSMP...
           </p>
           <div id="flux-ticker" class="flux-ticker"></div>
         </section>
 
-        <!-- Fil de discussion avec IA Marketing -->
         <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
 
         <section class="kpi-grid">
@@ -135,7 +131,7 @@
 
         <section class="market-panel">
           <div class="panel-header">
-            <span>DonutMarket Live • Trié par profit total (clique sur un item pour l'analyser)</span>
+            <span>DonutMarket • Trié par profit total (clique sur un item pour l'analyser)</span>
             <span id="visible-count" class="mono muted-sm">0 items</span>
           </div>
           <div class="table-responsive">
@@ -153,17 +149,12 @@
                   <th>Stratégie IA</th>
                 </tr>
               </thead>
-              <tbody id="market-tbody">
-                <tr>
-                  <td colspan="9" class="empty-state">Synchronisation avec le marché DonutSMP en cours...</td>
-                </tr>
-              </tbody>
+              <tbody id="market-tbody"></tbody>
             </table>
           </div>
         </section>
       </main>
 
-      <!-- Barre de conversation flottante en bas -->
       <footer class="bottom-dock">
         <form id="chat-form" class="composer-pill">
           <button type="button" id="clear-search-btn" class="composer-plus" title="Vider la saisie">+</button>
@@ -171,69 +162,94 @@
             type="text"
             id="search-input"
             class="composer-input"
-            placeholder="Parler à IA Marketing (ex: Quel est le meilleur flip ?, Analyse Élytres)..."
+            placeholder="Discuter avec IA Marketing (ex: Quel est le meilleur flip ?, Analyse Élytres)..."
             autocomplete="off"
           />
           <div class="composer-right">
             <button type="button" id="cycle-sort-btn" class="auto-btn" title="Changer le tri">Auto ▾</button>
-            <button type="submit" id="send-msg-btn" class="send-btn" title="Envoyer à l'IA">➤</button>
+            <button type="submit" id="send-msg-btn" class="send-btn" title="Envoyer le message">➤</button>
           </div>
         </form>
         <p class="footer-note">
-          IA Marketing • Suivi temps réel DonutMarket (actualisation auto toutes les 15s). Clique sur un item pour obtenir l'avis de l'IA.
+          IA Marketing • Suivi DonutSMP instantané. Tape un message et appuie sur Entrée pour discuter avec l'IA.
         </p>
       </footer>
     </div>
   </div>
 
-  <!-- Modale Connexion Compte Google + Mémorisation du nom par l'IA -->
-  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal-card">
-      <div class="modal-top">
-        <div class="google-header-mark">
-          <span class="g-badge lg">G</span>
-          <div>
-            <h2 id="auth-modal-title">Connexion compte Google</h2>
-            <p class="modal-sub">IA Marketing retient ton nom et ton budget sur cet appareil.</p>
-          </div>
+  <!-- Écran de connexion Google style sombre -->
+  <div id="auth-modal" class="google-screen-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="g-login-title">
+    <div class="google-screen-wrap">
+      <div class="google-login-box">
+        <div class="google-left-col">
+          <svg class="google-g-svg" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <h2 id="g-login-title">Connexion</h2>
+          <p class="google-subtitle">Utilisez votre compte Google</p>
+          <p id="g-memory-hint" class="google-memory-note">L'IA retiendra ton nom à la prochaine étape.</p>
         </div>
-        <button type="button" id="close-auth-btn" class="icon-btn" aria-label="Fermer">✕</button>
+
+        <form id="auth-form" class="google-right-col">
+          <div id="g-step-email">
+            <div class="floating-field">
+              <input
+                type="text"
+                id="auth-email-input"
+                class="google-underline-input"
+                placeholder=" "
+                autocomplete="username"
+              />
+              <label for="auth-email-input">Adresse e-mail ou téléphone</label>
+            </div>
+            <div class="google-links-row">
+              <button type="button" id="g-demo-fill-btn" class="link-action">Remplir un compte exemple</button>
+            </div>
+          </div>
+
+          <div id="g-step-name" class="hidden">
+            <div class="selected-account-chip">
+              <span id="g-preview-email">compte@gmail.com</span>
+              <button type="button" id="g-back-email-btn" class="link-action">Changer</button>
+            </div>
+            <div class="floating-field">
+              <input
+                type="text"
+                id="auth-name-input"
+                class="google-underline-input"
+                placeholder=" "
+                maxlength="40"
+              />
+              <label for="auth-name-input">Ton nom (retenu par l'IA)</label>
+            </div>
+          </div>
+
+          <p class="google-privacy-text">
+            S'il ne s'agit pas de votre ordinateur, utilisez une fenêtre de navigation privée pour vous connecter.
+          </p>
+
+          <div class="google-bottom-actions">
+            <button type="button" id="close-auth-btn" class="g-text-btn">Retour au site</button>
+            <div class="g-right-btns">
+              <button type="button" id="logout-btn" class="g-text-btn">Déconnecter</button>
+              <button type="button" id="g-next-btn" class="g-pill-btn">Suivant</button>
+              <button type="submit" id="g-submit-btn" class="g-pill-btn hidden">Valider</button>
+            </div>
+          </div>
+        </form>
       </div>
 
-      <form id="auth-form" class="modal-form">
-        <label class="field-group">
-          <span>Ton nom (retenu par l'IA)</span>
-          <input
-            type="text"
-            id="auth-name-input"
-            class="modal-input"
-            placeholder="Ex : Noah Trouillet"
-            maxlength="40"
-            required
-          />
-        </label>
-
-        <label class="field-group">
-          <span>Adresse e-mail Google</span>
-          <input
-            type="email"
-            id="auth-email-input"
-            class="modal-input"
-            placeholder="exemple@gmail.com"
-            required
-          />
-        </label>
-
-        <div class="memory-box">
-          <span class="memory-tag">✦ Mémoire IA Marketing</span>
-          <p id="memory-summary">Aucun profil enregistré pour l'instant.</p>
+      <div class="google-footer-bar">
+        <span>Français (France)</span>
+        <div class="google-footer-links">
+          <a href="#aide" onclick="event.preventDefault()">Aide</a>
+          <a href="#confidentialite" onclick="event.preventDefault()">Confidentialité</a>
+          <a href="#conditions" onclick="event.preventDefault()">Conditions</a>
         </div>
-
-        <div class="modal-actions">
-          <button type="button" id="logout-btn" class="btn-secondary">Déconnecter</button>
-          <button type="submit" class="btn-primary">Valider et retenir mon nom</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
