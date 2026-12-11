@@ -5,7 +5,7 @@ const PROFILE_STORAGE_KEY = "ia_marketing_google_profile_v1";
 let rawMarketItems = [];
 let frDictionary = {};
 let activeFilter = "ALL";
-let sortMode = "PROFIT"; // PROFIT | ROI | MARGIN
+let sortMode = "PROFIT";
 
 function loadSavedProfile() {
   try {
@@ -139,6 +139,123 @@ function normalizeMarketPayload(payload) {
     .filter(Boolean);
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
+}
+
+function generateAiReply(userPrompt) {
+  const profile = loadSavedProfile();
+  const userName = profile?.name ? profile.name : "trader";
+  const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
+  const q = userPrompt.toLowerCase();
+
+  if (!rawMarketItems.length) {
+    return `Salut <strong>${escapeHtml(userName)}</strong> ! Les données DonutMarket ne sont pas encore chargées. Clique sur <strong>⟳</strong> en haut à droite pour relancer le scan.`;
+  }
+
+  const enriched = rawMarketItems.map((item) => {
+    const maxQty = item.buyPrice > 0 ? Math.floor(budget / item.buyPrice) : 0;
+    const totalProfit = maxQty * item.margin;
+    return { ...item, maxQty, totalProfit };
+  });
+
+  if (q.includes("nom") || q.includes("qui suis-je") || q.includes("appelle")) {
+    return profile?.name
+      ? `Tu t'appelles <strong>${escapeHtml(profile.name)}</strong> (${escapeHtml(profile.email || "compte Google")}). Ton budget actif est de <strong>${formatMoney(budget)}</strong>.`
+      : `Je ne connais pas encore ton nom ! Clique sur <strong>Connexion Google</strong> en haut à droite pour que je le retienne.`;
+  }
+
+  if (q.includes("crash") || q.includes("baisse") || q.includes("chute")) {
+    const crashes = enriched.filter((i) => i.strategy.label === "ALERTE CRASH").sort((a, b) => a.roi - b.roi).slice(0, 5);
+    if (!crashes.length) {
+      return `Bonne nouvelle <strong>${escapeHtml(userName)}</strong> : aucune alerte crash détectée sur le marché DonutSMP en ce moment.`;
+    }
+    return `🚨 <strong>Alertes Crash détectées (${crashes.length}) :</strong><ul>` +
+      crashes.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : achat ${formatMoney(i.buyPrice)} vs vente ${formatMoney(i.sellPrice)} (${i.roi.toFixed(1)}%)</li>`).join("") +
+      `</ul>`;
+  }
+
+  if (q.includes("roi")) {
+    const topRoi = enriched.filter((i) => i.maxQty > 0 && i.roi > 0).sort((a, b) => b.roi - a.roi).slice(0, 5);
+    return `📈 <strong>Top 5 des meilleurs ROI accessibles avec ${formatMoney(budget)} :</strong><ul>` +
+      topRoi.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : <strong>+${i.roi.toFixed(1)}%</strong> (marge ${formatMoney(i.margin)}/u • profit max ${formatMoney(i.totalProfit)})</li>`).join("") +
+      `</ul>`;
+  }
+
+  if (q.includes("meilleur") || q.includes("flip") || q.includes("conseil") || q.includes("quoi acheter") || q.includes("rentable")) {
+    const best = enriched.filter((i) => i.maxQty > 0 && i.totalProfit > 0).sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 5);
+    if (!best.length) {
+      return `Avec un budget de <strong>${formatMoney(budget)}</strong>, aucun item rentable n'est achetable pour l'instant. Augmente ton budget à gauche.`;
+    }
+    const top = best[0];
+    return `⚡ Pour toi <strong>${escapeHtml(userName)}</strong>, la meilleure opportunité avec <strong>${formatMoney(budget)}</strong> est <strong>${escapeHtml(top.frName)}</strong> : achète <strong>${top.maxQty.toLocaleString("fr-FR")}</strong> unités à <strong>${formatMoney(top.buyPrice)}</strong> et revends à <strong>${formatMoney(top.sellPrice)}</strong> pour un profit estimé de <strong>+${formatMoney(top.totalProfit)}</strong> (+${top.roi.toFixed(1)}%).` +
+      `<ul>` +
+      best.slice(1).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : +${formatMoney(i.totalProfit)} (${i.maxQty}x • ROI +${i.roi.toFixed(1)}%)</li>`).join("") +
+      `</ul>`;
+  }
+
+  // Recherche d'un item précis cité dans le message
+  const stopWords = new Set(["analyse", "le", "la", "les", "du", "de", "des", "prix", "combien", "vaut", "sur", "donutsmp", "item", "quel", "est", "pour", "mon", "budget"]);
+  const keywords = q.replace(/[^a-z0-9àâäéèêëïîôöùûüç_\s-]/gi, " ").split(/\s+/).filter((w) => w.length >= 3 && !stopWords.has(w));
+
+  const matches = enriched.filter((item) => {
+    const hay = `${item.frName} ${item.id}`.toLowerCase();
+    return keywords.some((kw) => hay.includes(kw));
+  }).sort((a, b) => b.totalProfit - a.totalProfit);
+
+  if (matches.length > 0) {
+    const topMatches = matches.slice(0, 5);
+    return `🔎 Voici ce que j'ai trouvé sur DonutMarket pour ta demande (budget <strong>${formatMoney(budget)}</strong>) :<ul>` +
+      topMatches.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> (<code>${escapeHtml(i.id)}</code>) — Achat : <strong>${formatMoney(i.buyPrice)}</strong> | Vente : <strong>${formatMoney(i.sellPrice)}</strong> | Marge : <strong>${formatMoney(i.margin)}</strong> (${i.roi >= 0 ? "+" : ""}${i.roi.toFixed(1)}%) | Profit max : <strong>${formatMoney(i.totalProfit)}</strong> [${i.strategy.label}]</li>`).join("") +
+      `</ul>`;
+  }
+
+  const fallbackTop = enriched.filter((i) => i.totalProfit > 0).sort((a, b) => b.totalProfit - a.totalProfit)[0];
+  return `Je n'ai pas trouvé d'item exact pour « <em>${escapeHtml(userPrompt)}</em> ». Essaie avec le nom d'un item Minecraft en français ou anglais (ex : <em>Diamant</em>, <em>Élytres</em>, <em>Totem</em>), ou demande-moi <em>« quel est le meilleur flip ? »</em>.` +
+    (fallbackTop ? `<br>💡 Astuce du moment : <strong>${escapeHtml(fallbackTop.frName)}</strong> rapporte jusqu'à <strong>+${formatMoney(fallbackTop.totalProfit)}</strong>.` : "");
+}
+
+function appendChatTurn(userText, aiHtml) {
+  const container = document.getElementById("chat-messages");
+
+  const userRow = document.createElement("div");
+  userRow.className = "msg-row user";
+  userRow.innerHTML = `<div class="user-bubble">${escapeHtml(userText)}</div>`;
+  container.appendChild(userRow);
+
+  const aiRow = document.createElement("div");
+  aiRow.className = "msg-row ai";
+  aiRow.innerHTML = `<div class="ai-badge-avatar">✦</div><div class="ai-bubble">${aiHtml}</div>`;
+  container.appendChild(aiRow);
+
+  const scrollBox = document.getElementById("content-scroll");
+  scrollBox.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function handleSendMessage(customPrompt) {
+  const inputEl = document.getElementById("search-input");
+  const text = (typeof customPrompt === "string" ? customPrompt : inputEl.value).trim();
+  if (!text) return;
+
+  const replyHtml = generateAiReply(text);
+  appendChatTurn(text, replyHtml);
+
+  // Si le message correspond à un nom d'item, on filtre aussi le tableau en dessous
+  const directMatches = rawMarketItems.filter((i) =>
+    `${i.frName} ${i.id}`.toLowerCase().includes(text.toLowerCase())
+  );
+  if (directMatches.length > 0) {
+    inputEl.value = text;
+  } else {
+    inputEl.value = "";
+  }
+  renderDashboard();
+}
+
 function renderDashboard() {
   const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
   const query = document.getElementById("search-input").value.trim().toLowerCase();
@@ -244,7 +361,12 @@ document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("collapsed");
 });
 
-document.getElementById("new-scan-btn").addEventListener("click", initApp);
+document.getElementById("new-scan-btn").addEventListener("click", () => {
+  document.getElementById("chat-messages").innerHTML = "";
+  document.getElementById("search-input").value = "";
+  initApp();
+});
+
 document.getElementById("top-refresh-btn").addEventListener("click", initApp);
 
 document.getElementById("open-auth-btn").addEventListener("click", openAuthModal);
@@ -263,6 +385,7 @@ document.getElementById("auth-form").addEventListener("submit", (e) => {
   saveProfile({ name, email, updatedAt: new Date().toISOString() });
   applyProfileToUI();
   closeAuthModal();
+  appendChatTurn(`Je me connecte sous le nom ${name}`, `Enchanté <strong>${escapeHtml(name)}</strong> ! J'ai bien retenu ton nom. Pose-moi n'importe quelle question sur les prix ou les flips DonutSMP.`);
 });
 
 document.getElementById("logout-btn").addEventListener("click", () => {
@@ -296,14 +419,22 @@ document.getElementById("strategy-filters").addEventListener("click", (e) => {
   renderDashboard();
 });
 
+document.getElementById("chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  handleSendMessage();
+});
+
+document.getElementById("quick-prompts").addEventListener("click", (e) => {
+  const chip = e.target.closest(".prompt-chip");
+  if (!chip) return;
+  handleSendMessage(chip.dataset.prompt);
+});
+
 document.getElementById("search-input").addEventListener("input", renderDashboard);
 
 document.getElementById("clear-search-btn").addEventListener("click", () => {
   document.getElementById("search-input").value = "";
   renderDashboard();
-});
-
-document.getElementById("mic-focus-btn").addEventListener("click", () => {
   document.getElementById("search-input").focus();
 });
 

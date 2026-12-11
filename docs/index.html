@@ -22,7 +22,7 @@
 
       <button type="button" id="new-scan-btn" class="new-scan-btn">
         <span class="plus-sign">+</span>
-        <span>Nouveau scan marché</span>
+        <span>Nouveau scan & vider le chat</span>
       </button>
 
       <div class="sidebar-section">
@@ -86,7 +86,16 @@
           <p class="hero-subtitle" id="budget-subtitle">
             Analyse en direct du marché DonutSMP — Marges, ROI et profits calculés sur ton budget de 1 000 000 $.
           </p>
+          <div class="quick-prompts" id="quick-prompts">
+            <button type="button" class="prompt-chip" data-prompt="Quel est le meilleur flip avec mon budget ?">⚡ Meilleur flip pour mon budget</button>
+            <button type="button" class="prompt-chip" data-prompt="Top 5 des meilleurs ROI">📈 Top 5 ROI</button>
+            <button type="button" class="prompt-chip" data-prompt="Analyse le prix du Diamant">💎 Prix du Diamant</button>
+            <button type="button" class="prompt-chip" data-prompt="Quels items sont en crash ?">🚨 Alertes crash</button>
+          </div>
         </section>
+
+        <!-- Fil de discussion avec IA Marketing -->
+        <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
 
         <section class="kpi-grid">
           <div class="kpi-card">
@@ -136,24 +145,24 @@
         </section>
       </main>
 
-      <!-- Barre de recherche flottante en bas -->
+      <!-- Barre de conversation flottante en bas -->
       <footer class="bottom-dock">
-        <div class="composer-pill">
-          <button type="button" id="clear-search-btn" class="composer-plus" title="Réinitialiser la recherche">+</button>
+        <form id="chat-form" class="composer-pill">
+          <button type="button" id="clear-search-btn" class="composer-plus" title="Vider la saisie">+</button>
           <input
             type="text"
             id="search-input"
             class="composer-input"
-            placeholder="Demander un item à l'IA Marketing (ex: Diamant, Élytres, Totem)..."
+            placeholder="Parler à IA Marketing (ex: Quel est le meilleur flip ?, Analyse Élytres)..."
             autocomplete="off"
           />
           <div class="composer-right">
             <button type="button" id="cycle-sort-btn" class="auto-btn" title="Changer le tri">Auto ▾</button>
-            <button type="button" id="mic-focus-btn" class="mic-btn" title="Focus recherche">🎙</button>
+            <button type="submit" id="send-msg-btn" class="send-btn" title="Envoyer à l'IA">➤</button>
           </div>
-        </div>
+        </form>
         <p class="footer-note">
-          IA Marketing • IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Vérifie toujours les ordres en jeu.
+          IA Marketing • IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Appuie sur Entrée pour envoyer.
         </p>
       </footer>
     </div>
