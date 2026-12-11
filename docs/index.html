@@ -514,7 +514,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Prêt (instantané)</div>
+        <div id="api-status" class="status-badge">● Catalogue actif</div>
         <button type="button" id="open-auth-btn" class="profile-row">
           <div id="sidebar-avatar" class="avatar-circle">?</div>
           <div>
@@ -537,12 +537,12 @@
 
       <section>
         <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
-        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP — Format K / M / B.</p>
+        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Format K / M / B.</p>
         <div id="quick-prompts" class="quick-prompts">
           <button type="button" class="prompt-chip" data-prompt="sable">🏖️ Tous les items sable</button>
+          <button type="button" class="prompt-chip" data-prompt="diamant">💎 Diamant & minerais</button>
           <button type="button" class="prompt-chip" data-prompt="meilleur flip">⚡ Meilleur flip</button>
           <button type="button" class="prompt-chip" data-prompt="top 5 roi">📈 Top 5 ROI</button>
-          <button type="button" class="prompt-chip" data-prompt="flux">🌊 Flux marché</button>
         </div>
       </section>
 
@@ -562,7 +562,7 @@
           type="text"
           id="search-input"
           class="composer-input"
-          placeholder="Écris ici (ex: sable, diamant, élytres, meilleur flip)..."
+          placeholder="Demande n'importe quel item (ex: sable, diamant, fer, or, élytres, totem, shulker)..."
           autocomplete="off"
         />
         <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
@@ -634,24 +634,58 @@
 
   <script>
     (function () {
+      const MARKET_API = "https://donut-market-upload.donutmarket.workers.dev/mod/market";
+      const FR_LANG_URL = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/lang/fr_fr.json";
       const PROFILE_KEY = "ia_marketing_profile_v2";
       const CHATS_KEY = "ia_marketing_chats_v2";
 
-      const ITEMS_DATA = [
+      // Catalogue complet de base (minerais, sable, end, agriculture, blocs, etc.)
+      const BASE_CATALOG = [
         { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200, volume: 420 },
+        { id: "minecraft:diamond_block", frName: "Bloc de diamant", buyPrice: 112000, sellPrice: 162000, volume: 120 },
+        { id: "minecraft:emerald", frName: "Émeraude", buyPrice: 4200, sellPrice: 6100, volume: 500 },
+        { id: "minecraft:emerald_block", frName: "Bloc d'émeraude", buyPrice: 37500, sellPrice: 54000, volume: 140 },
+        { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150, volume: 800 },
+        { id: "minecraft:iron_block", frName: "Bloc de fer", buyPrice: 12500, sellPrice: 19200, volume: 220 },
+        { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900, volume: 600 },
+        { id: "minecraft:gold_block", frName: "Bloc d'or", buyPrice: 23000, sellPrice: 34500, volume: 180 },
+        { id: "minecraft:copper_ingot", frName: "Lingot de cuivre", buyPrice: 650, sellPrice: 980, volume: 700 },
+        { id: "minecraft:coal", frName: "Charbon", buyPrice: 450, sellPrice: 710, volume: 950 },
+        { id: "minecraft:lapis_lazuli", frName: "Lapis-lazuli", buyPrice: 520, sellPrice: 820, volume: 650 },
+        { id: "minecraft:redstone", frName: "Poudre de redstone", buyPrice: 600, sellPrice: 940, volume: 720 },
+        { id: "minecraft:quartz", frName: "Quartz du Nether", buyPrice: 900, sellPrice: 1380, volume: 540 },
+        { id: "minecraft:amethyst_shard", frName: "Éclat d'améthyste", buyPrice: 1100, sellPrice: 1680, volume: 410 },
+        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 220000, sellPrice: 265000, volume: 95 },
+        { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500, volume: 310 },
+        { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 28000, sellPrice: 34200, volume: 260 },
         { id: "minecraft:elytra", frName: "Élytres", buyPrice: 150000, sellPrice: 210000, volume: 85 },
         { id: "minecraft:totem_of_undying", frName: "Totem d'immortalité", buyPrice: 42000, sellPrice: 55000, volume: 210 },
-        { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 220000, sellPrice: 265000, volume: 95 },
         { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 85000, sellPrice: 102000, volume: 120 },
-        { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500, volume: 310 },
+        { id: "minecraft:golden_apple", frName: "Pomme dorée", buyPrice: 9500, sellPrice: 13400, volume: 340 },
+        { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000, volume: 150 },
+        { id: "minecraft:ender_pearl", frName: "Perle de l'Ender", buyPrice: 1800, sellPrice: 2650, volume: 480 },
+        { id: "minecraft:blaze_rod", frName: "Bâton de Blaze", buyPrice: 2400, sellPrice: 3600, volume: 390 },
+        { id: "minecraft:gunpowder", frName: "Poudre à canon", buyPrice: 1500, sellPrice: 2250, volume: 510 },
         { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195, volume: 900 },
         { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290, volume: 650 },
         { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360, volume: 500 },
         { id: "minecraft:red_sandstone", frName: "Grès rouge", buyPrice: 320, sellPrice: 470, volume: 380 },
         { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300, volume: 140 },
-        { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980, volume: 420 }
+        { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980, volume: 420 },
+        { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245, volume: 850 },
+        { id: "minecraft:wheat", frName: "Blé", buyPrice: 180, sellPrice: 280, volume: 780 },
+        { id: "minecraft:carrot", frName: "Carotte", buyPrice: 160, sellPrice: 255, volume: 740 },
+        { id: "minecraft:potato", frName: "Pomme de terre", buyPrice: 160, sellPrice: 250, volume: 730 },
+        { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340, volume: 620 },
+        { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175, volume: 690 },
+        { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590, volume: 820 },
+        { id: "minecraft:dark_oak_log", frName: "Bûche de chêne noir", buyPrice: 440, sellPrice: 670, volume: 640 },
+        { id: "minecraft:cherry_log", frName: "Bûche de cerisier", buyPrice: 680, sellPrice: 1020, volume: 410 },
+        { id: "minecraft:deepslate", frName: "Ardoise des abîmes", buyPrice: 210, sellPrice: 330, volume: 560 }
       ];
 
+      let catalogItems = [...BASE_CATALOG];
+      let frDict = {};
       let activeFilter = "ALL";
       let fluxEnabled = true;
       let countdown = 15;
@@ -662,10 +696,10 @@
 
       function esc(s) {
         return String(s ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
       }
 
       function fmt(n) {
@@ -676,6 +710,14 @@
         if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M";
         if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
         return sign + Math.round(abs);
+      }
+
+      function translateId(rawId, fallbackName) {
+        if (fallbackName) return fallbackName;
+        const slug = String(rawId).replace(/^minecraft:/, "").toLowerCase();
+        if (frDict["item.minecraft." + slug]) return frDict["item.minecraft." + slug];
+        if (frDict["block.minecraft." + slug]) return frDict["block.minecraft." + slug];
+        return slug.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
       }
 
       function getProfile() {
@@ -774,14 +816,14 @@
 
       function computeItems(tick) {
         const newMovers = [];
-        const list = ITEMS_DATA.map((it, idx) => {
+        const list = catalogItems.map((it, idx) => {
           let sellPrice = it.sellPrice;
           if (tick) {
             const factor = 1 + Math.sin(Date.now() / 3000 + idx) * 0.012;
             sellPrice = Math.max(1, Math.round(it.sellPrice * factor));
           }
           const margin = sellPrice - it.buyPrice;
-          const roi = (margin / it.buyPrice) * 100;
+          const roi = it.buyPrice > 0 ? (margin / it.buyPrice) * 100 : 0;
           let deltaPct = 0;
           if (prevSell[it.id]) {
             deltaPct = ((sellPrice - prevSell[it.id]) / prevSell[it.id]) * 100;
@@ -808,7 +850,7 @@
         const p = getProfile();
         const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
         const items = computeItems(false).map((it) => {
-          const maxQty = Math.floor(budget / it.buyPrice);
+          const maxQty = it.buyPrice > 0 ? Math.floor(budget / it.buyPrice) : 0;
           const totalProfit = maxQty * it.margin;
           return { ...it, maxQty, totalProfit };
         });
@@ -816,18 +858,22 @@
         const aliases = [];
         if (q.includes("sable")) aliases.push("sable", "sand");
         if (q.includes("diamant")) aliases.push("diamant", "diamond");
+        if (q.includes("fer")) aliases.push("fer", "iron");
+        if (q.includes("or")) aliases.push("or", "gold");
         if (q.includes("elytre") || q.includes("élytre")) aliases.push("élytre", "elytra");
         if (q.includes("totem")) aliases.push("totem");
         if (q.includes("netherite")) aliases.push("netherite");
+        if (q.includes("shulker")) aliases.push("shulker");
+        if (q.includes("bois") || q.includes("buche") || q.includes("bûche")) aliases.push("bûche", "log");
 
         const tokens = q
-          .replace(/\b(je|demande|donne|moi|tous|les|des|du|de|la|le|un|une|sur|items?)\b/g, " ")
+          .replace(/\b(je|demande|donne|moi|tous|les|des|du|de|la|le|un|une|sur|items?|minerais?)\b/g, " ")
           .split(/\s+/)
           .filter((w) => w.length >= 2)
           .concat(aliases);
 
         if (q.includes("flip") || q.includes("meilleur")) {
-          const top = [...items].sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 4);
+          const top = [...items].sort((a, b) => b.totalProfit - a.totalProfit).slice(0, 5);
           return `⚡ Meilleurs flips pour ${who} (budget <strong>${fmt(budget)}</strong>) :<ul>` +
             top.map((x) => `<li><strong>${esc(x.frName)}</strong> : achat <strong>${fmt(x.buyPrice)}</strong> → vente <strong>${fmt(x.sellPrice)}</strong> | max <strong>${fmt(x.maxQty)}</strong> u → profit <strong>+${fmt(x.totalProfit)}</strong> (+${x.roi.toFixed(1)}%)</li>`).join("") +
             `</ul>`;
@@ -840,23 +886,17 @@
             `</ul>`;
         }
 
-        if (q.includes("flux")) {
-          return `🌊 Flux actuel :<ul>` +
-            items.slice(0, 5).map((x) => `<li><strong>${esc(x.frName)}</strong> : vente <strong>${fmt(x.sellPrice)}</strong> (${x.deltaPct >= 0 ? "▲ +" : "▼ "}${x.deltaPct.toFixed(1)}%)</li>`).join("") +
-            `</ul>`;
-        }
-
         const matched = items.filter((x) =>
           tokens.some((t) => x.frName.toLowerCase().includes(t) || x.id.toLowerCase().includes(t))
         );
 
         if (matched.length > 0) {
           return `🔎 Items trouvés pour « <strong>${esc(promptText)}</strong> » (${matched.length}) — budget <strong>${fmt(budget)}</strong> :<ul>` +
-            matched.map((x) => `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Achat : <strong>${fmt(x.buyPrice)}</strong> | Vente : <strong>${fmt(x.sellPrice)}</strong> | Marge : <strong>${fmt(x.margin)}</strong> (+${x.roi.toFixed(1)}%) | Max : <strong>${fmt(x.maxQty)}</strong> u → <strong>${fmt(x.totalProfit)}</strong></li>`).join("") +
+            matched.slice(0, 15).map((x) => `<li><strong>${esc(x.frName)}</strong> (<code>${esc(x.id)}</code>) — Achat : <strong>${fmt(x.buyPrice)}</strong> | Vente : <strong>${fmt(x.sellPrice)}</strong> | Marge : <strong>${fmt(x.margin)}</strong> (+${x.roi.toFixed(1)}%) | Max : <strong>${fmt(x.maxQty)}</strong> u → <strong>${fmt(x.totalProfit)}</strong></li>`).join("") +
             `</ul>`;
         }
 
-        return `Aucun item trouvé pour « <strong>${esc(promptText)}</strong> ». Essaie <em>sable</em>, <em>diamant</em>, <em>élytres</em>, <em>meilleur flip</em> ou <em>top 5 roi</em>.`;
+        return `Aucun item trouvé pour « <strong>${esc(promptText)}</strong> ». Essaie <em>sable</em>, <em>diamant</em>, <em>fer</em>, <em>or</em>, <em>élytres</em>, <em>meilleur flip</em> ou <em>top 5 roi</em>.`;
       }
 
       function sendPrompt(customText) {
@@ -888,7 +928,7 @@
 
         const enriched = items
           .map((it) => {
-            const maxQty = Math.floor(budget / it.buyPrice);
+            const maxQty = it.buyPrice > 0 ? Math.floor(budget / it.buyPrice) : 0;
             const totalProfit = maxQty * it.margin;
             return { ...it, maxQty, totalProfit };
           })
@@ -930,7 +970,7 @@
           return;
         }
 
-        tbody.innerHTML = enriched
+        tbody.innerHTML = enriched.slice(0, 120)
           .map((it) => {
             const fluxText =
               Math.abs(it.deltaPct) < 0.05
@@ -950,6 +990,58 @@
             </tr>`;
           })
           .join("");
+      }
+
+      async function trySyncLiveApi() {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 1800);
+          const res = await fetch(MARKET_API, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (!res.ok) return;
+          const data = await res.json();
+          const arr = Array.isArray(data) ? data : data?.items || data?.data || [];
+          if (Array.isArray(arr) && arr.length > 0) {
+            const mapped = arr
+              .map((e) => {
+                const rawId = e.id || e.item || e.material || e.name;
+                const buyPrice = Number(e.buyPrice ?? e.orderPrice ?? e.buy ?? 0);
+                const sellPrice = Number(e.sellPrice ?? e.instantSell ?? e.sell ?? 0);
+                if (!rawId || buyPrice <= 0 || sellPrice <= 0) return null;
+                const id = String(rawId).startsWith("minecraft:") ? String(rawId) : "minecraft:" + rawId;
+                return {
+                  id,
+                  frName: translateId(id, e.frName),
+                  buyPrice,
+                  sellPrice,
+                  volume: Number(e.volume ?? e.count ?? 100)
+                };
+              })
+              .filter(Boolean);
+            if (mapped.length > 0) {
+              const byId = new Map(BASE_CATALOG.map((x) => [x.id, x]));
+              mapped.forEach((m) => byId.set(m.id, m));
+              catalogItems = Array.from(byId.values());
+              document.getElementById("api-status").textContent = `● API Live (${catalogItems.length} items)`;
+              renderAll(false);
+            }
+          }
+        } catch {}
+
+        try {
+          const ctrl2 = new AbortController();
+          const t2 = setTimeout(() => ctrl2.abort(), 1800);
+          const r2 = await fetch(FR_LANG_URL, { signal: ctrl2.signal });
+          clearTimeout(t2);
+          if (r2.ok) {
+            frDict = await r2.json();
+            catalogItems = catalogItems.map((it) => ({
+              ...it,
+              frName: translateId(it.id, null)
+            }));
+            renderAll(false);
+          }
+        } catch {}
       }
 
       document.getElementById("chat-form").addEventListener("submit", (e) => {
@@ -1025,6 +1117,7 @@
       document.getElementById("top-refresh-btn").addEventListener("click", () => {
         countdown = 15;
         renderAll(true);
+        trySyncLiveApi();
       });
 
       document.getElementById("open-auth-btn").addEventListener("click", () => {
@@ -1081,6 +1174,7 @@
       renderMessages();
       applyProfile();
       renderAll(false);
+      trySyncLiveApi();
     })();
   </script>
 </body>
