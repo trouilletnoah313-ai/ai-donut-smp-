@@ -3,95 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IA DonutM Calculatore — Analyseur de Marché DonutSMP</title>
+  <title>Gemini — IA DonutM Calculatore</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">🍩</span>
-      <div>
-        <h1>IA DonutM Calculatore</h1>
-        <p class="subtitle">Analyse & Prédictions de Flip en temps réel — DonutSMP</p>
-      </div>
-    </div>
-    <div class="status-group">
-      <span id="api-status" class="badge badge-loading">Connexion API...</span>
-      <button id="refresh-btn" class="btn-refresh" title="Actualiser les données">↻ Actualiser</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Items analysés</span>
-        <strong id="kpi-total" class="kpi-value">—</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Opportunités Flip</span>
-        <strong id="kpi-flips" class="kpi-value accent-green">—</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Meilleur ROI potentiel</span>
-        <strong id="kpi-best-roi" class="kpi-value accent-gold">—</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Gain estimé (avec ton budget)</span>
-        <strong id="kpi-est-profit" class="kpi-value accent-blue">—</strong>
-      </div>
-    </section>
-
-    <section class="controls-bar">
-      <div class="control-group">
-        <label for="budget-input">Ton Budget ($ DonutSMP)</label>
-        <input type="number" id="budget-input" value="1000000" min="1000" step="50000" />
-      </div>
-
-      <div class="control-group search-group">
-        <label for="search-input">Rechercher un item (FR / EN)</label>
-        <input type="text" id="search-input" placeholder="Ex: Diamant, Élytres, Totem, Netherite..." />
-      </div>
-
-      <div class="control-group">
-        <label>Stratégie IA</label>
-        <div class="filter-pills" id="strategy-filters">
-          <button class="pill active" data-filter="ALL">Tout</button>
-          <button class="pill" data-filter="ORDER FLIP">⚡ Order Flip</button>
-          <button class="pill" data-filter="INVESTIR / HOLD">📈 Investir / Hold</button>
-          <button class="pill" data-filter="ALERTE CRASH">🚨 Alerte Crash</button>
-          <button class="pill" data-filter="SCALP / SURVEILLER">👁️ Scalp</button>
+  <div class="gemini-shell">
+    <!-- Barre latérale gauche -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button type="button" id="toggle-sidebar-btn" class="icon-btn" title="Réduire le menu">☰</button>
+        <div class="brand-stack">
+          <span class="brand-name">Gemini</span>
+          <span class="brand-caption">IA DonutM Calculatore • DonutSMP</span>
         </div>
       </div>
-    </section>
 
-    <section class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Item (FR / ID)</th>
-            <th>Prix Achat (Order)</th>
-            <th>Prix Vente (Sell)</th>
-            <th>Marge / Unité</th>
-            <th>ROI %</th>
-            <th>Qté Max (Budget)</th>
-            <th>Profit Total Est.</th>
-            <th>Signal IA</th>
-          </tr>
-        </thead>
-        <tbody id="market-tbody">
-          <tr>
-            <td colspan="8" class="empty-state">Chargement des données du marché DonutSMP...</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
+      <button type="button" id="new-scan-btn" class="new-scan-btn">
+        <span class="plus-sign">+</span>
+        <span>Nouveau scan marché</span>
+      </button>
 
-  <footer class="footer">
-    <p>Propulsé par les données en direct de DonutMarket • Traductions officielles Minecraft FR</p>
-  </footer>
+      <div class="sidebar-section">
+        <label for="budget-input" class="section-label">BUDGET DISPONIBLE ($)</label>
+        <div class="budget-card">
+          <input type="number" id="budget-input" class="budget-input mono" value="1000000" min="1000" step="50000" />
+          <div class="budget-chips">
+            <button type="button" class="chip-btn" data-budget="250000">250k</button>
+            <button type="button" class="chip-btn active" data-budget="1000000">1M</button>
+            <button type="button" class="chip-btn" data-budget="10000000">10M</button>
+            <button type="button" class="chip-btn" data-budget="100000000">100M</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="section-label">STRATÉGIES IA</span>
+        <nav class="nav-list" id="strategy-filters">
+          <button type="button" class="nav-item active" data-filter="ALL">☰ Toutes les opportunités</button>
+          <button type="button" class="nav-item" data-filter="ORDER FLIP">⚡ Order Flips rentables</button>
+          <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">📈 Investir / Hold long terme</button>
+          <button type="button" class="nav-item" data-filter="ALERTE CRASH">🚨 Alertes Crash marché</button>
+          <button type="button" class="nav-item" data-filter="SCALP / SURVEILLER">👁️ Scalp & surveillance</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="api-status" class="status-badge loading">● En cours de connexion...</div>
+        <div class="profile-row">
+          <div class="avatar-circle">N</div>
+          <div class="profile-info">
+            <span class="profile-name">Noah Trouillet</span>
+            <span class="profile-sub">DonutSMP Market AI</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Zone principale -->
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-title">
+          <span>IA DonutM Calculatore</span>
+          <span class="caret">▾</span>
+        </div>
+        <div class="top-actions">
+          <span class="live-pill">✦ Market Live</span>
+          <div class="mini-avatar" title="Noah Trouillet">N</div>
+          <button type="button" id="top-refresh-btn" class="icon-btn" title="Actualiser">⟳</button>
+        </div>
+      </header>
+
+      <main class="content-scroll" id="content-scroll">
+        <section class="hero-block">
+          <div class="sparkle-icon">✦</div>
+          <h1 class="hero-title">Bonjour, Noah. Quelle opportunité on vise ?</h1>
+          <p class="hero-subtitle" id="budget-subtitle">
+            Analyse en direct du marché DonutSMP — Marges, ROI et profits calculés sur ton budget de 1 000 000 $.
+          </p>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Items scannés</span>
+            <strong id="kpi-total" class="kpi-value mono">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Order Flips détectés</span>
+            <strong id="kpi-flips" class="kpi-value mono green">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Meilleur ROI</span>
+            <strong id="kpi-best-roi" class="kpi-value mono gold">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Profit max estimé</span>
+            <strong id="kpi-est-profit" class="kpi-value mono blue">—</strong>
+          </div>
+        </section>
+
+        <section class="market-panel">
+          <div class="panel-header">
+            <span>DonutMarket Live • Trié par profit total</span>
+            <span id="visible-count" class="mono muted-sm">0 items</span>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item (FR / ID)</th>
+                  <th>Achat (Order)</th>
+                  <th>Vente (Instant)</th>
+                  <th>Marge / u</th>
+                  <th>ROI</th>
+                  <th>Qté Max</th>
+                  <th>Profit Total</th>
+                  <th>Stratégie IA</th>
+                </tr>
+              </thead>
+              <tbody id="market-tbody">
+                <tr>
+                  <td colspan="8" class="empty-state">Synchronisation avec le marché DonutSMP en cours...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Barre de recherche flottante en bas style Gemini -->
+      <footer class="bottom-dock">
+        <div class="composer-pill">
+          <button type="button" id="clear-search-btn" class="composer-plus" title="Réinitialiser la recherche">+</button>
+          <input
+            type="text"
+            id="search-input"
+            class="composer-input"
+            placeholder="Demander un item à l'IA (ex: Diamant, Élytres, Totem)..."
+            autocomplete="off"
+          />
+          <div class="composer-right">
+            <button type="button" id="cycle-sort-btn" class="auto-btn" title="Changer le tri">Auto ▾</button>
+            <button type="button" id="mic-focus-btn" class="mic-btn" title="Focus recherche">🎙</button>
+          </div>
+        </div>
+        <p class="footer-note">
+          IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Vérifie toujours les ordres en jeu.
+        </p>
+      </footer>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
