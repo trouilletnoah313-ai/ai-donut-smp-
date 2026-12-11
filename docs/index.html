@@ -19,17 +19,22 @@
         </div>
       </div>
 
-      <button type="button" id="new-scan-btn" class="new-scan-btn">
+      <button type="button" id="new-chat-btn" class="new-scan-btn">
         <span class="plus-sign">+</span>
-        <span>Nouveau scan & vider le chat</span>
+        <span>Nouvelle discussion</span>
       </button>
 
       <div class="sidebar-section">
-        <label for="budget-input" class="section-label">BUDGET DISPONIBLE ($)</label>
+        <span class="section-label">MES DISCUSSIONS</span>
+        <div id="conversations-list" class="conv-list"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <label for="budget-input" class="section-label">BUDGET DISPONIBLE</label>
         <div class="budget-card">
-          <input type="number" id="budget-input" class="budget-input mono" value="1000000" min="1000" step="50000" />
+          <input type="number" id="budget-input" class="budget-input mono" value="1000000" min="100" step="50000" />
           <div class="budget-chips">
-            <button type="button" class="chip-btn" data-budget="250000">250k</button>
+            <button type="button" class="chip-btn" data-budget="250000">250K</button>
             <button type="button" class="chip-btn active" data-budget="1000000">1M</button>
             <button type="button" class="chip-btn" data-budget="10000000">10M</button>
             <button type="button" class="chip-btn" data-budget="100000000">100M</button>
@@ -63,7 +68,7 @@
     <div class="main-area">
       <header class="top-bar">
         <div class="top-title">
-          <span>IA DonutM Calculatore</span>
+          <span id="current-conv-title">IA DonutM Calculatore</span>
           <span class="caret">▾</span>
         </div>
         <div class="top-actions">
@@ -84,13 +89,13 @@
           <div class="sparkle-icon">✦</div>
           <h1 class="hero-title" id="hero-greeting">Bonjour. Quelle opportunité on vise ?</h1>
           <p class="hero-subtitle" id="budget-subtitle">
-            Analyse en direct du marché DonutSMP — Marges, ROI et profits calculés sur ton budget de 1 000 000 $.
+            Simulation sur le marché DonutSMP — Marges, ROI et profits théoriques calculés sur un budget de 1M.
           </p>
           <div class="quick-prompts" id="quick-prompts">
-            <button type="button" class="prompt-chip" data-prompt="Quel est le meilleur flip avec mon budget ?">⚡ Meilleur flip pour mon budget</button>
+            <button type="button" class="prompt-chip" data-prompt="Donne moi tous les items sable">🏖️ Tous les items sable</button>
+            <button type="button" class="prompt-chip" data-prompt="Quel est le meilleur flip avec mon budget ?">⚡ Meilleur flip</button>
             <button type="button" class="prompt-chip" data-prompt="Top 5 des meilleurs ROI">📈 Top 5 ROI</button>
-            <button type="button" class="prompt-chip" data-prompt="Analyse le flux du marché maintenant">🌊 Analyse du flux live</button>
-            <button type="button" class="prompt-chip" data-prompt="Quels items sont en crash ?">🚨 Alertes crash</button>
+            <button type="button" class="prompt-chip" data-prompt="Analyse le flux du marché maintenant">🌊 Flux live</button>
           </div>
         </section>
 
@@ -100,11 +105,9 @@
               <span class="pulse-dot"></span>
               <strong>Conseil IA Marketing • Flux en direct</strong>
             </div>
-            <span id="flux-timer" class="mono muted-sm">Flux instantané actif</span>
+            <span id="flux-timer" class="mono muted-sm">Scan suivant dans 15s</span>
           </div>
-          <p id="advisor-text" class="advisor-body">
-            Chargement instantané du flux DonutSMP...
-          </p>
+          <p id="advisor-text" class="advisor-body">Chargement instantané du flux DonutSMP...</p>
           <div id="flux-ticker" class="flux-ticker"></div>
         </section>
 
@@ -157,12 +160,12 @@
 
       <footer class="bottom-dock">
         <form id="chat-form" class="composer-pill">
-          <button type="button" id="clear-search-btn" class="composer-plus" title="Vider la saisie">+</button>
+          <button type="button" id="clear-search-btn" class="composer-plus" title="Réinitialiser la recherche">+</button>
           <input
             type="text"
             id="search-input"
             class="composer-input"
-            placeholder="Discuter avec IA Marketing (ex: Quel est le meilleur flip ?, Analyse Élytres)..."
+            placeholder="Demande n'importe quel item (ex: sable, diamant, élytres) ou parle à l'IA..."
             autocomplete="off"
           />
           <div class="composer-right">
@@ -171,7 +174,7 @@
           </div>
         </form>
         <p class="footer-note">
-          IA Marketing • Suivi DonutSMP instantané. Tape un message et appuie sur Entrée pour discuter avec l'IA.
+          IA Marketing • Valeurs formatées en K / M / B • Clique sur « + Nouvelle discussion » à gauche pour ouvrir un nouveau fil.
         </p>
       </footer>
     </div>

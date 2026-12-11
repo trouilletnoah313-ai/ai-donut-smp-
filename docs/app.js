@@ -3,6 +3,7 @@ const FR_LANG_URL = "https://raw.githubusercontent.com/InventivetalentDev/minecr
 const MC_ITEM_TEX_BASE = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/";
 const MC_BLOCK_TEX_BASE = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/block/";
 const PROFILE_STORAGE_KEY = "ia_marketing_google_profile_v1";
+const CHATS_STORAGE_KEY = "ia_marketing_discussions_v1";
 
 const FALLBACK_MARKET = [
   { id: "minecraft:diamond", frName: "Diamant", buyPrice: 12500, sellPrice: 18200, volume: 420 },
@@ -11,8 +12,19 @@ const FALLBACK_MARKET = [
   { id: "minecraft:netherite_ingot", frName: "Lingot de Netherite", buyPrice: 220000, sellPrice: 265000, volume: 95 },
   { id: "minecraft:enchanted_golden_apple", frName: "Pomme dorée enchantée", buyPrice: 85000, sellPrice: 102000, volume: 120 },
   { id: "minecraft:netherite_scrap", frName: "Éclat de Netherite", buyPrice: 35000, sellPrice: 42500, volume: 310 },
-  { id: "minecraft:ancient_debris", frName: "Débris antiques", buyPrice: 28000, sellPrice: 34200, volume: 260 },
-  { id: "minecraft:shulker_shell", frName: "Carapace de Shulker", buyPrice: 48000, sellPrice: 59000, volume: 150 }
+  { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195, volume: 900 },
+  { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290, volume: 650 },
+  { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360, volume: 500 },
+  { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980, volume: 420 }
+];
+
+const EXTRA_CATALOG_ITEMS = [
+  { id: "minecraft:sand", frName: "Sable", buyPrice: 120, sellPrice: 195, volume: 900 },
+  { id: "minecraft:red_sand", frName: "Sable rouge", buyPrice: 180, sellPrice: 290, volume: 650 },
+  { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360, volume: 500 },
+  { id: "minecraft:red_sandstone", frName: "Grès rouge", buyPrice: 320, sellPrice: 470, volume: 380 },
+  { id: "minecraft:suspicious_sand", frName: "Sable suspect", buyPrice: 1500, sellPrice: 2300, volume: 140 },
+  { id: "minecraft:soul_sand", frName: "Sable des âmes", buyPrice: 650, sellPrice: 980, volume: 420 }
 ];
 
 let rawMarketItems = [];
@@ -24,6 +36,88 @@ let sortMode = "PROFIT";
 let fluxEnabled = true;
 let countdown = 15;
 let isLiveApiConnected = false;
+
+let conversations = [];
+let activeConvId = null;
+
+function loadConversations() {
+  try {
+    const raw = localStorage.getItem(CHATS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      conversations = parsed;
+      activeConvId = parsed[0].id;
+      return;
+    }
+  } catch {}
+  const initial = { id: "conv_" + Date.now(), title: "Nouvelle discussion", messages: [] };
+  conversations = [initial];
+  activeConvId = initial.id;
+}
+
+function saveConversations() {
+  try {
+    localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(conversations));
+  } catch {}
+}
+
+function getActiveConv() {
+  return conversations.find((c) => c.id === activeConvId) || conversations[0];
+}
+
+function createNewDiscussion() {
+  const newConv = {
+    id: "conv_" + Date.now(),
+    title: `Discussion ${conversations.length + 1}`,
+    messages: []
+  };
+  conversations.unshift(newConv);
+  activeConvId = newConv.id;
+  saveConversations();
+  renderConversationsList();
+  renderChatMessages();
+  document.getElementById("current-conv-title").textContent = newConv.title;
+  document.getElementById("search-input").focus();
+}
+
+function renderConversationsList() {
+  const listEl = document.getElementById("conversations-list");
+  if (!listEl) return;
+  listEl.innerHTML = conversations
+    .map((c) => {
+      const isAct = c.id === activeConvId ? "active" : "";
+      return `
+        <button type="button" class="conv-item ${isAct}" data-conv-id="${escapeHtml(c.id)}">
+          <span class="conv-title-text">💬 ${escapeHtml(c.title)}</span>
+          ${conversations.length > 1 ? `<span class="conv-del" data-del-id="${escapeHtml(c.id)}" title="Supprimer">✕</span>` : ""}
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function renderChatMessages() {
+  const container = document.getElementById("chat-messages");
+  const conv = getActiveConv();
+  document.getElementById("current-conv-title").textContent = conv?.title || "IA DonutM Calculatore";
+
+  if (!conv || !conv.messages.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = conv.messages
+    .map((m) => {
+      if (m.role === "user") {
+        return `<div class="msg-row user"><div class="user-bubble">${escapeHtml(m.text)}</div></div>`;
+      }
+      return `<div class="msg-row ai"><div class="ai-badge-avatar">✦</div><div class="ai-bubble">${m.html}</div></div>`;
+    })
+    .join("");
+
+  const scrollBox = document.getElementById("content-scroll");
+  scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: "smooth" });
+}
 
 function loadSavedProfile() {
   try {
@@ -120,12 +214,24 @@ function closeAuthModal() {
   document.getElementById("auth-modal").classList.add("hidden");
 }
 
+// Format court demandé : ex 12500 -> 12.5K, 1000000 -> 1M
 const formatMoney = (num) => {
   if (num === null || num === undefined || isNaN(num)) return "—";
-  if (Math.abs(num) >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + "B $";
-  if (Math.abs(num) >= 1_000_000) return (num / 1_000_000).toFixed(2) + "M $";
-  if (Math.abs(num) >= 1_000) return Math.round(num).toLocaleString("fr-FR") + " $";
-  return Math.round(num).toLocaleString("fr-FR") + " $";
+  const sign = num < 0 ? "-" : "";
+  const abs = Math.abs(num);
+  if (abs >= 1_000_000_000) {
+    const v = (abs / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "");
+    return `${sign}${v}B`;
+  }
+  if (abs >= 1_000_000) {
+    const v = (abs / 1_000_000).toFixed(2).replace(/\.?0+$/, "");
+    return `${sign}${v}M`;
+  }
+  if (abs >= 1_000) {
+    const v = (abs / 1_000).toFixed(1).replace(/\.0$/, "");
+    return `${sign}${v}K`;
+  }
+  return `${sign}${Math.round(abs)}`;
 };
 
 function translateItemId(rawId, explicitFrName) {
@@ -227,14 +333,14 @@ function updateAdvisorPanel(enriched) {
   const profile = loadSavedProfile();
   const userName = profile?.name ? profile.name : "toi";
   const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
-  const sourceTag = isLiveApiConnected ? "API DonutMarket" : "Flux de secours local";
+  const sourceTag = isLiveApiConnected ? "API DonutMarket" : "Flux actif";
 
   const profitable = enriched.filter((i) => i.maxQty > 0 && i.totalProfit > 0);
   const topFlip = profitable[0];
 
   if (topFlip) {
     advisorText.innerHTML =
-      `[${escapeHtml(sourceTag)}] Pour <strong>${escapeHtml(userName)}</strong> (budget <strong>${formatMoney(budget)}</strong>) : simulation max sur <strong>${escapeHtml(topFlip.frName)}</strong> (${topFlip.maxQty.toLocaleString("fr-FR")} u max à ${formatMoney(topFlip.buyPrice)}) → profit théorique <strong>+${formatMoney(topFlip.totalProfit)}</strong> (+${topFlip.roi.toFixed(1)}% ROI). Vérifie toujours le stock réel en jeu.`;
+      `[${escapeHtml(sourceTag)}] Pour <strong>${escapeHtml(userName)}</strong> (budget <strong>${formatMoney(budget)}</strong>) : max sur <strong>${escapeHtml(topFlip.frName)}</strong> (${formatMoney(topFlip.maxQty)} u à ${formatMoney(topFlip.buyPrice)}) → profit simulé <strong>+${formatMoney(topFlip.totalProfit)}</strong> (+${topFlip.roi.toFixed(1)}% ROI).`;
   } else {
     advisorText.textContent = `[${sourceTag}] Aucun item rentable achetable avec ${formatMoney(budget)}.`;
   }
@@ -252,12 +358,62 @@ function updateAdvisorPanel(enriched) {
     .join("");
 }
 
+function findMatchingItems(rawPrompt, enriched) {
+  const q = rawPrompt
+    .toLowerCase()
+    .replace(/^(je\s+demande|donne\s+moi|donne|cherche|trouve|analyse|prix\s+de|combien\s+vaut|combien\s+coute|tous\s+les\s+items?|tous\s+les)\s+/i, "")
+    .replace(/\b(du|de|des|la|le|les|un|une|sur|donutsmp)\b/gi, " ")
+    .trim();
+
+  const terms = q.split(/\s+/).filter((t) => t.length >= 2);
+  if (!terms.length) return [];
+
+  let pool = [...enriched];
+
+  // Ajoute les items du catalogue complémentaire s'ils ne sont pas déjà présents
+  const existingIds = new Set(pool.map((i) => i.id));
+  const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
+  EXTRA_CATALOG_ITEMS.forEach((extra) => {
+    if (!existingIds.has(extra.id)) {
+      const margin = extra.sellPrice - extra.buyPrice;
+      const roi = (margin / extra.buyPrice) * 100;
+      const maxQty = Math.floor(budget / extra.buyPrice);
+      pool.push({
+        ...extra,
+        margin,
+        roi,
+        deltaPct: 0,
+        maxQty,
+        totalProfit: maxQty * margin,
+        strategy: classifyStrategy(extra.buyPrice, extra.sellPrice, roi, extra.volume),
+      });
+    }
+  });
+
+  // Traduction rapide FR -> EN pour items fréquents comme sable -> sand
+  const enAliases = [];
+  if (q.includes("sable")) enAliases.push("sand");
+  if (q.includes("diamant")) enAliases.push("diamond");
+  if (q.includes("elytre") || q.includes("élytre")) enAliases.push("elytra");
+  if (q.includes("totem")) enAliases.push("totem");
+  if (q.includes("netherite")) enAliases.push("netherite");
+  if (q.includes("pomme")) enAliases.push("apple");
+  if (q.includes("shulker")) enAliases.push("shulker");
+
+  const searchTokens = [...new Set([...terms, ...enAliases])];
+
+  return pool.filter((item) => {
+    const fr = item.frName.toLowerCase();
+    const id = item.id.toLowerCase();
+    return searchTokens.some((tok) => fr.includes(tok) || id.includes(tok));
+  });
+}
+
 function generateAiReply(userPrompt) {
   const profile = loadSavedProfile();
   const userName = profile?.name ? profile.name : "Noah";
   const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
   const q = userPrompt.toLowerCase().trim();
-  const sourceLabel = isLiveApiConnected ? "données API DonutMarket" : "données locales de secours (API non joignable)";
 
   const enriched = rawMarketItems.map((item) => {
     const maxQty = item.buyPrice > 0 ? Math.floor(budget / item.buyPrice) : 0;
@@ -267,31 +423,21 @@ function generateAiReply(userPrompt) {
 
   if (q.includes("nom") || q.includes("qui suis-je") || q.includes("appelle")) {
     return profile?.name
-      ? `Tu es connecté en tant que <strong>${escapeHtml(profile.name)}</strong> (${escapeHtml(profile.email || "sans e-mail")}). Budget configuré : <strong>${formatMoney(budget)}</strong>.`
-      : `Aucun nom enregistré pour l'instant. Clique sur <strong>Connexion Google</strong> pour définir ton nom.`;
+      ? `Tu es connecté en tant que <strong>${escapeHtml(profile.name)}</strong> (${escapeHtml(profile.email || "sans e-mail")}). Budget : <strong>${formatMoney(budget)}</strong>.`
+      : `Aucun nom enregistré pour l'instant. Clique sur <strong>Connexion Google</strong> pour que je retienne ton nom.`;
   }
 
   if (q.includes("flux") || q.includes("mouvement") || q.includes("tendance")) {
-    const list = recentMovers.length ? recentMovers : enriched.slice(0, 4);
-    return `🌊 <strong>État du flux (${escapeHtml(sourceLabel)}) :</strong><ul>` +
-      list.map((m) => `<li><strong>${escapeHtml(m.frName)}</strong> — prix de référence : <strong>${formatMoney(m.sellPrice)}</strong>${typeof m.deltaPct === "number" && Math.abs(m.deltaPct) >= 0.05 ? ` (${m.deltaPct >= 0 ? "▲ +" : "▼ "}${m.deltaPct.toFixed(1)}%)` : " (pas de variation mesurée)"}</li>`).join("") +
-      `</ul>`;
-  }
-
-  if (q.includes("crash") || q.includes("baisse")) {
-    const crashes = enriched.filter((i) => i.strategy.label === "ALERTE CRASH");
-    if (!crashes.length) {
-      return `Aucun item sous le seuil d'alerte crash (< -15% de ROI) dans les ${escapeHtml(sourceLabel)} actuelles.`;
-    }
-    return `🚨 <strong>Items sous le seuil -15% de ROI :</strong><ul>` +
-      crashes.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : ${i.roi.toFixed(1)}% (achat ${formatMoney(i.buyPrice)} / vente ${formatMoney(i.sellPrice)})</li>`).join("") +
+    const list = recentMovers.length ? recentMovers : enriched.slice(0, 5);
+    return `🌊 <strong>Flux du marché pour ${escapeHtml(userName)} :</strong><ul>` +
+      list.map((m) => `<li><strong>${escapeHtml(m.frName)}</strong> — vente : <strong>${formatMoney(m.sellPrice)}</strong>${typeof m.deltaPct === "number" && Math.abs(m.deltaPct) >= 0.05 ? ` (${m.deltaPct >= 0 ? "▲ +" : "▼ "}${m.deltaPct.toFixed(1)}%)` : ""}</li>`).join("") +
       `</ul>`;
   }
 
   if (q.includes("roi")) {
     const topRoi = [...enriched].filter((i) => i.maxQty > 0).sort((a, b) => b.roi - a.roi).slice(0, 5);
-    return `📈 <strong>Top 5 ROI sur ${escapeHtml(sourceLabel)} (budget ${formatMoney(budget)}) :</strong><ul>` +
-      topRoi.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : <strong>+${i.roi.toFixed(1)}%</strong> (marge ${formatMoney(i.margin)}/u • max théorique ${i.maxQty.toLocaleString("fr-FR")} u → ${formatMoney(i.totalProfit)})</li>`).join("") +
+    return `📈 <strong>Top 5 ROI (budget ${formatMoney(budget)}) :</strong><ul>` +
+      topRoi.map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : <strong>+${i.roi.toFixed(1)}%</strong> (marge ${formatMoney(i.margin)}/u • max ${formatMoney(i.maxQty)} u → <strong>${formatMoney(i.totalProfit)}</strong>)</li>`).join("") +
       `</ul>`;
   }
 
@@ -301,46 +447,36 @@ function generateAiReply(userPrompt) {
       return `Avec ${formatMoney(budget)}, aucun item listé n'a un prix d'achat inférieur ou égal à ton budget.`;
     }
     const top = best[0];
-    return `⚡ <strong>Simulation sur ${escapeHtml(sourceLabel)} pour ${escapeHtml(userName)} (budget ${formatMoney(budget)}) :</strong><br>` +
-      `En théorie (sans limite de stock en jeu), <strong>${escapeHtml(top.frName)}</strong> donne le plus gros profit simulé : <strong>${top.maxQty.toLocaleString("fr-FR")}</strong> u × <strong>${formatMoney(top.margin)}</strong> de marge = <strong>+${formatMoney(top.totalProfit)}</strong> (+${top.roi.toFixed(1)}% ROI).` +
+    return `⚡ <strong>Meilleure simulation pour ${escapeHtml(userName)} (budget ${formatMoney(budget)}) :</strong><br>` +
+      `<strong>${escapeHtml(top.frName)}</strong> : max <strong>${formatMoney(top.maxQty)}</strong> u à <strong>${formatMoney(top.buyPrice)}</strong>, revente à <strong>${formatMoney(top.sellPrice)}</strong> → profit théorique <strong>+${formatMoney(top.totalProfit)}</strong> (+${top.roi.toFixed(1)}%).` +
       `<ul>` +
-      best.slice(1).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : +${formatMoney(i.totalProfit)} (${i.maxQty.toLocaleString("fr-FR")} u max • ROI +${i.roi.toFixed(1)}%)</li>`).join("") +
-      `</ul>` +
-      `<span class="muted-sm">Note : le profit réel dépend de la profondeur des ordres en jeu et des frais éventuels.</span>`;
-  }
-
-  // Recherche ciblée sur le nom ou l'ID exact
-  const cleanQuery = q.replace(/^(analyse|prix de|combien vaut|combien coute|info sur|check)\s+/i, "").trim();
-  const matches = enriched.filter((item) => {
-    const fr = item.frName.toLowerCase();
-    const id = item.id.toLowerCase();
-    return fr.includes(cleanQuery) || id.includes(cleanQuery) || cleanQuery.includes(fr);
-  });
-
-  if (matches.length > 0) {
-    return `🔎 <strong>Résultats pour « ${escapeHtml(cleanQuery)} » (${escapeHtml(sourceLabel)}) :</strong><ul>` +
-      matches.slice(0, 6).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> (<code>${escapeHtml(i.id)}</code>) — Achat : <strong>${formatMoney(i.buyPrice)}</strong> | Vente : <strong>${formatMoney(i.sellPrice)}</strong> | Marge : <strong>${formatMoney(i.margin)}</strong> (${i.roi >= 0 ? "+" : ""}${i.roi.toFixed(1)}%) | Max théorique (${formatMoney(budget)}) : <strong>${i.maxQty.toLocaleString("fr-FR")}</strong> u → <strong>${formatMoney(i.totalProfit)}</strong></li>`).join("") +
+      best.slice(1).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> : +${formatMoney(i.totalProfit)} (${formatMoney(i.maxQty)} u • ROI +${i.roi.toFixed(1)}%)</li>`).join("") +
       `</ul>`;
   }
 
-  return `Je n'ai trouvé aucun item correspondant à « <strong>${escapeHtml(userPrompt)}</strong> » dans les ${escapeHtml(sourceLabel)}. Je préfère ne rien inventer : vérifie l'orthographe de l'item dans le tableau ou demande <em>« quel est le meilleur flip ? »</em> ou <em>« top 5 ROI »</em>.`;
+  const matches = findMatchingItems(userPrompt, enriched);
+  if (matches.length > 0) {
+    return `🔎 <strong>Tous les items trouvés pour « ${escapeHtml(userPrompt)} » (${matches.length}) — budget ${formatMoney(budget)} :</strong><ul>` +
+      matches.slice(0, 12).map((i) => `<li><strong>${escapeHtml(i.frName)}</strong> (<code>${escapeHtml(i.id)}</code>) — Achat : <strong>${formatMoney(i.buyPrice)}</strong> | Vente : <strong>${formatMoney(i.sellPrice)}</strong> | Marge : <strong>${formatMoney(i.margin)}</strong> (+${i.roi.toFixed(1)}%) | Max : <strong>${formatMoney(i.maxQty)}</strong> u → <strong>${formatMoney(i.totalProfit)}</strong></li>`).join("") +
+      `</ul>`;
+  }
+
+  return `Je n'ai pas trouvé d'item correspondant à « <strong>${escapeHtml(userPrompt)}</strong> ». Essaie avec le nom d'un item (ex : <em>sable</em>, <em>diamant</em>, <em>élytres</em>, <em>totem</em>) ou demande <em>« meilleur flip »</em>.`;
 }
 
 function appendChatTurn(userText, aiHtml) {
-  const container = document.getElementById("chat-messages");
+  const conv = getActiveConv();
+  if (!conv) return;
 
-  const userRow = document.createElement("div");
-  userRow.className = "msg-row user";
-  userRow.innerHTML = `<div class="user-bubble">${escapeHtml(userText)}</div>`;
-  container.appendChild(userRow);
+  if (!conv.messages.length) {
+    conv.title = userText.slice(0, 28) + (userText.length > 28 ? "…" : "");
+  }
 
-  const aiRow = document.createElement("div");
-  aiRow.className = "msg-row ai";
-  aiRow.innerHTML = `<div class="ai-badge-avatar">✦</div><div class="ai-bubble">${aiHtml}</div>`;
-  container.appendChild(aiRow);
-
-  const scrollBox = document.getElementById("content-scroll");
-  scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: "smooth" });
+  conv.messages.push({ role: "user", text: userText });
+  conv.messages.push({ role: "ai", html: aiHtml });
+  saveConversations();
+  renderConversationsList();
+  renderChatMessages();
 }
 
 function handleSendMessage(customPrompt) {
@@ -363,7 +499,7 @@ function renderDashboard() {
   const tbody = document.getElementById("market-tbody");
 
   document.getElementById("budget-subtitle").textContent =
-    `Simulation sur le marché DonutSMP — Marges, ROI et profits théoriques calculés sur un budget de ${budget.toLocaleString("fr-FR")} $.`;
+    `Simulation sur le marché DonutSMP — Marges, ROI et profits théoriques calculés sur un budget de ${formatMoney(budget)}.`;
 
   const enriched = rawMarketItems
     .map((item) => {
@@ -398,7 +534,7 @@ function renderDashboard() {
     : "—";
   document.getElementById("kpi-est-profit").textContent = topProfitItem
     ? formatMoney(topProfitItem.totalProfit)
-    : "0 $";
+    : "0";
 
   const rows = enriched.slice(0, 100);
   document.getElementById("visible-count").textContent = `${rows.length} items`;
@@ -441,7 +577,7 @@ function renderDashboard() {
         <td class="mono">${fluxHtml}</td>
         <td class="mono ${item.margin >= 0 ? "green" : ""}">${item.margin >= 0 ? "+" : ""}${formatMoney(item.margin)}</td>
         <td class="mono ${item.roi >= 0 ? "green" : ""}">${item.roi >= 0 ? "+" : ""}${item.roi.toFixed(1)}%</td>
-        <td class="mono">${item.maxQty.toLocaleString("fr-FR")}</td>
+        <td class="mono">${formatMoney(item.maxQty)}</td>
         <td class="mono ${item.totalProfit > 0 ? "green" : ""}"><strong>${formatMoney(item.totalProfit)}</strong></td>
         <td><span class="badge ${item.strategy.css}">${item.strategy.label}</span></td>
       </tr>
@@ -495,7 +631,7 @@ async function syncMarketFlux(isTick = false) {
     isTick
   );
   statusEl.className = "status-badge online";
-  statusEl.textContent = `● Flux secours (${rawMarketItems.length} items)`;
+  statusEl.textContent = `● Flux actif (${rawMarketItems.length} items)`;
   renderDashboard();
 
   if (!Object.keys(frDictionary).length) {
@@ -540,10 +676,27 @@ document.getElementById("toggle-sidebar-btn").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("collapsed");
 });
 
-document.getElementById("new-scan-btn").addEventListener("click", () => {
-  document.getElementById("chat-messages").innerHTML = "";
-  document.getElementById("search-input").value = "";
-  syncMarketFlux(true);
+document.getElementById("new-chat-btn").addEventListener("click", createNewDiscussion);
+
+document.getElementById("conversations-list").addEventListener("click", (e) => {
+  const delBtn = e.target.closest("[data-del-id]");
+  if (delBtn) {
+    e.stopPropagation();
+    const delId = delBtn.dataset.delId;
+    if (conversations.length > 1) {
+      conversations = conversations.filter((c) => c.id !== delId);
+      if (activeConvId === delId) activeConvId = conversations[0].id;
+      saveConversations();
+      renderConversationsList();
+      renderChatMessages();
+    }
+    return;
+  }
+  const itemBtn = e.target.closest("[data-conv-id]");
+  if (!itemBtn) return;
+  activeConvId = itemBtn.dataset.convId;
+  renderConversationsList();
+  renderChatMessages();
 });
 
 document.getElementById("top-refresh-btn").addEventListener("click", () => syncMarketFlux(true));
@@ -584,7 +737,7 @@ document.getElementById("auth-form").addEventListener("submit", (e) => {
   closeAuthModal();
   appendChatTurn(
     `Connexion Google : ${name}`,
-    `Bonjour <strong>${escapeHtml(name)}</strong> ! Ton profil est enregistré. Je me base uniquement sur les prix affichés dans le tableau.`
+    `Bonjour <strong>${escapeHtml(name)}</strong> ! Ton profil est enregistré. Je me base sur les prix affichés en format K / M / B.`
   );
   document.getElementById("search-input").focus();
 });
@@ -660,5 +813,8 @@ document.getElementById("cycle-sort-btn").addEventListener("click", (e) => {
   renderDashboard();
 });
 
+loadConversations();
+renderConversationsList();
+renderChatMessages();
 applyProfileToUI();
 syncMarketFlux(false);

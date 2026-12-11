@@ -9,7 +9,6 @@
   --text-muted: #9aa0a6;
   --accent-blue: #8ab4f8;
   --google-blue: #a8c7fa;
-  --google-blue-bg: #1a73e8;
   --accent-green: #6dd58c;
   --accent-gold: #f6ad55;
   --accent-red: #f28b82;
@@ -52,9 +51,10 @@ body {
   padding: 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   flex-shrink: 0;
   transition: width 0.2s ease;
+  overflow-y: auto;
 }
 
 .sidebar.collapsed {
@@ -135,7 +135,7 @@ body {
 .sidebar-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .section-label {
@@ -144,6 +144,59 @@ body {
   letter-spacing: 0.06em;
   color: var(--text-muted);
   padding: 0 6px;
+}
+
+.conv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+.conv-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.conv-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.conv-item.active {
+  background: #223044;
+  color: var(--accent-blue);
+  font-weight: 500;
+}
+
+.conv-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-del {
+  font-size: 11px;
+  opacity: 0.6;
+  padding: 0 3px;
+}
+
+.conv-del:hover {
+  opacity: 1;
+  color: var(--accent-red);
 }
 
 .budget-card {
@@ -204,7 +257,7 @@ body {
   color: var(--text-muted);
   font-family: inherit;
   font-size: 13px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -243,11 +296,6 @@ body {
 .status-badge.online {
   background: rgba(109, 213, 140, 0.14);
   color: var(--accent-green);
-}
-
-.status-badge.error {
-  background: rgba(242, 139, 130, 0.14);
-  color: var(--accent-red);
 }
 
 .profile-row {
@@ -583,7 +631,7 @@ body {
   border: 1px solid var(--border);
   padding: 12px 16px;
   border-radius: 4px 18px 18px 18px;
-  max-width: 88%;
+  max-width: 90%;
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--text-main);
