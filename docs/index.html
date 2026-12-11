@@ -384,6 +384,7 @@
             <button type="button" class="chip-btn" data-budget="25000000">25M</button>
             <button type="button" class="chip-btn" data-budget="100000000">100M</button>
           </div>
+          <div id="budget-shortage-msg" class="muted-sm" style="margin-top:6px;line-height:1.35;"></div>
         </div>
       </div>
 
@@ -984,6 +985,15 @@
             '<span class="muted-sm mono">Order: ' + fmt(item.buyPrice) + " - Hotel Vente: " + fmt(item.sellPrice) + " - Qte max budget: " + fmt(maxQty) + "</span>";
         }
 
+                var msgEl = document.getElementById("budget-shortage-msg");
+        if (msgEl) {
+          if (item.buyPrice > budget) {
+            var missing = item.buyPrice - budget;
+            msgEl.innerHTML = '<span class="red">Pas assez pour <strong>' + esc(item.frName) + '</strong> : il te manque <strong>' + fmt(missing) + '</strong>.</span>';
+          } else {
+            msgEl.innerHTML = '<span class="green">Tu peux acheter jusqu a <strong>' + fmt(maxQty) + '</strong> ' + esc(item.frName) + '.</span>';
+          }
+        }
         drawPriceHistoryChart(item);
         drawVoxel3dItem(meta);
       }
@@ -1483,7 +1493,7 @@
               '<td class="mono">' + fluxText + "</td>" +
               '<td class="mono ' + (row.margin > 0 ? "green" : "red") + '">' + (row.margin > 0 ? "+" : "") + fmt(row.margin) + "</td>" +
               '<td class="mono ' + (row.roi > 0 ? "green" : "red") + '">' + (row.roi > 0 ? "+" : "") + row.roi.toFixed(1) + "%</td>" +
-              '<td class="mono">' + fmt(row.maxQty) + "</td>" +
+              '<td class="mono">' + (row.maxQty > 0 ? fmt(row.maxQty) : '<span class="red">0 (trop cher)</span>') + "</td>" +
               '<td class="mono ' + (row.totalProfit > 0 ? "green" : "red") + '"><strong>' + fmt(row.totalProfit) + "</strong></td>" +
               '<td><span class="badge ' + row.strat.css + '">' + esc(row.strat.label) + "</span></td>" +
               "</tr>";
