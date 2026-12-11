@@ -476,30 +476,28 @@
       const SYNC_INTERVAL_SEC = 60;
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
-      // Palette de caracteres pour grilles 16x16 type sprite Minecraft
       const PALETTE = {
         ".": null,
-        "K": "#141418", // contour sombre pixel
-        "P": "#c58af9", // violet netherite / enchant
-        "V": "#7c3aed", // violet profond
-        "M": "#463f44", // gris sombre netherite
-        "D": "#2d282c", // netherite fonce
-        "L": "#9e959c", // reflet clair netherite
-        "W": "#6b778d", // gris bleu elytre
-        "S": "#a0aec0", // gris acier / fer
-        "E": "#edf2f7", // blanc eclat fer/quartz
-        "B": "#4fd1c5", // cyan diamant
-        "C": "#b2f5ea", // cyan clair
-        "G": "#ecc94b", // or / jaune
-        "Y": "#fefcbf", // jaune vif
-        "O": "#dd6b20", // orange citrouille / sable rouge
-        "R": "#c05621", // brun-rouge / debris
-        "T": "#744210", // bois / tige marron
-        "H": "#48bb78", // vert feuille / canne / emeraude
-        "F": "#276749"  // vert fonce
+        "K": "#141418",
+        "P": "#c58af9",
+        "V": "#7c3aed",
+        "M": "#463f44",
+        "D": "#2d282c",
+        "L": "#9e959c",
+        "W": "#6b778d",
+        "S": "#a0aec0",
+        "E": "#edf2f7",
+        "B": "#4fd1c5",
+        "C": "#b2f5ea",
+        "G": "#ecc94b",
+        "Y": "#fefcbf",
+        "O": "#dd6b20",
+        "R": "#c05621",
+        "T": "#744210",
+        "H": "#48bb78",
+        "F": "#276749"
       };
 
-      // Sprites 16x16 reconnaissables
       const SPRITES_16 = {
         elytra: [
           "....KKKK..KKKK..",
@@ -791,7 +789,6 @@
         ]
       };
 
-      // Blocks 16x16 en Voxel 3D
       function makeBlockSprite(base, hi, dk, accent) {
         const rows = [];
         for (let y = 0; y < 16; y++) {
@@ -900,7 +897,7 @@
         { id: "minecraft:chest", frName: "Coffre", buyPrice: 450, sellPrice: 410 }
       ];
 
-      let catalogItems = [...FULL_CATALOG];
+      let catalogItems = FULL_CATALOG.map((x) => ({ ...x }));
       let activeFilter = "ALL";
       let fluxEnabled = true;
       let countdown = SYNC_INTERVAL_SEC;
@@ -1156,8 +1153,7 @@
           const half = 8;
           for (let y = 0; y < 16; y++) {
             for (let x = 0; x < 16; x++) {
-              const ch = grid[y][x];
-              const col = PALETTE[ch];
+              const col = PALETTE[grid[y][x]];
               if (!col) continue;
               const isEdge = x === 0 || y === 0 || x === 15 || y === 15;
               const zMin = isEdge ? -half : -half + 1;
@@ -1253,12 +1249,15 @@
 
       function resetAllPrices() {
         try { localStorage.removeItem(CUSTOM_PRICES_KEY); } catch {}
-        catalogItems = [...FULL_CATALOG];
+        catalogItems = FULL_CATALOG.map((x) => ({ ...x }));
         prevSell = {};
         renderAll(false);
       }
 
       function computeItems(tick) {
+        if (!Array.isArray(catalogItems) || catalogItems.length === 0) {
+          catalogItems = FULL_CATALOG.map((x) => ({ ...x }));
+        }
         return catalogItems.map((it, idx) => {
           let sellPrice = it.sellPrice;
           if (tick) {
