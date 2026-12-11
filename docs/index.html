@@ -73,9 +73,11 @@
             <span class="g-badge">G</span>
             <span id="top-auth-label">Connexion Google</span>
           </button>
-          <span class="live-pill">✦ Market Live</span>
+          <button type="button" id="flux-toggle-btn" class="live-pill active" title="Activer/Couper le flux auto toutes les 15s">
+            ✦ Flux Live : ON
+          </button>
           <div id="top-avatar" class="mini-avatar" title="Profil IA Marketing">?</div>
-          <button type="button" id="top-refresh-btn" class="icon-btn" title="Actualiser">⟳</button>
+          <button type="button" id="top-refresh-btn" class="icon-btn" title="Scanner maintenant">⟳</button>
         </div>
       </header>
 
@@ -89,9 +91,24 @@
           <div class="quick-prompts" id="quick-prompts">
             <button type="button" class="prompt-chip" data-prompt="Quel est le meilleur flip avec mon budget ?">⚡ Meilleur flip pour mon budget</button>
             <button type="button" class="prompt-chip" data-prompt="Top 5 des meilleurs ROI">📈 Top 5 ROI</button>
-            <button type="button" class="prompt-chip" data-prompt="Analyse le prix du Diamant">💎 Prix du Diamant</button>
+            <button type="button" class="prompt-chip" data-prompt="Analyse le flux du marché maintenant">🌊 Analyse du flux live</button>
             <button type="button" class="prompt-chip" data-prompt="Quels items sont en crash ?">🚨 Alertes crash</button>
           </div>
+        </section>
+
+        <!-- Conseil automatique IA Marketing + Flux en direct -->
+        <section class="advisor-panel" id="advisor-panel">
+          <div class="advisor-header">
+            <div class="advisor-title">
+              <span class="pulse-dot"></span>
+              <strong>Conseil IA Marketing • Flux en direct</strong>
+            </div>
+            <span id="flux-timer" class="mono muted-sm">Prochain scan dans 15s</span>
+          </div>
+          <p id="advisor-text" class="advisor-body">
+            Analyse du flux DonutMarket en cours... L'IA va te recommander la meilleure action dès réception des prix.
+          </p>
+          <div id="flux-ticker" class="flux-ticker"></div>
         </section>
 
         <!-- Fil de discussion avec IA Marketing -->
@@ -118,7 +135,7 @@
 
         <section class="market-panel">
           <div class="panel-header">
-            <span>DonutMarket Live • Trié par profit total</span>
+            <span>DonutMarket Live • Trié par profit total (clique sur un item pour l'analyser)</span>
             <span id="visible-count" class="mono muted-sm">0 items</span>
           </div>
           <div class="table-responsive">
@@ -128,6 +145,7 @@
                   <th>Item (FR / ID)</th>
                   <th>Achat (Order)</th>
                   <th>Vente (Instant)</th>
+                  <th>Flux</th>
                   <th>Marge / u</th>
                   <th>ROI</th>
                   <th>Qté Max</th>
@@ -137,7 +155,7 @@
               </thead>
               <tbody id="market-tbody">
                 <tr>
-                  <td colspan="8" class="empty-state">Synchronisation avec le marché DonutSMP en cours...</td>
+                  <td colspan="9" class="empty-state">Synchronisation avec le marché DonutSMP en cours...</td>
                 </tr>
               </tbody>
             </table>
@@ -162,7 +180,7 @@
           </div>
         </form>
         <p class="footer-note">
-          IA Marketing • IA DonutM Calculatore analyse les prix publics DonutMarket en temps réel. Appuie sur Entrée pour envoyer.
+          IA Marketing • Suivi temps réel DonutMarket (actualisation auto toutes les 15s). Clique sur un item pour obtenir l'avis de l'IA.
         </p>
       </footer>
     </div>
