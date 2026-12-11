@@ -10,12 +10,10 @@
       --bg-sidebar: #17181a;
       --bg-card: #18191c;
       --bg-card-alt: #1f2125;
-      --bg-hover: #282a30;
       --border: rgba(255, 255, 255, 0.09);
       --text-main: #e8eaed;
       --text-muted: #9aa0a6;
       --accent-blue: #8ab4f8;
-      --google-blue: #a8c7fa;
       --accent-green: #6dd58c;
       --accent-gold: #f6ad55;
       --accent-red: #f28b82;
@@ -46,7 +44,7 @@
     }
 
     .sidebar {
-      width: 265px;
+      width: 260px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       padding: 14px 12px;
@@ -56,82 +54,17 @@
       flex-shrink: 0;
     }
 
-    .sidebar-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-card-alt);
-      color: var(--text-main);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .brand-name { font-size: 16px; font-weight: 700; display: block; }
-    .brand-caption { font-size: 11px; color: var(--text-muted); display: block; }
-
-    .new-chat-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #223044;
-      border: 1px solid rgba(138, 180, 248, 0.35);
-      color: var(--accent-blue);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .brand-title { font-size: 16px; font-weight: 700; display: block; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); display: block; }
 
     .section-label {
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      padding: 0 4px;
       margin-bottom: 6px;
       display: block;
     }
-
-    .conv-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 140px;
-      overflow-y: auto;
-    }
-
-    .conv-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .conv-item.active {
-      background: #223044;
-      color: var(--accent-blue);
-      border-color: rgba(138, 180, 248, 0.4);
-    }
-
-    .conv-del { font-size: 11px; padding: 0 4px; color: var(--accent-red); }
 
     .budget-card {
       background: var(--bg-canvas);
@@ -156,7 +89,7 @@
       gap: 4px;
     }
 
-    .chip-btn {
+    .chip-btn, .tf-btn, .series-pill {
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -186,16 +119,8 @@
     }
     .nav-item.active { background: #223044; color: var(--accent-blue); font-weight: 600; }
 
-    .sidebar-footer {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
     .status-badge {
+      margin-top: auto;
       font-size: 12px;
       font-weight: 600;
       padding: 5px 10px;
@@ -205,42 +130,12 @@
       width: fit-content;
     }
 
-    .profile-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .avatar-circle {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #1a73e8;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .profile-name { font-size: 13px; font-weight: 600; display: block; }
-    .profile-sub { font-size: 11px; color: var(--text-muted); display: block; }
-
     .main-area {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 16px 24px 28px;
-      max-width: 1220px;
+      padding: 16px 22px 28px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
       gap: 14px;
@@ -254,11 +149,9 @@
       gap: 10px;
     }
 
-    .top-title { font-size: 16px; font-weight: 700; color: var(--accent-blue); }
-
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .google-pill, .live-pill {
+    .pill-btn {
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -269,27 +162,11 @@
       cursor: pointer;
     }
 
-    .live-pill.active { color: var(--accent-green); border-color: rgba(109, 213, 140, 0.35); }
+    .pill-btn.active { color: var(--accent-green); border-color: rgba(109, 213, 140, 0.35); }
 
-    .hero-title { font-size: 26px; font-weight: 700; }
-    .hero-subtitle { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
-
-    .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .prompt-chip {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .prompt-chip:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
-
-    .advisor-panel, .import-panel, .showcase-panel {
+    .panel {
       background: var(--bg-card);
-      border: 1px solid rgba(138, 180, 248, 0.3);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
       display: flex;
@@ -297,27 +174,27 @@
       gap: 12px;
     }
 
-    .advisor-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--accent-blue); gap: 8px; flex-wrap: wrap; }
-    .advisor-body { font-size: 13.5px; line-height: 1.5; }
-    .flux-ticker { display: flex; flex-wrap: wrap; gap: 6px; }
-    .flux-pill {
-      font-size: 11px;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 999px;
-      color: var(--text-muted);
+    .showcase-panel {
+      border-color: rgba(138, 180, 248, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .showcase-grid {
       display: grid;
-      grid-template-columns: minmax(250px, 320px) 1fr;
+      grid-template-columns: minmax(270px, 340px) 1fr;
       gap: 14px;
       align-items: stretch;
     }
 
-    .item-3d-card {
-      background: radial-gradient(circle at 50% 30%, #1d283a 0%, #111318 75%);
+    .item-3d-box {
+      background: radial-gradient(circle at 50% 25%, #1d293b 0%, #0e1015 78%);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -327,18 +204,17 @@
     }
 
     .canvas-3d-wrap {
-      position: relative;
-      height: 210px;
+      height: 220px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.06);
       cursor: grab;
-      background: #0c0e13;
+      background: #090b0f;
     }
     .canvas-3d-wrap:active { cursor: grabbing; }
 
-    .price-history-card {
-      background: #101216;
+    .price-history-box {
+      background: #0f1116;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -347,7 +223,7 @@
       gap: 8px;
     }
 
-    .chart-toolbar {
+    .toolbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -355,34 +231,23 @@
       gap: 8px;
     }
 
-    .tf-group, .series-group {
+    .btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
       align-items: center;
     }
 
-    .tf-btn, .series-pill {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
     .chart-wrap {
       position: relative;
-      height: 220px;
+      height: 235px;
       border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.05);
-      background: #0b0d11;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: #0a0c10;
     }
 
-    .desc-box {
+    .desc-card {
       background: var(--bg-canvas);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -391,112 +256,26 @@
       line-height: 1.5;
     }
 
-    .item-link-btn {
+    .item-name-btn {
       background: transparent;
       border: none;
       color: var(--accent-blue);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 2px;
     }
+    .item-name-btn:hover { color: #aecbfa; }
 
-    .import-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(140px, 1fr));
-      gap: 8px;
-    }
-
-    .small-input, .small-textarea {
+    .search-input {
       width: 100%;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
-
-    .small-textarea { min-height: 70px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    .chat-messages { display: flex; flex-direction: column; gap: 10px; }
-    .chat-messages:empty { display: none; }
-
-    .msg-row { display: flex; gap: 10px; align-items: flex-start; }
-    .msg-row.user { justify-content: flex-end; }
-    .user-bubble {
-      background: #223044;
-      border: 1px solid rgba(138, 180, 248, 0.35);
-      padding: 10px 14px;
-      border-radius: 14px;
-      max-width: 75%;
-      font-size: 13.5px;
-    }
-    .ai-badge-avatar {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      color: var(--accent-blue); display: grid; place-items: center; flex-shrink: 0;
-    }
-    .ai-bubble {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 12px 15px;
-      border-radius: 14px;
-      max-width: 94%;
-      font-size: 13.5px;
-      line-height: 1.55;
-    }
-    .ai-bubble ul, .ai-bubble ol { margin-top: 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
-
-    .thinking-box {
-      background: var(--bg-canvas);
-      border-left: 3px solid var(--accent-purple);
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .refocus-box {
-      background: rgba(138, 180, 248, 0.08);
-      border: 1px solid rgba(138, 180, 248, 0.35);
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-
-    .composer-form {
-      display: flex;
-      gap: 8px;
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 8px 6px 14px;
-      align-items: center;
-    }
-
-    .composer-input {
-      flex: 1;
-      background: transparent;
-      border: none;
       color: var(--text-main);
-      font-size: 14px;
-      padding: 6px 4px;
-    }
-    .composer-input:focus { outline: none; }
-
-    .send-btn {
-      background: #1a73e8;
-      color: #fff;
-      border: none;
       border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 10px 16px;
+      font-size: 14px;
     }
 
     .kpi-grid {
@@ -514,23 +293,6 @@
     .kpi-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
     .kpi-value { font-size: 20px; font-weight: 700; }
 
-    .market-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .panel-header {
-      background: var(--bg-card-alt);
-      padding: 10px 14px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-    }
-
     .table-responsive { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th { padding: 10px 12px; font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -544,54 +306,28 @@
     .badge-crash { background: rgba(242,139,130,0.14); color: var(--accent-red); }
     .badge-scalp { background: rgba(197,138,249,0.14); color: var(--accent-purple); }
 
-    .google-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+    .import-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(140px, 1fr));
+      gap: 8px;
     }
 
-    .google-modal-card {
-      background: #141517;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px;
-      max-width: 460px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .g-input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid #8e918f;
+    .small-input {
       background: var(--bg-canvas);
+      border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 14px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
     }
 
-    .g-btn-primary {
-      background: var(--google-blue);
-      color: #062e6f;
+    .send-btn {
+      background: #1a73e8;
+      color: #fff;
       border: none;
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .g-btn-ghost {
-      background: transparent;
-      color: var(--google-blue);
-      border: none;
-      padding: 9px 12px;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -610,19 +346,9 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="sidebar-header">
-        <span class="avatar-circle">✦</span>
-        <div>
-          <span class="brand-name">IA Marketing</span>
-          <span class="brand-caption">IA DonutM Calculatore</span>
-        </div>
-      </div>
-
-      <button type="button" id="new-chat-btn" class="new-chat-btn">+ Nouvelle discussion</button>
-
       <div>
-        <span class="section-label">MES DISCUSSIONS</span>
-        <div id="conversations-list" class="conv-list"></div>
+        <span class="brand-title">IA DonutM Calculatore</span>
+        <span class="brand-sub">Flux marché • 3D • Rentabilité</span>
       </div>
 
       <div>
@@ -639,93 +365,81 @@
       </div>
 
       <div>
-        <span class="section-label">STRATÉGIES IA</span>
+        <span class="section-label">FILTRES</span>
         <div id="strategy-filters" class="nav-list">
-          <button type="button" class="nav-item active" data-filter="ALL">☰ Toutes les opportunités</button>
+          <button type="button" class="nav-item active" data-filter="ALL">☰ Tous les items</button>
           <button type="button" class="nav-item" data-filter="ORDER FLIP">⚡ Order Flips</button>
           <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">📈 Investir / Hold</button>
           <button type="button" class="nav-item" data-filter="PAS RENTABLE">🚨 Pas rentable</button>
         </div>
       </div>
 
-      <div class="sidebar-footer">
-        <div id="api-status" class="status-badge">● Cerveau IA actif</div>
-        <button type="button" id="open-auth-btn" class="profile-row">
-          <div id="sidebar-avatar" class="avatar-circle">?</div>
-          <div>
-            <span id="sidebar-user-name" class="profile-name">Connexion Google</span>
-            <span id="sidebar-user-email" class="profile-sub">Cliquer pour définir ton nom</span>
-          </div>
-        </button>
-      </div>
+      <div id="api-status" class="status-badge">● Auto-sync 1 min</div>
     </aside>
 
     <div class="main-area">
       <header class="top-bar">
-        <div id="current-conv-title" class="top-title">Discussion 1</div>
+        <div>
+          <h1 style="font-size:20px;font-weight:700;">Marché & Fiche Item</h1>
+          <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 60s</span>
+        </div>
         <div class="top-actions">
-          <button type="button" id="toggle-import-btn" class="google-pill">📋 Recopier / Prix</button>
-          <button type="button" id="google-connect-pill" class="google-pill">G • <span id="top-auth-label">Connexion Google</span></button>
-          <button type="button" id="flux-toggle-btn" class="live-pill active">✦ Auto-Sync (1m) : ON</button>
-          <button type="button" id="top-refresh-btn" class="icon-btn" title="Rafraîchir maintenant">⟳</button>
+          <button type="button" id="toggle-import-btn" class="pill-btn">📋 Prix / Reset</button>
+          <button type="button" id="flux-toggle-btn" class="pill-btn active">✦ Auto-Sync (1m) : ON</button>
+          <button type="button" id="top-refresh-btn" class="pill-btn">⟳ Sync</button>
         </div>
       </header>
 
-      <section id="import-panel" class="import-panel hidden">
-        <div class="advisor-header">
-          <strong>Recopier / Modifier les prix d'items (K, M, B ou nombres bruts)</strong>
-          <div style="display:flex;gap:6px;">
+      <section id="import-panel" class="panel hidden">
+        <div class="panel-header">
+          <strong>Modifier ou réinitialiser les prix (K, M, B)</strong>
+          <div class="btn-group">
             <button type="button" id="reset-prices-btn" class="chip-btn">Réinitialiser prix</button>
             <button type="button" id="close-import-btn" class="chip-btn">Fermer</button>
           </div>
         </div>
         <div class="import-grid">
           <input type="text" id="quick-item-name" class="small-input" placeholder="Nom item (ex: Élytres)" />
-          <input type="text" id="quick-order-price" class="small-input mono" placeholder="Order achat (ex: 310M)" />
-          <input type="text" id="quick-sell-price" class="small-input mono" placeholder="Prix Hôtel vente (ex: 368.7M)" />
+          <input type="text" id="quick-order-price" class="small-input mono" placeholder="Order (ex: 310M)" />
+          <input type="text" id="quick-sell-price" class="small-input mono" placeholder="Hôtel vente (ex: 368.7M)" />
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="apply-quick-price-btn" class="send-btn">Appliquer cet item</button>
-        </div>
-        <span class="muted-sm">Ou colle plusieurs lignes au format <code>NomItem: order, vente</code> :</span>
-        <textarea id="bulk-paste-input" class="small-textarea" placeholder="Sable: 120, 195&#10;Élytres: 310M, 368.7M"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="apply-bulk-btn" class="send-btn">Importer les lignes collées</button>
+        <div>
+          <button type="button" id="apply-quick-price-btn" class="send-btn">Appliquer</button>
         </div>
       </section>
 
-      <section id="item-showcase" class="showcase-panel">
-        <div class="advisor-header">
+      <section id="item-showcase" class="panel showcase-panel">
+        <div class="panel-header">
           <div>
-            <strong id="showcase-title" style="font-size:15px;">Élytres</strong>
+            <strong id="showcase-title" style="font-size:16px;">Élytres</strong>
             <span id="showcase-id" class="mono muted-sm" style="margin-left:6px;">(minecraft:elytra)</span>
             <span id="showcase-verdict" style="margin-left:10px;"></span>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div class="btn-group">
             <button type="button" id="rotate-3d-toggle" class="chip-btn active">↻ Rotation 3D</button>
-            <button type="button" id="hide-showcase-btn" class="chip-btn">Masquer</button>
+            <button type="button" id="hide-showcase-btn" class="chip-btn">Fermer</button>
           </div>
         </div>
 
         <div class="showcase-grid">
-          <div class="item-3d-card">
-            <div class="advisor-header">
-              <span class="muted-sm">Aperçu 3D interactif (glisse pour tourner)</span>
+          <div class="item-3d-box">
+            <div class="panel-header">
+              <span class="muted-sm">Vue 3D (glisse pour tourner)</span>
               <span id="shape-3d-label" class="mono muted-sm">Ailes 3D</span>
             </div>
             <div class="canvas-3d-wrap">
-              <canvas id="item-3d-canvas" width="300" height="210"></canvas>
+              <canvas id="item-3d-canvas" width="320" height="220"></canvas>
             </div>
-            <div class="desc-box" id="item-description-text">Chargement de la description...</div>
+            <div class="desc-card" id="item-description-text"></div>
           </div>
 
-          <div class="price-history-card">
-            <div class="chart-toolbar">
+          <div class="price-history-box">
+            <div class="toolbar-row">
               <div>
-                <strong style="font-size:13px;">Price history • Flux de marché</strong>
-                <span class="muted-sm" style="margin-left:6px;">Échelle temporelle & courbes</span>
+                <strong style="font-size:13.5px;">Price history</strong>
+                <span class="muted-sm" style="margin-left:6px;">Scroll to zoom, drag to move back in time.</span>
               </div>
-              <div class="tf-group" id="timeframe-group">
+              <div class="btn-group" id="timeframe-group">
                 <button type="button" class="tf-btn" data-tf="5m">5m</button>
                 <button type="button" class="tf-btn" data-tf="15m">15m</button>
                 <button type="button" class="tf-btn" data-tf="30m">30m</button>
@@ -737,63 +451,32 @@
               </div>
             </div>
 
-            <div class="chart-toolbar">
-              <div class="series-group">
+            <div class="toolbar-row">
+              <div class="btn-group">
                 <button type="button" class="series-pill active" id="toggle-sell-series">— Hôtel Vente</button>
                 <button type="button" class="series-pill active" id="toggle-buy-series">— Orders</button>
-                <button type="button" class="series-pill active" id="toggle-avg-series">— Tendance</button>
+                <button type="button" class="series-pill active" id="toggle-avg-series">— Moyenne</button>
               </div>
-              <div class="series-group">
+              <div class="btn-group">
                 <span class="muted-sm">Hide prices above</span>
-                <input type="text" id="hide-above-input" class="small-input mono" style="width:92px;padding:4px 7px;" placeholder="ex: 100M" />
+                <input type="text" id="hide-above-input" class="small-input mono" style="width:90px;padding:4px 7px;" placeholder="e.g. 5m" />
                 <button type="button" id="apply-cap-btn" class="tf-btn">Apply</button>
                 <button type="button" id="clear-cap-btn" class="tf-btn">Clear</button>
               </div>
             </div>
 
             <div class="chart-wrap">
-              <canvas id="price-history-canvas" width="760" height="220"></canvas>
+              <canvas id="price-history-canvas" width="780" height="235"></canvas>
             </div>
           </div>
         </div>
       </section>
 
-      <section>
-        <h1 id="hero-greeting" class="hero-title">Bonjour. Quelle opportunité on vise ?</h1>
-        <p id="budget-subtitle" class="hero-subtitle">Simulation DonutSMP • Auto-sync 1 min • Format K / M / B.</p>
-        <div id="quick-prompts" class="quick-prompts">
-          <button type="button" class="prompt-chip" data-prompt="salut">👋 Salut</button>
-          <button type="button" class="prompt-chip" data-prompt="je veux faire de l'argent">💰 Aide argent & questions</button>
-          <button type="button" class="prompt-chip" data-prompt="conseil farm automatique">🌾 Farm automatique</button>
-          <button type="button" class="prompt-chip" data-prompt="elytres">🪶 Élytres</button>
-        </div>
-      </section>
-
-      <section class="advisor-panel">
-        <div class="advisor-header">
-          <strong>Conseil IA Marketing • Analyse & Questions</strong>
-          <span id="flux-timer" class="mono muted-sm">Prochaine sync dans 60s</span>
-        </div>
-        <p id="advisor-text" class="advisor-body">Initialisation...</p>
-        <div id="flux-ticker" class="flux-ticker"></div>
-      </section>
-
-      <section id="chat-messages" class="chat-messages"></section>
-
-      <form id="chat-form" class="composer-form">
-        <input
-          type="text"
-          id="search-input"
-          class="composer-input"
-          placeholder="Parle librement (salut, questions, budget, farm auto, ou nom d'item)..."
-          autocomplete="off"
-        />
-        <button type="submit" id="send-msg-btn" class="send-btn">Envoyer</button>
-      </form>
+      <input type="text" id="search-input" class="search-input" placeholder="Filtrer par nom d'item ou ID (ex: élytres, netherite, diamant, sable)..." />
 
       <section class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">Items scannés</span>
+          <span class="kpi-label">Items</span>
           <strong id="kpi-total" class="kpi-value mono">0</strong>
         </div>
         <div class="kpi-card">
@@ -810,16 +493,16 @@
         </div>
       </section>
 
-      <section class="market-panel">
-        <div class="panel-header">
-          <span>Marché DonutSMP (clique sur un nom d'item pour voir son flux, sa 3D et sa description)</span>
+      <section class="panel" style="padding:0;overflow:hidden;">
+        <div style="background:var(--bg-card-alt);padding:10px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);">
+          <span class="muted-sm">Clique sur un nom d'item pour afficher son flux de marché, sa 3D et sa description</span>
           <span id="visible-count" class="mono muted-sm">0 items</span>
         </div>
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>Item (FR / ID)</th>
+                <th>Item</th>
                 <th>Order (Achat)</th>
                 <th>Hôtel Vente</th>
                 <th>Flux</th>
@@ -837,30 +520,10 @@
     </div>
   </div>
 
-  <div id="auth-modal" class="google-modal-backdrop hidden">
-    <div class="google-modal-card">
-      <h2 style="font-size:22px;font-weight:600;">Connexion Google • IA Marketing</h2>
-      <p id="g-memory-hint" class="muted-sm">Entre ton e-mail et ton nom pour que l'IA te reconnaisse.</p>
-      <form id="auth-form" style="display:flex;flex-direction:column;gap:12px;">
-        <input type="text" id="auth-email-input" class="g-input" placeholder="Adresse e-mail (ex: noah@gmail.com)" />
-        <input type="text" id="auth-name-input" class="g-input" placeholder="Ton nom (ex: Noah)" />
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-          <button type="button" id="logout-btn" class="g-btn-ghost">Effacer</button>
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="close-auth-btn" class="g-btn-ghost">Fermer</button>
-            <button type="submit" class="g-btn-primary">Enregistrer</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
     (function () {
       const SYNC_INTERVAL_SEC = 60;
       const REMOTE_JSON_URL = "./market.json";
-      const PROFILE_KEY = "ia_marketing_profile_v2";
-      const CHATS_KEY = "ia_marketing_chats_v2";
       const CUSTOM_PRICES_KEY = "ia_marketing_custom_prices_v1";
 
       const ITEM_META = {
@@ -868,37 +531,37 @@
           shape: "wings",
           color: "#8b949e",
           accent: "#58a6ff",
-          desc: "Ailes de vol très recherchées pour se déplacer rapidement. Sur le marché, vérifie toujours que le prix de revente dépasse l'Order avant d'engager un gros capital."
+          desc: "Ailes de vol permettant de planer et de se déplacer rapidement. Vérifie toujours que le prix de revente à l'hôtel dépasse l'Order d'achat avant d'investir."
         },
         "minecraft:netherite_block": {
           shape: "cube",
           color: "#3b3538",
           accent: "#a371f7",
-          desc: "Bloc compact de 9 lingots de Netherite. Utile pour stocker de la valeur en millions et réaliser des flips à forte marge quand Vente > Order."
+          desc: "Bloc compact de 9 lingots de Netherite. Idéal pour stocker de la valeur et flip avec une forte marge quand Vente > Order."
         },
         "minecraft:netherite_ingot": {
           shape: "ingot",
           color: "#4a4246",
           accent: "#d2a8ff",
-          desc: "Lingot de Netherite très demandé pour l'équipement haut niveau. Surveille l'écart entre Order d'achat et revente à l'hôtel."
+          desc: "Lingot de Netherite très demandé pour l'équipement et les améliorations. Surveille l'écart entre Order et prix de vente."
         },
         "minecraft:diamond": {
           shape: "cube",
           color: "#4fd1c5",
           accent: "#90cdf4",
-          desc: "Ressource classique et très liquide pour les outils, armures et échanges."
+          desc: "Diamant : ressource classique et liquide pour outils, armures et échanges sur le marché."
         },
         "minecraft:sand": {
           shape: "cube",
           color: "#e6cf8b",
           accent: "#f6e05e",
-          desc: "Bloc de sable utilisé pour le verre, le béton et la poudre à canon/TNT. Souvent acheté en volume via des Orders."
+          desc: "Sable : bloc utilisé en grande quantité pour le verre, le béton et la poudre/TNT. Très fréquent dans les Orders."
         },
         "minecraft:totem_of_undying": {
           shape: "cube",
           color: "#d69e2e",
           accent: "#68d391",
-          desc: "Totem de survie clé en combat et exploration, sensible aux pics de demande."
+          desc: "Totem d'immortalité : protège d'une mort fatale. Les prix bougent selon la demande en combat et exploration."
         }
       };
 
@@ -925,10 +588,8 @@
         { id: "minecraft:sandstone", frName: "Grès", buyPrice: 240, sellPrice: 360 },
         { id: "minecraft:sugar_cane", frName: "Canne à sucre", buyPrice: 150, sellPrice: 245 },
         { id: "minecraft:pumpkin", frName: "Citrouille", buyPrice: 220, sellPrice: 340 },
-        { id: "minecraft:melon_slice", frName: "Tranche de pastèque", buyPrice: 110, sellPrice: 175 },
         { id: "minecraft:iron_ingot", frName: "Lingot de fer", buyPrice: 1400, sellPrice: 2150 },
         { id: "minecraft:gold_ingot", frName: "Lingot d'or", buyPrice: 2600, sellPrice: 3900 },
-        { id: "minecraft:oak_log", frName: "Bûche de chêne", buyPrice: 380, sellPrice: 590 },
         { id: "minecraft:obsidian", frName: "Obsidienne", buyPrice: 1600, sellPrice: 2450 }
       ];
 
@@ -937,10 +598,6 @@
       let fluxEnabled = true;
       let countdown = SYNC_INTERVAL_SEC;
       let prevSell = {};
-      let movers = [];
-      let conversations = [];
-      let activeConvId = null;
-
       let selectedItemId = "minecraft:elytra";
       let activeTimeframe = "1h";
       let showSellSeries = true;
@@ -953,6 +610,8 @@
       let dragging3d = false;
       let dragStartX = 0;
       let dragStartY = 0;
+      let zoomFactor = 1;
+      let panOffset = 0;
 
       function esc(s) {
         return String(s ?? "")
@@ -998,36 +657,26 @@
             shape: "ingot",
             color: item.id.includes("netherite") ? "#4a4246" : "#8ab4f8",
             accent: "#f6ad55",
-            desc: `${item.frName} (${item.id}) : ressource d'équipement ou de craft. Compare toujours la revente hôtel contre l'Order d'achat.`
+            desc: `${item.frName} (${item.id}) : objet d'équipement ou ressource de craft. Compare le prix de revente à l'hôtel avec l'Order d'achat.`
           };
         }
         return {
           shape: "cube",
           color: item.id.includes("sand") || item.id.includes("sable") ? "#e6cf8b" : "#6dd58c",
           accent: "#8ab4f8",
-          desc: `${item.frName} (${item.id}) : item du marché DonutSMP. Utilise les courbes et le calcul de marge pour vérifier sa rentabilité.`
+          desc: `${item.frName} (${item.id}) : item de marché. Clique sur les périodes ou ajuste les courbes pour analyser son évolution.`
         };
       }
 
-      function openItemShowcase(itemOrQuery) {
-        let found = null;
-        if (typeof itemOrQuery === "string") {
-          const q = itemOrQuery.toLowerCase().trim();
-          found = catalogItems.find(
-            (x) =>
-              x.id.toLowerCase() === q ||
-              x.frName.toLowerCase() === q ||
-              x.frName.toLowerCase().includes(q) ||
-              x.id.toLowerCase().includes(q)
-          );
-        } else if (itemOrQuery && itemOrQuery.id) {
-          found = catalogItems.find((x) => x.id === itemOrQuery.id) || itemOrQuery;
-        }
-        if (found) {
-          selectedItemId = found.id;
-          document.getElementById("item-showcase").classList.remove("hidden");
-          renderShowcase();
-        }
+      function openItemShowcase(itemId) {
+        const found = catalogItems.find((x) => x.id === itemId);
+        if (!found) return;
+        selectedItemId = found.id;
+        zoomFactor = 1;
+        panOffset = 0;
+        document.getElementById("item-showcase").classList.remove("hidden");
+        renderShowcase();
+        document.getElementById("item-showcase").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
       function renderShowcase() {
@@ -1065,18 +714,18 @@
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#0b0d11";
+        ctx.fillStyle = "#0a0c10";
         ctx.fillRect(0, 0, w, h);
 
-        const tfMult = { "5m": 0.004, "15m": 0.008, "30m": 0.012, "1h": 0.018, "6h": 0.03, "24h": 0.05, "7d": 0.08, "All": 0.12 }[activeTimeframe] || 0.02;
-        const points = 24;
+        const tfMult = { "5m": 0.005, "15m": 0.009, "30m": 0.014, "1h": 0.02, "6h": 0.035, "24h": 0.055, "7d": 0.085, "All": 0.13 }[activeTimeframe] || 0.02;
+        const points = 28;
         const sellSeries = [];
         const buySeries = [];
         const avgSeries = [];
 
         for (let i = 0; i < points; i++) {
           const t = i / (points - 1);
-          const wave = Math.sin(t * Math.PI * 3 + item.frName.length) * tfMult + (t - 0.5) * tfMult * 0.7;
+          const wave = Math.sin((t * zoomFactor + panOffset) * Math.PI * 3 + item.frName.length) * tfMult + ((t - 0.5) * tfMult * 0.7);
           let sVal = Math.max(1, Math.round(item.sellPrice * (1 + wave)));
           let bVal = Math.max(1, Math.round(item.buyPrice * (1 + wave * 0.6)));
           if (hideAboveCap && hideAboveCap > 0) {
@@ -1101,26 +750,26 @@
           maxV = maxV * 1.1;
         }
 
-        const padL = 12, padR = 76, padT = 16, padB = 24;
+        const padL = 12, padR = 80, padT = 16, padB = 24;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
 
         ctx.strokeStyle = "rgba(255,255,255,0.06)";
         ctx.lineWidth = 1;
-        for (let g = 0; g <= 4; g++) {
-          const gy = padT + (plotH * g) / 4;
+        for (let g = 0; g <= 5; g++) {
+          const gy = padT + (plotH * g) / 5;
           ctx.beginPath();
           ctx.moveTo(padL, gy);
           ctx.lineTo(padL + plotW, gy);
           ctx.stroke();
 
-          const valAtLine = maxV - ((maxV - minV) * g) / 4;
+          const valAtLine = maxV - ((maxV - minV) * g) / 5;
           ctx.fillStyle = "#9aa0a6";
           ctx.font = "10px monospace";
           ctx.fillText(fmt(valAtLine), padL + plotW + 6, gy + 3);
         }
 
-        function drawLine(arr, color, width) {
+        function drawLine(arr, color, width, labelPrefix) {
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           ctx.beginPath();
@@ -1134,15 +783,15 @@
           const lastVal = arr[arr.length - 1];
           const ly = padT + plotH - ((lastVal - minV) / (maxV - minV)) * plotH;
           ctx.fillStyle = color;
-          ctx.fillRect(padL + plotW + 4, ly - 8, 68, 16);
-          ctx.fillStyle = "#0b0d11";
+          ctx.fillRect(padL + plotW + 4, ly - 8, 72, 16);
+          ctx.fillStyle = "#0a0c10";
           ctx.font = "bold 10px monospace";
-          ctx.fillText(fmt(lastVal), padL + plotW + 8, ly + 3);
+          ctx.fillText(`${labelPrefix}${fmt(lastVal)}`, padL + plotW + 7, ly + 3);
         }
 
-        if (showAvgSeries) drawLine(avgSeries, "#8ab4f8", 1.5);
-        if (showBuySeries) drawLine(buySeries, "#f6ad55", 1.8);
-        if (showSellSeries) drawLine(sellSeries, "#6dd58c", 2.2);
+        if (showAvgSeries) drawLine(avgSeries, "#8ab4f8", 1.5, "");
+        if (showBuySeries) drawLine(buySeries, "#f6ad55", 1.8, "");
+        if (showSellSeries) drawLine(sellSeries, "#6dd58c", 2.2, "");
 
         ctx.fillStyle = "#9aa0a6";
         ctx.font = "10px monospace";
@@ -1197,7 +846,7 @@
         const ctx = canvas.getContext("2d");
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2 + 6, scale = 50;
+        const cx = w / 2, cy = h / 2 + 6, scale = 52;
 
         if (meta.shape === "wings") {
           drawBox3d(ctx, -1.25, -0.8, -0.15, -0.1, 0.9, 0.15, cx, cy, scale, meta.color, meta.accent);
@@ -1266,7 +915,6 @@
         try { localStorage.removeItem(CUSTOM_PRICES_KEY); } catch {}
         catalogItems = [...FULL_CATALOG];
         prevSell = {};
-        movers = [];
         renderAll(false);
       }
 
@@ -1287,96 +935,8 @@
         return true;
       }
 
-      function getProfile() {
-        try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch { return null; }
-      }
-
-      function setProfile(p) {
-        try {
-          if (p) localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
-          else localStorage.removeItem(PROFILE_KEY);
-        } catch {}
-      }
-
-      function loadChats() {
-        try {
-          const d = JSON.parse(localStorage.getItem(CHATS_KEY) || "null");
-          if (Array.isArray(d) && d.length) {
-            conversations = d;
-            activeConvId = d[0].id;
-            return;
-          }
-        } catch {}
-        const first = { id: "c_" + Date.now(), title: "Discussion 1", messages: [] };
-        conversations = [first];
-        activeConvId = first.id;
-      }
-
-      function saveChats() {
-        try { localStorage.setItem(CHATS_KEY, JSON.stringify(conversations)); } catch {}
-      }
-
-      function getActiveConv() {
-        return conversations.find((c) => c.id === activeConvId) || conversations[0];
-      }
-
-      function newChat() {
-        const c = { id: "c_" + Date.now(), title: "Discussion " + (conversations.length + 1), messages: [] };
-        conversations.unshift(c);
-        activeConvId = c.id;
-        saveChats();
-        renderChatsList();
-        renderMessages();
-      }
-
-      function renderChatsList() {
-        const el = document.getElementById("conversations-list");
-        if (!el) return;
-        el.innerHTML = conversations
-          .map(
-            (c) =>
-              `<button type="button" class="conv-item ${c.id === activeConvId ? "active" : ""}" data-cid="${esc(c.id)}">
-                <span>💬 ${esc(c.title)}</span>
-                ${conversations.length > 1 ? `<span class="conv-del" data-del="${esc(c.id)}">✕</span>` : ""}
-              </button>`
-          )
-          .join("");
-      }
-
-      function renderMessages() {
-        const conv = getActiveConv();
-        const titleEl = document.getElementById("current-conv-title");
-        if (titleEl && conv) titleEl.textContent = conv.title;
-        const box = document.getElementById("chat-messages");
-        if (!box) return;
-        if (!conv || !conv.messages.length) {
-          box.innerHTML = "";
-          return;
-        }
-        box.innerHTML = conv.messages
-          .map((m) =>
-            m.role === "user"
-              ? `<div class="msg-row user"><div class="user-bubble">${esc(m.text)}</div></div>`
-              : `<div class="msg-row ai"><div class="ai-badge-avatar">✦</div><div class="ai-bubble">${m.html}</div></div>`
-          )
-          .join("");
-      }
-
-      function applyProfile() {
-        const p = getProfile();
-        const name = p?.name || "";
-        document.getElementById("hero-greeting").textContent = name
-          ? `Bonjour, ${name}. Quelle opportunité on vise ?`
-          : "Bonjour. Quelle opportunité on vise ?";
-        document.getElementById("sidebar-user-name").textContent = name || "Connexion Google";
-        document.getElementById("sidebar-user-email").textContent = p?.email || "Cliquer pour définir ton nom";
-        document.getElementById("top-auth-label").textContent = name || "Connexion Google";
-        document.getElementById("sidebar-avatar").textContent = name ? name.slice(0, 2).toUpperCase() : "?";
-      }
-
       function computeItems(tick) {
-        const newMovers = [];
-        const list = catalogItems.map((it, idx) => {
+        return catalogItems.map((it, idx) => {
           let sellPrice = it.sellPrice;
           if (tick) {
             const factor = 1 + Math.sin(Date.now() / 3000 + idx) * 0.008;
@@ -1387,10 +947,7 @@
           const isProfitable = sellPrice > it.buyPrice;
 
           let deltaPct = 0;
-          if (prevSell[it.id]) {
-            deltaPct = ((sellPrice - prevSell[it.id]) / prevSell[it.id]) * 100;
-            if (Math.abs(deltaPct) >= 0.05) newMovers.push({ frName: it.frName, sellPrice, deltaPct });
-          }
+          if (prevSell[it.id]) deltaPct = ((sellPrice - prevSell[it.id]) / prevSell[it.id]) * 100;
           prevSell[it.id] = sellPrice;
 
           let strat = { label: "PAS RENTABLE", css: "badge-crash" };
@@ -1401,117 +958,6 @@
 
           return { ...it, sellPrice, margin, roi, isProfitable, deltaPct, strat };
         });
-        if (newMovers.length) movers = newMovers.slice(0, 5);
-        return list;
-      }
-
-      function extractBudgetFromMessage(text) {
-        const clean = text.toLowerCase().replace(/,/g, ".");
-        const match = clean.match(/(?:j['’]?ai|budget|argent|solde|avec|environ|à|a)?\s*(\d+(?:\.\d+)?)\s*(b|m|k|milliard|millions?|million|mille|k)?\b/i);
-        if (!match) return null;
-        const num = parseFloat(match[1]);
-        if (isNaN(num) || num <= 0) return null;
-        const unit = (match[2] || "").toLowerCase();
-        if (unit === "b" || unit === "milliard") return Math.round(num * 1e9);
-        if (unit === "m" || unit.startsWith("million")) return Math.round(num * 1e6);
-        if (unit === "k" || unit === "mille") return Math.round(num * 1e3);
-        if (num >= 1000) return Math.round(num);
-        return null;
-      }
-
-      function formatItemVerdict(x, budget) {
-        const maxQty = x.buyPrice > 0 ? Math.floor(budget / x.buyPrice) : 0;
-        const totalProfit = maxQty * x.margin;
-        const btn = `<button type="button" class="item-link-btn" data-open-item="${esc(x.id)}">${esc(x.frName)}</button>`;
-        if (x.sellPrice > x.buyPrice) {
-          return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="green"><strong>RENTABLE</strong></span> (marge <strong>+${fmt(x.margin)}</strong>/u, ROI <strong>+${x.roi.toFixed(1)}%</strong>, qté max <strong>${fmt(maxQty)}</strong>, profit <strong>+${fmt(totalProfit)}</strong>).</li>`;
-        }
-        return `<li>${btn} (<code>${esc(x.id)}</code>) — Order <strong>${fmt(x.buyPrice)}</strong>, revente hôtel <strong>${fmt(x.sellPrice)}</strong> → <span class="red"><strong>PAS RENTABLE</strong></span> (order ≥ vente, ${fmt(x.margin)}/u).</li>`;
-      }
-
-      function replyToPrompt(promptText) {
-        const raw = promptText.trim();
-        const q = raw.toLowerCase();
-        const extractedBudget = extractBudgetFromMessage(raw);
-        if (extractedBudget) {
-          document.getElementById("budget-input").value = String(extractedBudget);
-          document.querySelectorAll(".chip-btn").forEach((c) => {
-            c.classList.toggle("active", Number(c.dataset.budget) === extractedBudget);
-          });
-        }
-
-        const budget = Math.max(0, Number(document.getElementById("budget-input").value) || 0);
-        const p = getProfile();
-        const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
-        const items = computeItems(false);
-        const activeItem = getSelectedItem();
-        const activeBtn = `<button type="button" class="item-link-btn" data-open-item="${esc(activeItem.id)}">${esc(activeItem.frName)}</button>`;
-
-        // 1. Vérifier si un item précis est nommé
-        const directItem = items.find(
-          (x) =>
-            q === x.frName.toLowerCase() ||
-            q === x.id.toLowerCase() ||
-            (q.length >= 3 && (x.frName.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)))
-        );
-        if (directItem) {
-          openItemShowcase(directItem);
-          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Tu cibles <strong>${esc(directItem.frName)}</strong> avec un budget de <strong>${fmt(budget)}</strong>. J'affiche sa fiche (3D + flux + description) et je calcule la rentabilité.</div>`;
-          return `${think}<ul>${formatItemVerdict(directItem, budget)}</ul><div class="refocus-box">❓ Si on se recentre sur ${activeBtn}, veux-tu vérifier sa marge sur une autre période ou ajuster son prix ?</div>`;
-        }
-
-        // 2. Salutations et discussion générale
-        const isGreeting = /^(salut|bonjour|bonsoir|hello|yo|coucou|hey|ca va|ça va|cv)\b/i.test(q);
-        if (isGreeting) {
-          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Salutation reçue de ${who}. Budget actuel : <strong>${fmt(budget)}</strong>. Item actif : <strong>${esc(activeItem.frName)}</strong>.</div>`;
-          return `${think}<div>Salut ${who} ! Je suis prêt à réfléchir avec toi, répondre à tes questions, analyser ton argent ou étudier n'importe quel item.</div>` +
-            `<div class="refocus-box">💡 Si on se recentre sur ${activeBtn} : Order <strong>${fmt(activeItem.buyPrice)}</strong> vs Hôtel <strong>${fmt(activeItem.sellPrice)}</strong>. Quel est ton budget exact ou ta question du moment ?</div>`;
-        }
-
-        // 3. Budget / Farm automatique / Stratégie argent
-        const wantsFarm = q.includes("farm") || q.includes("auto") || q.includes("afk");
-        const wantsMoney = q.includes("argent") || q.includes("money") || q.includes("budget") || q.includes("j'ai") || q.includes("jai") || q.includes("aide") || q.includes("conseil");
-        if (wantsFarm || wantsMoney) {
-          const affordable = items
-            .filter((it) => it.sellPrice > it.buyPrice && it.buyPrice <= budget)
-            .map((it) => ({ ...it, totalProfit: Math.floor(budget / it.buyPrice) * it.margin }))
-            .sort((a, b) => b.totalProfit - a.totalProfit)
-            .slice(0, 3);
-
-          const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> 1) Budget : <strong>${fmt(budget)}</strong>. 2) Règle : <strong>Vente &gt; Order</strong> = <span class="green">RENTABLE</span>, <strong>Order ≥ Vente</strong> = <span class="red">PAS RENTABLE</span>. 3) Sélection des meilleures options.</div>`;
-          const intro = wantsFarm
-            ? `<div>🌾 <strong>Farm automatique :</strong> lance des farms stables (canne à sucre, citrouilles, fer) pour générer du revenu en continu, puis réinvestis les gains dans des items rentables.</div>`
-            : `<div>💰 <strong>Plan argent pour ${who} (budget ${fmt(budget)}) :</strong></div>`;
-          const listHtml = affordable.length ? `<ul>${affordable.map((x) => formatItemVerdict(x, budget)).join("")}</ul>` : "";
-          return `${think}${intro}${listHtml}<div class="refocus-box">❓ Si on se recentre sur ${activeBtn}, quel est ton budget exact et préfères-tu le <strong>farm auto</strong> ou le <strong>flip</strong> ?</div>`;
-        }
-
-        // 4. Toute autre question (même si elle dérive) -> répondre intelligemment + recentrer sur l'item actif
-        const think = `<div class="thinking-box">🧠 <strong>Réflexion IA :</strong> Question générale détectée (« <em>${esc(raw)}</em> »). Je réponds directement à ta question, puis je te propose de recentrer sur l'item actif.</div>`;
-        let answerBody = `<div>Pour répondre à ta question : réfléchis toujours en comparant le <strong>coût d'entrée</strong>, le <strong>temps/effort</strong> (farm auto AFK vs achat-revente actif) et la <strong>marge nette</strong> (<code>Vente - Order</code>).</div>`;
-        if (q.includes("pourquoi") || q.includes("comment") || q.includes("quoi") || q.includes("que")) {
-          answerBody = `<div>Voici comment j'analyse cela : vérifie d'abord si l'item est réellement rentable (<code>Vente &gt; Order</code>), regarde la quantité que ton budget (<strong>${fmt(budget)}</strong>) permet d'acheter, puis décide si tu veux un gain passif (farm auto) ou rapide (flip).</div>`;
-        }
-
-        return `${think}${answerBody}<div class="refocus-box">🎯 Si on se recentre sur ${activeBtn} (<code>${esc(activeItem.id)}</code>) : veux-tu qu'on vérifie sa rentabilité avec ton budget de <strong>${fmt(budget)}</strong> ou qu'on passe à un autre item ?</div>`;
-      }
-
-      function sendPrompt(customText) {
-        const input = document.getElementById("search-input");
-        const text = (typeof customText === "string" ? customText : input.value).trim();
-        if (!text) return;
-
-        const conv = getActiveConv();
-        if (!conv.messages.length) conv.title = text.slice(0, 24) + (text.length > 24 ? "…" : "");
-        const aiHtml = replyToPrompt(text);
-        conv.messages.push({ role: "user", text });
-        conv.messages.push({ role: "ai", html: aiHtml });
-        saveChats();
-        renderChatsList();
-        renderMessages();
-
-        if (typeof customText !== "string") input.value = "";
-        renderAll(false);
       }
 
       function renderAll(tick) {
@@ -1533,24 +979,6 @@
           .sort((a, b) => b.totalProfit - a.totalProfit);
 
         const best = enriched.find((x) => x.sellPrice > x.buyPrice) || enriched[0];
-        const p = getProfile();
-        const who = p?.name ? `<strong>${esc(p.name)}</strong>` : "toi";
-        document.getElementById("budget-subtitle").textContent =
-          `Simulation DonutSMP (${items.length} items) • Auto-sync 1 min • Budget : ${fmt(budget)} • Format K / M / B.`;
-
-        if (best) {
-          const verdictText = best.sellPrice > best.buyPrice
-            ? `<span class="green"><strong>RENTABLE</strong></span> (order ${fmt(best.buyPrice)} → vente ${fmt(best.sellPrice)}, profit +${fmt(best.totalProfit)})`
-            : `<span class="red"><strong>PAS RENTABLE</strong></span> (order ${fmt(best.buyPrice)} ≥ vente ${fmt(best.sellPrice)})`;
-          document.getElementById("advisor-text").innerHTML =
-            `Pour ${who} (budget <strong>${fmt(budget)}</strong>) : <strong>${esc(best.frName)}</strong> → ${verdictText}.`;
-        }
-
-        const tickSource = movers.length ? movers : items.slice(0, 4);
-        document.getElementById("flux-ticker").innerHTML = tickSource
-          .map((m) => `<span class="flux-pill">${esc(m.frName)} : <strong>${fmt(m.sellPrice)}</strong> ${typeof m.deltaPct === "number" && Math.abs(m.deltaPct) >= 0.05 ? (m.deltaPct >= 0 ? "▲ +" : "▼ ") + m.deltaPct.toFixed(1) + "%" : ""}</span>`)
-          .join("");
-
         const flipsCount = items.filter((i) => i.strat.label === "ORDER FLIP").length;
         const bestRoi = [...items].sort((a, b) => b.roi - a.roi)[0];
 
@@ -1562,7 +990,7 @@
 
         const tbody = document.getElementById("market-tbody");
         if (!enriched.length) {
-          tbody.innerHTML = `<tr><td colspan="9" class="muted-sm">Aucun item ne correspond à ce filtre.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="muted-sm">Aucun item.</td></tr>`;
           return;
         }
 
@@ -1574,7 +1002,7 @@
                 : `<span class="${it.deltaPct > 0 ? "green" : "red"}">${it.deltaPct > 0 ? "▲ +" : "▼ "}${it.deltaPct.toFixed(1)}%</span>`;
 
             return `<tr data-item="${esc(it.id)}">
-              <td><button type="button" class="item-link-btn" data-open-item="${esc(it.id)}">${esc(it.frName)}</button> <span class="muted-sm mono">(${esc(it.id)})</span></td>
+              <td><button type="button" class="item-name-btn" data-open-item="${esc(it.id)}">${esc(it.frName)}</button> <span class="muted-sm mono">(${esc(it.id)})</span></td>
               <td class="mono">${fmt(it.buyPrice)}</td>
               <td class="mono">${fmt(it.sellPrice)}</td>
               <td class="mono">${fluxText}</td>
@@ -1590,16 +1018,12 @@
         renderShowcase();
       }
 
-      document.addEventListener("click", (e) => {
-        const openBtn = e.target.closest("[data-open-item]");
-        if (openBtn) {
-          e.stopPropagation();
-          openItemShowcase(openBtn.dataset.openItem);
-          document.getElementById("item-showcase").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      });
-
       document.getElementById("market-tbody").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-open-item]");
+        if (btn) {
+          openItemShowcase(btn.dataset.openItem);
+          return;
+        }
         const row = e.target.closest("tr[data-item]");
         if (row) openItemShowcase(row.dataset.item);
       });
@@ -1652,21 +1076,44 @@
         renderShowcase();
       });
 
+      const chartCanvas = document.getElementById("price-history-canvas");
+      chartCanvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoomFactor = e.deltaY < 0 ? Math.min(3, zoomFactor * 1.15) : Math.max(0.5, zoomFactor / 1.15);
+        renderShowcase();
+      }, { passive: false });
+
+      let panningChart = false;
+      let chartDragX = 0;
+      chartCanvas.addEventListener("pointerdown", (e) => {
+        panningChart = true;
+        chartDragX = e.clientX;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (panningChart) {
+          panOffset -= (e.clientX - chartDragX) * 0.004;
+          chartDragX = e.clientX;
+          renderShowcase();
+        }
+        if (dragging3d) {
+          rotYaw += (e.clientX - dragStartX) * 0.015;
+          rotPitch += (e.clientY - dragStartY) * 0.015;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          renderShowcase();
+        }
+      });
+      window.addEventListener("pointerup", () => {
+        panningChart = false;
+        dragging3d = false;
+      });
+
       const c3d = document.getElementById("item-3d-canvas");
       c3d.addEventListener("pointerdown", (e) => {
         dragging3d = true;
         dragStartX = e.clientX;
         dragStartY = e.clientY;
       });
-      window.addEventListener("pointermove", (e) => {
-        if (!dragging3d) return;
-        rotYaw += (e.clientX - dragStartX) * 0.015;
-        rotPitch += (e.clientY - dragStartY) * 0.015;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        renderShowcase();
-      });
-      window.addEventListener("pointerup", () => { dragging3d = false; });
 
       setInterval(() => {
         if (rot3dEnabled && !dragging3d) {
@@ -1690,60 +1137,8 @@
         const sell = parseShorthand(document.getElementById("quick-sell-price").value);
         if (upsertItemPrice(name, buy, sell)) {
           renderAll(false);
-          openItemShowcase(name);
-        }
-      });
-
-      document.getElementById("apply-bulk-btn").addEventListener("click", () => {
-        const lines = document.getElementById("bulk-paste-input").value.split(/\r?\n/);
-        let updated = 0;
-        lines.forEach((line) => {
-          const clean = line.trim();
-          if (!clean) return;
-          const parts = clean.split(":");
-          if (parts.length < 2) return;
-          const name = parts[0].trim();
-          const nums = parts.slice(1).join(":").split(/[,;|/]+/);
-          if (nums.length >= 2) {
-            const buy = parseShorthand(nums[0]);
-            const sell = parseShorthand(nums[1]);
-            if (upsertItemPrice(name, buy, sell)) updated += 1;
-          }
-        });
-        if (updated > 0) renderAll(false);
-      });
-
-      document.getElementById("chat-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        sendPrompt();
-      });
-
-      document.getElementById("quick-prompts").addEventListener("click", (e) => {
-        const chip = e.target.closest("[data-prompt]");
-        if (chip) sendPrompt(chip.dataset.prompt);
-      });
-
-      document.getElementById("new-chat-btn").addEventListener("click", newChat);
-
-      document.getElementById("conversations-list").addEventListener("click", (e) => {
-        const del = e.target.closest("[data-del]");
-        if (del) {
-          e.stopPropagation();
-          const id = del.dataset.del;
-          if (conversations.length > 1) {
-            conversations = conversations.filter((c) => c.id !== id);
-            if (activeConvId === id) activeConvId = conversations[0].id;
-            saveChats();
-            renderChatsList();
-            renderMessages();
-          }
-          return;
-        }
-        const btn = e.target.closest("[data-cid]");
-        if (btn) {
-          activeConvId = btn.dataset.cid;
-          renderChatsList();
-          renderMessages();
+          const found = catalogItems.find((x) => x.frName.toLowerCase() === name.toLowerCase());
+          if (found) openItemShowcase(found.id);
         }
       });
 
@@ -1783,40 +1178,6 @@
         autoSyncRemotePrices();
       });
 
-      document.getElementById("open-auth-btn").addEventListener("click", () => {
-        const p = getProfile();
-        document.getElementById("auth-email-input").value = p?.email || "";
-        document.getElementById("auth-name-input").value = p?.name || "";
-        document.getElementById("auth-modal").classList.remove("hidden");
-      });
-
-      document.getElementById("google-connect-pill").addEventListener("click", () => {
-        document.getElementById("open-auth-btn").click();
-      });
-
-      document.getElementById("close-auth-btn").addEventListener("click", () => {
-        document.getElementById("auth-modal").classList.add("hidden");
-      });
-
-      document.getElementById("auth-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("auth-email-input").value.trim();
-        const name = document.getElementById("auth-name-input").value.trim();
-        if (!name) return;
-        setProfile({ name, email });
-        applyProfile();
-        renderAll(false);
-        document.getElementById("auth-modal").classList.add("hidden");
-      });
-
-      document.getElementById("logout-btn").addEventListener("click", () => {
-        setProfile(null);
-        document.getElementById("auth-email-input").value = "";
-        document.getElementById("auth-name-input").value = "";
-        applyProfile();
-        renderAll(false);
-      });
-
       setInterval(() => {
         const el = document.getElementById("flux-timer");
         if (!fluxEnabled) {
@@ -1833,10 +1194,6 @@
       }, 1000);
 
       applySavedCustomPrices();
-      loadChats();
-      renderChatsList();
-      renderMessages();
-      applyProfile();
       renderAll(false);
       autoSyncRemotePrices();
     })();
