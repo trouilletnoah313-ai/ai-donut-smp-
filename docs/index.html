@@ -394,6 +394,7 @@
           <button type="button" class="nav-item" data-filter="ORDER FLIP">Achat -> Revente rapide</button>
           <button type="button" class="nav-item" data-filter="INVESTIR / HOLD">Gros objets / Garder</button>
           <button type="button" class="nav-item" data-filter="PAS RENTABLE">Perte d'argent (eviter)</button>
+          <button type="button" class="nav-item" id="affordable-only-btn">Ce que je peux acheter <span id="affordable-count" class="mono muted-sm" style="float:right;">0</span></button>
         </div>
       </div>
 
@@ -786,6 +787,7 @@
       }
 
       var activeFilter = "ALL";
+      var onlyAffordable = false;
       var fluxEnabled = true;
       var countdown = SYNC_INTERVAL_SEC;
       var prevSell = {};
@@ -1407,6 +1409,7 @@
         var items = computeItems(tick);
 
         var enriched = [];
+        var affordableTotal = 0;
         for (var i = 0; i < items.length; i++) {
           var it = items[i];
           var maxQty = it.buyPrice > 0 ? Math.floor(budget / it.buyPrice) : 0;
@@ -1414,9 +1417,12 @@
           var unitTier = Math.max(0, Math.log(Math.max(10, it.buyPrice)) / Math.LN10 - 2);
           var rankScore = totalProfit + (budget >= 25000000 ? unitTier * budget * 0.04 : 0);
 
+          var canAfford = it.buyPrice > 0 && it.buyPrice <= budget;
+          if (canAfford) affordableTotal += 1;
+          var okAfford = !onlyAffordable || canAfford;
           var okStrat = activeFilter === "ALL" || it.strat.label === activeFilter;
           var okSearch = !search || it.frName.toLowerCase().indexOf(search) !== -1 || it.id.toLowerCase().indexOf(search) !== -1;
-          if (okStrat && okSearch) {
+          if (okAfford && okStrat && okSearch) {
             enriched.push({
               id: it.id, frName: it.frName, buyPrice: it.buyPrice, sellPrice: it.sellPrice,
               margin: it.margin, roi: it.roi, isProfitable: it.isProfitable, deltaPct: it.deltaPct,
@@ -1458,7 +1464,9 @@
         if (kFlips) kFlips.textContent = String(flipsCount);
         if (kRoi) kRoi.textContent = bestRoi ? "+" + bestRoi.roi.toFixed(1) + "%" : "0%";
         if (kProfit) kProfit.textContent = best && best.sellPrice > best.buyPrice ? fmt(best.totalProfit) : "0";
-        if (vCount) vCount.textContent = enriched.length + " items";
+        var aCount = document.getElementById("affordable-count");
+        if (aCount) aCount.textContent = String(affordableTotal);
+        if (vCount) vCount.textContent = enriched.length + (onlyAffordable ? " achetables" : " items");
 
         if (tbody) {
           var rowsHtml = "";
@@ -1691,6 +1699,14 @@
         this.textContent = fluxEnabled ? "Auto-Sync (1m) : ON" : "Auto-Sync (1m) : PAUSE";
       });
 
+      var affBtn = document.getElementById("affordable-only-btn");
+      if (affBtn) {
+        affBtn.addEventListener("click", function () {
+          onlyAffordable = !onlyAffordable;
+          this.classList.toggle("active", onlyAffordable);
+          renderAll(false);
+        });
+      }
       var tRef = document.getElementById("top-refresh-btn");
       if (tRef) tRef.addEventListener("click", function () {
         countdown = SYNC_INTERVAL_SEC;
