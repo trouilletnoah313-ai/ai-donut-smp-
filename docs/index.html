@@ -1081,12 +1081,108 @@
         ctx.fillText("Now", padL + plotW - 18, h - 7);
       }
 
+      var MC_ASSETS_BASE = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/";
+      var MC_TEX_PATHS = {
+        "minecraft:elytra": MC_ASSETS_BASE + "entity/elytra.png",
+        "minecraft:netherite_sword": MC_ASSETS_BASE + "item/netherite_sword.png",
+        "minecraft:netherite_pickaxe": MC_ASSETS_BASE + "item/netherite_pickaxe.png",
+        "minecraft:diamond_pickaxe": MC_ASSETS_BASE + "item/diamond_pickaxe.png",
+        "minecraft:netherite_ingot": MC_ASSETS_BASE + "item/netherite_ingot.png",
+        "minecraft:iron_ingot": MC_ASSETS_BASE + "item/iron_ingot.png",
+        "minecraft:gold_ingot": MC_ASSETS_BASE + "item/gold_ingot.png",
+        "minecraft:diamond": MC_ASSETS_BASE + "item/diamond.png",
+        "minecraft:emerald": MC_ASSETS_BASE + "item/emerald.png",
+        "minecraft:quartz": MC_ASSETS_BASE + "item/quartz.png",
+        "minecraft:ender_pearl": MC_ASSETS_BASE + "item/ender_pearl.png",
+        "minecraft:enchanted_golden_apple": MC_ASSETS_BASE + "item/golden_apple.png",
+        "minecraft:golden_apple": MC_ASSETS_BASE + "item/golden_apple.png",
+        "minecraft:totem_of_undying": MC_ASSETS_BASE + "item/totem_of_undying.png",
+        "minecraft:diamond_helmet": MC_ASSETS_BASE + "item/diamond_helmet.png",
+        "minecraft:netherite_leggings": MC_ASSETS_BASE + "item/netherite_leggings.png",
+        "minecraft:sugar_cane": MC_ASSETS_BASE + "item/sugar_cane.png",
+        "minecraft:bamboo": MC_ASSETS_BASE + "item/bamboo.png",
+        "minecraft:pumpkin": MC_ASSETS_BASE + "block/pumpkin_side.png",
+        "minecraft:shulker_box": MC_ASSETS_BASE + "block/shulker_box.png",
+        "minecraft:shulker_shell": MC_ASSETS_BASE + "item/shulker_shell.png",
+        "minecraft:ender_chest": MC_ASSETS_BASE + "block/ender_chest.png",
+        "minecraft:chest": MC_ASSETS_BASE + "block/chest.png",
+        "minecraft:blaze_rod": MC_ASSETS_BASE + "item/blaze_rod.png",
+        "minecraft:glowstone_dust": MC_ASSETS_BASE + "item/glowstone_dust.png",
+        "minecraft:trident": MC_ASSETS_BASE + "item/trident.png",
+        "minecraft:netherite_block": MC_ASSETS_BASE + "block/netherite_block.png",
+        "minecraft:diamond_block": MC_ASSETS_BASE + "block/diamond_block.png",
+        "minecraft:gold_block": MC_ASSETS_BASE + "block/gold_block.png",
+        "minecraft:emerald_block": MC_ASSETS_BASE + "block/emerald_block.png",
+        "minecraft:ancient_debris": MC_ASSETS_BASE + "block/ancient_debris_side.png",
+        "minecraft:sand": MC_ASSETS_BASE + "block/sand.png",
+        "minecraft:red_sand": MC_ASSETS_BASE + "block/red_sand.png",
+        "minecraft:obsidian": MC_ASSETS_BASE + "block/obsidian.png",
+        "minecraft:crying_obsidian": MC_ASSETS_BASE + "block/crying_obsidian.png",
+        "minecraft:melon": MC_ASSETS_BASE + "block/melon_side.png"
+      };
+
+      var mcTextureCache = {};
+      var mcPixelCache = {};
+
+      function loadMinecraftTexture(itemId) {
+        if (mcTextureCache[itemId]) return mcTextureCache[itemId];
+        var url = MC_TEX_PATHS[itemId];
+        if (!url) return null;
+        var img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function () {
+          try {
+            var off = document.createElement("canvas");
+            off.width = 16;
+            off.height = 16;
+            var octx = off.getContext("2d");
+            octx.imageSmoothingEnabled = false;
+            octx.drawImage(img, 0, 0, 16, 16);
+            mcPixelCache[itemId] = octx.getImageData(0, 0, 16, 16).data;
+          } catch (e) {}
+          var it = getSelectedItem();
+          if (it && it.id === itemId) drawVoxel3dItem(inferMeta(it));
+        };
+        img.src = url;
+        mcTextureCache[itemId] = img;
+        return img;
+      }
+
+      function getGridFromMinecraftOrFallback(item, meta) {
+        loadMinecraftTexture(item.id);
+        var px = mcPixelCache[item.id];
+        if (px && px.length === 16 * 16 * 4) {
+          var rows = [];
+          for (var y = 0; y < 16; y++) {
+            var r = [];
+            for (var x = 0; x < 16; x++) {
+              var i = (y * 16 + x) * 4;
+              var a = px[i + 3];
+              if (a < 40) {
+                r.push(null);
+              } else {
+                r.push("rgb(" + px[i] + "," + px[i + 1] + "," + px[i + 2] + ")");
+              }
+            }
+            rows.push(r);
+          }
+          return rows;
+        }
+        var raw = (meta.blockKey && BLOCK_SPRITES[meta.blockKey])
+          ? BLOCK_SPRITES[meta.blockKey]
+          : (SPRITES_16[meta.sprite] || SPRITES_16.gem_diamond);
+        return raw.map(function (line) {
+          return line.split("").map(function (ch) { return PALETTE[ch] || null; });
+        });
+      }
+
       function p3(x, y, z, cx, cy, scale) {
         var cosY = Math.cos(rotYaw), sinY = Math.sin(rotYaw);
         var cosX = Math.cos(rotPitch), sinX = Math.sin(rotPitch);
         var x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
         var y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
-        var persp = 420 / (420 + z2);
+        var dist = 560;
+        var persp = dist / (dist + z2);
         return { px: cx + x1 * scale * persp, py: cy + y2 * scale * persp, depth: z2 };
       }
 
@@ -1098,29 +1194,30 @@
         }
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.6; ctx.stroke(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.5; ctx.stroke(); }
       }
 
-      function shadeHex(hex, factor) {
-        var clean = hex.replace("#", "");
+      function shadeColor(col, factor) {
+        if (col.indexOf("rgb(") === 0) {
+          var parts = col.slice(4, -1).split(",");
+          var r = Math.min(255, Math.max(0, Math.round(Number(parts[0]) * factor)));
+          var g = Math.min(255, Math.max(0, Math.round(Number(parts[1]) * factor)));
+          var b = Math.min(255, Math.max(0, Math.round(Number(parts[2]) * factor)));
+          return "rgb(" + r + "," + g + "," + b + ")";
+        }
+        var clean = col.replace("#", "");
         var num = parseInt(clean, 16);
-        var r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
-        var g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
-        var b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
-        return "rgb(" + r + "," + g + "," + b + ")";
+        var rr = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+        var gg = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+        var bb = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+        return "rgb(" + rr + "," + gg + "," + bb + ")";
       }
 
-      function addVoxel(faces, gx, gy, gz, vSize, hexColor) {
-        var x0 = gx * vSize, y0 = gy * vSize, z0 = gz * vSize;
-        var x1 = x0 + vSize, y1 = y0 + vSize, z1 = z0 + vSize;
-        faces.push(
-          { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c: shadeHex(hexColor, 1.0) },
-          { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], c: shadeHex(hexColor, 0.72) },
-          { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], c: shadeHex(hexColor, 0.88) },
-          { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], c: shadeHex(hexColor, 0.80) },
-          { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], c: shadeHex(hexColor, 1.12) },
-          { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], c: shadeHex(hexColor, 0.62) }
-        );
+      function addFace(faces, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, col, light) {
+        faces.push({
+          pts: [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2], [x3, y3, z3]],
+          c: shadeColor(col, light)
+        });
       }
 
       function drawVoxel3dItem(meta) {
@@ -1129,53 +1226,67 @@
         var ctx = canvas.getContext("2d");
         var w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = false;
 
-        var cx = w / 2, cy = h / 2 + 4;
+        var item = getSelectedItem();
+        var grid = getGridFromMinecraftOrFallback(item, meta);
+        var cx = w / 2, cy = h / 2 + 2;
         var faces = [];
-        var vSize = 0.14;
+        var cell = 0.11;
         var half = 8;
+        var isBlock = Boolean(meta.blockKey);
 
-        if (meta.blockKey && BLOCK_SPRITES[meta.blockKey]) {
-          var grid = BLOCK_SPRITES[meta.blockKey];
+        if (isBlock) {
+          var bHalf = half * cell;
           for (var y = 0; y < 16; y++) {
             for (var x = 0; x < 16; x++) {
-              var col = PALETTE[grid[y][x]];
+              var col = grid[y][x];
               if (!col) continue;
-              var isEdge = x === 0 || y === 0 || x === 15 || y === 15;
-              var zMin = isEdge ? -half : -half + 1;
-              var zMax = isEdge ? half : half - 1;
-              addVoxel(faces, x - half, y - half, zMin, vSize, col);
-              addVoxel(faces, x - half, y - half, zMax, vSize, col);
-              if (isEdge) {
-                for (var z = -half + 1; z < half; z += 2) {
-                  addVoxel(faces, x - half, y - half, z, vSize * 2, col);
-                }
-              }
+              var u0 = (x - half) * cell, u1 = u0 + cell;
+              var v0 = (y - half) * cell, v1 = v0 + cell;
+              addFace(faces, u0, v0, bHalf, u1, v0, bHalf, u1, v1, bHalf, u0, v1, bHalf, col, 1.0);
+              addFace(faces, u1, v0, -bHalf, u0, v0, -bHalf, u0, v1, -bHalf, u1, v1, -bHalf, col, 0.72);
+              addFace(faces, -bHalf, v0, u0, -bHalf, v0, u1, -bHalf, v1, u1, -bHalf, v1, u0, col, 0.88);
+              addFace(faces, bHalf, v0, u1, bHalf, v0, u0, bHalf, v1, u0, bHalf, v1, u1, col, 0.80);
+              addFace(faces, u0, -bHalf, v0, u1, -bHalf, v0, u1, -bHalf, v1, u0, -bHalf, v1, col, 1.12);
+              addFace(faces, u0, bHalf, v1, u1, bHalf, v1, u1, bHalf, v0, u0, bHalf, v0, col, 0.62);
             }
           }
         } else {
-          var sGrid = SPRITES_16[meta.sprite] || SPRITES_16.gem_diamond;
-          var zHalf = Math.max(1, Math.round((meta.depth || 2) / 2));
+          var zThick = Math.max(1, Math.min(4, meta.depth || 2)) * cell * 0.5;
           for (var sy = 0; sy < 16; sy++) {
             for (var sx = 0; sx < 16; sx++) {
-              var sCol = PALETTE[sGrid[sy][sx]];
+              var sCol = grid[sy][sx];
               if (!sCol) continue;
-              for (var sz = -zHalf; sz < zHalf; sz++) {
-                addVoxel(faces, sx - half, sy - half, sz, vSize, sCol);
+              var sx0 = (sx - half) * cell, sx1 = sx0 + cell;
+              var sy0 = (sy - half) * cell, sy1 = sy0 + cell;
+              addFace(faces, sx0, sy0, zThick, sx1, sy0, zThick, sx1, sy1, zThick, sx0, sy1, zThick, sCol, 1.02);
+              addFace(faces, sx1, sy0, -zThick, sx0, sy0, -zThick, sx0, sy1, -zThick, sx1, sy1, -zThick, sCol, 0.76);
+              if (sx === 0 || !grid[sy][sx - 1]) {
+                addFace(faces, sx0, sy0, -zThick, sx0, sy0, zThick, sx0, sy1, zThick, sx0, sy1, -zThick, sCol, 0.88);
+              }
+              if (sx === 15 || !grid[sy][sx + 1]) {
+                addFace(faces, sx1, sy0, zThick, sx1, sy0, -zThick, sx1, sy1, -zThick, sx1, sy1, zThick, sCol, 0.82);
+              }
+              if (sy === 0 || !grid[sy - 1][sx]) {
+                addFace(faces, sx0, sy0, -zThick, sx1, sy0, -zThick, sx1, sy0, zThick, sx0, sy0, zThick, sCol, 1.10);
+              }
+              if (sy === 15 || !grid[sy + 1][sx]) {
+                addFace(faces, sx0, sy1, zThick, sx1, sy1, zThick, sx1, sy1, -zThick, sx0, sy1, -zThick, sCol, 0.65);
               }
             }
           }
         }
 
-        var scale = 68;
+        var scale = isBlock ? 92 : 96;
         var projected = faces.map(function (f) {
           var pts3 = f.pts.map(function (pt) { return p3(pt[0], pt[1], pt[2], cx, cy, scale); });
           var depth = (pts3[0].depth + pts3[1].depth + pts3[2].depth + pts3[3].depth) / 4;
           return { pts3: pts3, depth: depth, c: f.c };
         });
-        projected.sort(function (a, b) { return a.depth - b.depth; });
+        projected.sort(function (a, b) { return b.depth - a.depth; });
         for (var i = 0; i < projected.length; i++) {
-          poly3(ctx, projected[i].pts3, projected[i].c, "rgba(0,0,0,0.28)");
+          poly3(ctx, projected[i].pts3, projected[i].c, projected[i].c);
         }
       }
 
