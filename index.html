@@ -1223,17 +1223,8 @@
       function drawSpecialChestOrElytra(ctx, itemId, cx, cy) {
         if (itemId === "minecraft:chest" || itemId === "minecraft:ender_chest") {
           var isEnder = itemId === "minecraft:ender_chest";
-          var topBase = isEnder ? "#142429" : "#a6733b";
-          var topTrim = isEnder ? "#38595c" : "#5e3d1c";
-          var frontMain = isEnder ? "#0c181d" : "#966532";
-          var frontDark = isEnder ? "#070e12" : "#66421e";
-          var sideMain = isEnder ? "#091216" : "#7c5227";
-          var latchTop = isEnder ? "#f7e06b" : "#d0d5dd";
-          var latchMid = isEnder ? "#d4aa37" : "#9aa2ad";
-          var latchBot = isEnder ? "#9e761c" : "#6e7682";
-
-          var s = 42;
-          var x0 = -s, x1 = s, y0 = -s * 0.88, y1 = s * 0.88, z0 = -s, z1 = s;
+          var s = 44;
+          var x0 = -s, x1 = s, y0 = -s * 0.9, y1 = s * 0.9, z0 = -s, z1 = s;
 
           function pt(x, y, z) {
             var cosY = Math.cos(rotYaw), sinY = Math.sin(rotYaw);
@@ -1244,13 +1235,22 @@
             return { px: cx + x1r * persp, py: cy + y2r * persp, d: z2r };
           }
 
+          var cTop = isEnder ? "#182b30" : "#b37b3e";
+          var cTopEdge = isEnder ? "#3e6466" : "#69441f";
+          var cFront = isEnder ? "#0e1b20" : "#9c6934";
+          var cFrontDark = isEnder ? "#070e12" : "#5e3d1c";
+          var cSide = isEnder ? "#0b1519" : "#825629";
+          var cLatchHi = isEnder ? "#fff078" : "#dce1e8";
+          var cLatchMid = isEnder ? "#dfb234" : "#9ba3ae";
+          var cLatchLo = isEnder ? "#9c7216" : "#6b737e";
+
           var faces = [
-            { name: "front", pts: [pt(x0,y0,z1), pt(x1,y0,z1), pt(x1,y1,z1), pt(x0,y1,z1)], fill: frontMain, stroke: frontDark },
-            { name: "back",  pts: [pt(x1,y0,z0), pt(x0,y0,z0), pt(x0,y1,z0), pt(x1,y1,z0)], fill: sideMain,  stroke: frontDark },
-            { name: "left",  pts: [pt(x0,y0,z0), pt(x0,y0,z1), pt(x0,y1,z1), pt(x0,y1,z0)], fill: sideMain,  stroke: frontDark },
-            { name: "right", pts: [pt(x1,y0,z1), pt(x1,y0,z0), pt(x1,y1,z0), pt(x1,y1,z1)], fill: frontDark, stroke: frontDark },
-            { name: "top",   pts: [pt(x0,y0,z0), pt(x1,y0,z0), pt(x1,y0,z1), pt(x0,y0,z1)], fill: topBase,   stroke: topTrim },
-            { name: "bot",   pts: [pt(x0,y1,z1), pt(x1,y1,z1), pt(x1,y1,z0), pt(x0,y1,z0)], fill: frontDark, stroke: frontDark }
+            { name: "front", pts: [pt(x0,y0,z1), pt(x1,y0,z1), pt(x1,y1,z1), pt(x0,y1,z1)], fill: cFront, stroke: cFrontDark },
+            { name: "back",  pts: [pt(x1,y0,z0), pt(x0,y0,z0), pt(x0,y1,z0), pt(x1,y1,z0)], fill: cSide,  stroke: cFrontDark },
+            { name: "left",  pts: [pt(x0,y0,z0), pt(x0,y0,z1), pt(x0,y1,z1), pt(x0,y1,z0)], fill: cSide,  stroke: cFrontDark },
+            { name: "right", pts: [pt(x1,y0,z1), pt(x1,y0,z0), pt(x1,y1,z0), pt(x1,y1,z1)], fill: cFrontDark, stroke: cFrontDark },
+            { name: "top",   pts: [pt(x0,y0,z0), pt(x1,y0,z0), pt(x1,y0,z1), pt(x0,y0,z1)], fill: cTop,   stroke: cTopEdge },
+            { name: "bot",   pts: [pt(x0,y1,z1), pt(x1,y1,z1), pt(x1,y1,z0), pt(x0,y1,z0)], fill: cFrontDark, stroke: cFrontDark }
           ];
 
           faces.sort(function (a, b) {
@@ -1274,75 +1274,71 @@
             ctx.stroke();
 
             if (f.name === "top") {
-              var m = 0.14;
-              var tIn = [
-                pt(x0 + (x1-x0)*m, y0 - 0.3, z0 + (z1-z0)*m),
-                pt(x1 - (x1-x0)*m, y0 - 0.3, z0 + (z1-z0)*m),
-                pt(x1 - (x1-x0)*m, y0 - 0.3, z1 - (z1-z0)*m),
-                pt(x0 + (x1-x0)*m, y0 - 0.3, z1 - (z1-z0)*m)
-              ];
-              ctx.beginPath();
-              ctx.moveTo(tIn[0].px, tIn[0].py);
-              for (var t = 1; t < 4; t++) ctx.lineTo(tIn[t].px, tIn[t].py);
-              ctx.closePath();
-              ctx.strokeStyle = topTrim;
-              ctx.lineWidth = 2.5;
-              ctx.stroke();
+              var g = 4;
+              for (var gx = 0; gx < g; gx++) {
+                for (var gz = 0; gz < g; gz++) {
+                  var u0 = x0 + ((x1 - x0) * gx) / g;
+                  var u1 = x0 + ((x1 - x0) * (gx + 1)) / g;
+                  var v0 = z0 + ((z1 - z0) * gz) / g;
+                  var v1 = z0 + ((z1 - z0) * (gz + 1)) / g;
+                  var isBorder = (gx === 0 || gx === g - 1 || gz === 0 || gz === g - 1);
+                  var q0 = pt(u0, y0 - 0.2, v0), q1 = pt(u1, y0 - 0.2, v0), q2 = pt(u1, y0 - 0.2, v1), q3 = pt(u0, y0 - 0.2, v1);
+                  ctx.beginPath();
+                  ctx.moveTo(q0.px, q0.py); ctx.lineTo(q1.px, q1.py); ctx.lineTo(q2.px, q2.py); ctx.lineTo(q3.px, q3.py);
+                  ctx.closePath();
+                  ctx.fillStyle = isBorder ? cTopEdge : ((gx + gz) % 2 === 0 ? cTop : (isEnder ? "#1f373d" : "#a36e35"));
+                  ctx.fill();
+                }
+              }
             }
 
             if (f.name === "front") {
-              var seamY0 = y0 + (y1 - y0) * 0.25;
-              var seamY1 = y0 + (y1 - y0) * 0.32;
-              var pA = pt(x0 + 1, seamY0, z1 + 0.4);
-              var pB = pt(x1 - 1, seamY0, z1 + 0.4);
-              var pC = pt(x1 - 1, seamY1, z1 + 0.4);
-              var pD = pt(x0 + 1, seamY1, z1 + 0.4);
+              var sy0 = y0 + (y1 - y0) * 0.24;
+              var sy1 = y0 + (y1 - y0) * 0.31;
+              var pA = pt(x0 + 1, sy0, z1 + 0.4), pB = pt(x1 - 1, sy0, z1 + 0.4), pC = pt(x1 - 1, sy1, z1 + 0.4), pD = pt(x0 + 1, sy1, z1 + 0.4);
               ctx.beginPath();
               ctx.moveTo(pA.px, pA.py); ctx.lineTo(pB.px, pB.py); ctx.lineTo(pC.px, pC.py); ctx.lineTo(pD.px, pD.py);
               ctx.closePath();
-              ctx.fillStyle = topTrim;
+              ctx.fillStyle = cTopEdge;
               ctx.fill();
 
               if (isEnder) {
-                var eyeCy = y0 + (y1 - y0) * 0.63;
-                var e1 = pt(-12, eyeCy - 9, z1 + 0.5);
-                var e2 = pt(12, eyeCy - 9, z1 + 0.5);
-                var e3 = pt(12, eyeCy + 9, z1 + 0.5);
-                var e4 = pt(-12, eyeCy + 9, z1 + 0.5);
+                var ecy = y0 + (y1 - y0) * 0.64;
+                var o1 = pt(-14, ecy - 10, z1 + 0.5), o2 = pt(14, ecy - 10, z1 + 0.5), o3 = pt(14, ecy + 10, z1 + 0.5), o4 = pt(-14, ecy + 10, z1 + 0.5);
                 ctx.beginPath();
-                ctx.moveTo(e1.px, e1.py); ctx.lineTo(e2.px, e2.py); ctx.lineTo(e3.px, e3.py); ctx.lineTo(e4.px, e4.py);
+                ctx.moveTo(o1.px, o1.py); ctx.lineTo(o2.px, o2.py); ctx.lineTo(o3.px, o3.py); ctx.lineTo(o4.px, o4.py);
                 ctx.closePath();
-                ctx.fillStyle = "#1b4d46";
+                ctx.fillStyle = "#19453f";
                 ctx.fill();
 
-                var iris = pt(0, eyeCy, z1 + 0.8);
+                var ir = pt(0, ecy, z1 + 0.8);
                 ctx.beginPath();
-                ctx.arc(iris.px, iris.py, 6.5, 0, Math.PI * 2);
+                ctx.arc(ir.px, ir.py, 7, 0, Math.PI * 2);
                 ctx.fillStyle = "#56c9a8";
                 ctx.fill();
 
                 ctx.beginPath();
-                ctx.arc(iris.px, iris.py, 2.5, 0, Math.PI * 2);
-                ctx.fillStyle = "#0b191c";
+                ctx.arc(ir.px, ir.py, 2.6, 0, Math.PI * 2);
+                ctx.fillStyle = "#081417";
                 ctx.fill();
               }
 
-              var lX0 = -6.5, lX1 = 6.5, lY0 = seamY0 - 2, lY1 = seamY1 + 13;
-              var lYmid = lY0 + (lY1 - lY0) * 0.55;
-              var t1 = pt(lX0, lY0, z1 + 1.4), t2 = pt(lX1, lY0, z1 + 1.4), t3 = pt(lX1, lYmid, z1 + 1.4), t4 = pt(lX0, lYmid, z1 + 1.4);
+              var lx0 = -6.5, lx1 = 6.5, ly0 = sy0 - 2.5, ly1 = sy1 + 13;
+              var lymid = ly0 + (ly1 - ly0) * 0.55;
+              var t1 = pt(lx0, ly0, z1 + 1.4), t2 = pt(lx1, ly0, z1 + 1.4), t3 = pt(lx1, lymid, z1 + 1.4), t4 = pt(lx0, lymid, z1 + 1.4);
               ctx.beginPath();
               ctx.moveTo(t1.px, t1.py); ctx.lineTo(t2.px, t2.py); ctx.lineTo(t3.px, t3.py); ctx.lineTo(t4.px, t4.py);
               ctx.closePath();
-              ctx.fillStyle = latchTop;
+              ctx.fillStyle = cLatchHi;
               ctx.fill();
 
-              var b1 = pt(lX0, lYmid, z1 + 1.4), b2 = pt(lX1, lYmid, z1 + 1.4), b3 = pt(lX1, lY1, z1 + 1.4), b4 = pt(lX0, lY1, z1 + 1.4);
+              var b1 = pt(lx0, lymid, z1 + 1.4), b2 = pt(lx1, lymid, z1 + 1.4), b3 = pt(lx1, ly1, z1 + 1.4), b4 = pt(lx0, ly1, z1 + 1.4);
               ctx.beginPath();
               ctx.moveTo(b1.px, b1.py); ctx.lineTo(b2.px, b2.py); ctx.lineTo(b3.px, b3.py); ctx.lineTo(b4.px, b4.py);
               ctx.closePath();
-              ctx.fillStyle = latchMid;
+              ctx.fillStyle = cLatchMid;
               ctx.fill();
-              ctx.strokeStyle = latchBot;
+              ctx.strokeStyle = cLatchLo;
               ctx.lineWidth = 1.2;
               ctx.stroke();
             }
@@ -1351,7 +1347,7 @@
         }
 
         if (itemId === "minecraft:elytra") {
-          var elytraGrid = [
+          var wingMap = [
             "....OOOOOOOO....",
             "...OLLLLLLLL0...".replace("0", "O"),
             "..OMMMBBBBBBMMO.",
@@ -1368,29 +1364,29 @@
             "...OOMBBBBBOO...",
             "....OO.OO.OO...."
           ];
-          var ePal = {
-            "O": "#3a3c40",
-            "L": "#555961",
-            "M": "#848891",
-            "B": "#8f94c4"
+          var pal = {
+            "O": "#36383c",
+            "L": "#565a62",
+            "M": "#868a94",
+            "B": "#9095c7"
           };
-          var pxSize = 6.2;
-          var startX = cx - (16 * pxSize) / 2;
-          var startY = cy - (15 * pxSize) / 2;
-          var sway = Math.sin(rotYaw) * 3.5;
+          var pSize = 6.2;
+          var sx0 = cx - (16 * pSize) / 2;
+          var sy0 = cy - (15 * pSize) / 2;
+          var swing = Math.sin(rotYaw) * 3.0;
 
-          for (var ry = 0; ry < elytraGrid.length; ry++) {
-            var line = elytraGrid[ry];
-            for (var rx = 0; rx < 16; rx++) {
-              var ch = line[rx];
-              if (!ch || ch === "." || !ePal[ch]) continue;
-              var wingShift = rx < 8 ? -sway : sway;
-              ctx.fillStyle = ePal[ch];
+          for (var r = 0; r < wingMap.length; r++) {
+            var rowStr = wingMap[r];
+            for (var c = 0; c < 16; c++) {
+              var ch = rowStr[c];
+              if (!ch || ch === "." || !pal[ch]) continue;
+              var dx = c < 8 ? -swing : swing;
+              ctx.fillStyle = pal[ch];
               ctx.fillRect(
-                Math.round(startX + rx * pxSize + wingShift),
-                Math.round(startY + ry * pxSize),
-                Math.ceil(pxSize),
-                Math.ceil(pxSize)
+                Math.round(sx0 + c * pSize + dx),
+                Math.round(sy0 + r * pSize),
+                Math.ceil(pSize),
+                Math.ceil(pSize)
               );
             }
           }
