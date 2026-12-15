@@ -1549,70 +1549,150 @@
           .sort(function (a, b) { return b.score - a.score; });
       }
 
-      function buildAiAnswer(rawText) {
-        aiTurnCount += 1;
-        var q = rawText.toLowerCase().trim();
-        var budgetFromMsg = extractBudget(q);
-        var bEl = document.getElementById("budget-input");
-        if (budgetFromMsg) setBudgetValue(budgetFromMsg);
-        var budget = getCurrentBudget();
-        recordBudget(budget);
-
-        var allowLowUnit = q.indexOf("farm") !== -1 || q.indexOf("volume") !== -1 || q.indexOf("canne") !== -1;
-        var stage = getEvolutionStage(budget);
-        var bPretty = document.getElementById("budget-pretty");
-        if (bPretty) bPretty.textContent = "(" + fmt(budget) + ")";
-        var allBudgetChips = document.querySelectorAll(".chip-btn[data-budget]");
-        for (var bcIdx = 0; bcIdx < allBudgetChips.length; bcIdx++) {
-          var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
-          allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
-        }
-        var activeItem = getSelectedItem();
-        var candidates = scoreCandidatesForStage(budget, stage, allowLowUnit);
-
-        if (!candidates.length) {
-          candidates = catalogItems
-            .filter(function (it) { return it.buyPrice > 0 && it.buyPrice <= budget && it.sellPrice > it.buyPrice; })
-            .map(function (it) {
-              var margin = it.sellPrice - it.buyPrice;
-              var roi = (margin / it.buyPrice) * 100;
-              var qty = Math.floor(budget / it.buyPrice);
-              return { id: it.id, frName: it.frName, buyPrice: it.buyPrice, sellPrice: it.sellPrice, margin: margin, roi: roi, qty: qty, profit: qty * margin, role: (inferMeta(it).role) || "Marche" };
-            })
-            .sort(function (a, b) { return b.buyPrice - a.buyPrice; });
-        }
-
-        var top3 = candidates.slice(0, 3);
-        var listHtml = "<ul style='margin:6px 0 6px 18px;'>";
-        for (var t = 0; t < top3.length; t++) {
-          var c = top3[t];
-          listHtml += "<li><strong>" + esc(c.frName) + "</strong> (" + esc(c.role) + ") : Order " +
-            fmt(c.buyPrice) + " -> Vente " + fmt(c.sellPrice) + " | Marge +" + fmt(c.margin) + "/u (ROI +" + c.roi.toFixed(1) +
-            "%) | max x" + fmt(c.qty) + " (profit +" + fmt(c.profit) + ")</li>";
-        }
-        listHtml += "</ul>";
-
-        var intros = [
-          "Analyse flash sur ton capital de <strong>" + fmt(budget) + "</strong> :",
-          "Avec <strong>" + fmt(budget) + "</strong> en poche, voici les meilleurs coups du moment :",
-          "Point marche actualise pour <strong>" + fmt(budget) + "</strong> :",
-          "Strategie recommandee a <strong>" + fmt(budget) + "</strong> pour passer au palier suivant :"
-        ];
-        var nextTips = [
-          "Conseil progression : garde toujours 15-20% de liquidite pour sniper un order sous le marche avant de viser " + stage.nextGoal + ".",
-          "Astuce rotation : coupe les items qui stagnent et redeploye sur ceux qui ont la meilleure marge unitaire sur ton palier.",
-          "Cap suivant (" + stage.nextGoal + ") : fais tourner tes ordres rapidement plutot que d attendre la vente parfaite sur un seul lot."
-        ];
-
-        var intro = intros[(aiTurnCount - 1) % intros.length];
-        var nextTip = nextTips[(aiTurnCount - 1) % nextTips.length];
-        var traj = budgetHistory.length > 1 ? " | Trajet : " + budgetHistory.map(fmt).join(" -> ") : "";
-
-        return '<div class="think-line">Palier ' + esc(stage.name) + traj + '</div>' +
-          intro +
-          listHtml +
-          '<span class="muted-sm">' + esc(stage.advice) + " " + esc(nextTip) + " (Fiche : <strong>" + esc(activeItem.frName) + "</strong>)</span>";
+      function getDonutKey() {
+        try {
+          var k = localStorage.getItem("donut_ai_api_key");
+          if (k && k.trim()) return k.trim();
+        } catch (e) {}
+        return (typeof window.DONUT_AI_API_KEY === "string") ? window.DONUT_AI_API_KEY.trim() : "";
       }
+
+      async function thinkAndReply(promptText) {
+        var budgetEl = document.getElementById("budget-input");
+        var budget = budgetEl ? parseMoneyInput(budgetEl.value, 1000000) : 1000000;
+        var activeItem = (typeof getSelectedItem === "function") ? getSelectedItem() : null;
+        var qRaw = String(promptText || "").trim();
+        var q = qRaw.toLowerCase();
+
+        var apiKey = getDonutKey();
+        if (apiKey && typeof catalogItems !== "undefined") {
+          var ctrl = new AbortController();
+          var t = setTimeout(function () { ctrl.abort(); }, 10000);
+          try {
+            var topItems = catalogItems.slice(0, 12).map(function (it) {
+              return { name: it.frName, buy: it.buyPrice, sell: it.sellPrice, margin: it.sellPrice - it.buyPrice };
+            });
+            var resp = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                signal: ctrl.signal,
+                body: JSON.stringify({
+                  systemInstruction: {
+                    parts: [{
+                      text: "Tu es l'IA de DonutM Calculatore (DonutSMP). Réponds en français simple, direct et logique. Analyse bien ce que dit l'utilisateur avant de proposer des flips. Si l'utilisateur dit juste 'salut' ou parle d'un item précis ou de l'AH, réponds au sujet exact sans recracher une liste par défaut."
+                    }]
+                  },
+                  contents: [{
+                    role: "user",
+                    parts: [{
+                      text: "Budget: " + budget + " | Item actif: " + (activeItem ? activeItem.frName : "aucun") +
+                            " | Catalogue extrait: " + JSON.stringify(topItems) +
+                            " | Message: " + qRaw
+                    }]
+                  }]
+                })
+              }
+            );
+            clearTimeout(t);
+            if (resp.ok) {
+              var data = await resp.json();
+              var parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+              var out = parts.map(function (p) { return p.text || ""; }).join("").trim();
+              if (out) {
+                return '<div class="think-line">Réflexion IA terminée (max 10s)</div>' + out.replace(/\n/g, "<br>");
+              }
+            }
+          } catch (e) {
+            clearTimeout(t);
+          }
+        }
+
+        var startTs = Date.now();
+        var maxThinkMs = 10000;
+
+        function remainingThinkMs() {
+          return Math.max(0, maxThinkMs - (Date.now() - startTs));
+        }
+
+        async function fetchExternalHint(queryStr) {
+          var rem = remainingThinkMs();
+          if (rem < 800) return "";
+          var ctrl = new AbortController();
+          var timeoutId = setTimeout(function () { ctrl.abort(); }, Math.min(4500, rem));
+          try {
+            var cleanQ = encodeURIComponent(queryStr.replace(/minecraft|donutsmp|ah|ordre|order/gi, "").trim() || "Minecraft");
+            var apiUrl = "https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + cleanQ + "&utf8=&format=json&origin=*";
+            var r = await fetch(apiUrl, { signal: ctrl.signal });
+            clearTimeout(timeoutId);
+            if (!r.ok) return "";
+            var j = await r.json();
+            var first = (((j.query || {}).search || [])[0]);
+            if (first && first.snippet) {
+              var plain = first.snippet.replace(/<[^>]+>/g, "");
+              return '<div class="muted-sm" style="margin-top:6px;">Source externe (Wikipédia - <strong>' + esc(first.title) + '</strong>) : ' + esc(plain) + '...</div>';
+            }
+          } catch (e) {
+            clearTimeout(timeoutId);
+          }
+          return "";
+        }
+
+        // Étape 1 : réflexion structurée (jusqu'à ~3.2s max, en respectant le plafond de 10s)
+        var stepWait = Math.min(3200, remainingThinkMs());
+        if (stepWait > 0) {
+          await new Promise(function (r) { setTimeout(r, stepWait); });
+        }
+
+        // Étape 2 : tentative d'info externe si la question demande une explication / savoir général
+        var extHint = "";
+        if (q.indexOf("c'est quoi") !== -1 || q.indexOf("quoi") !== -1 || q.indexOf("wiki") !== -1 || q.indexOf("comment") !== -1 || q.indexOf("pourquoi") !== -1) {
+          extHint = await fetchExternalHint(qRaw);
+        }
+
+        var elapsedSec = ((Date.now() - startTs) / 1000).toFixed(1);
+
+        if (!q || q === "salut" || q === "bonjour" || q === "yo" || q === "hello") {
+          return '<div class="think-line">Réflexion terminée (' + elapsedSec + 's / 10s max) • Prêt</div>' +
+            "Salut ! Dis-moi ce que tu veux faire : <strong>acheter/revendre un item à l'AH</strong>, <strong>optimiser ton budget (" + fmt(budget) + ")</strong> ou <strong>comparer des prix</strong>. " +
+            (activeItem ? "Fiche actuelle : <strong>" + esc(activeItem.frName) + "</strong> (Order ~" + fmt(activeItem.buyPrice) + " / AH ~" + fmt(activeItem.sellPrice) + ")." : "") +
+            extHint;
+        }
+
+        var mentioned = null;
+        if (typeof catalogItems !== "undefined") {
+          for (var i = 0; i < catalogItems.length; i++) {
+            var c = catalogItems[i];
+            var fr = c.frName.toLowerCase();
+            var eng = c.id.replace("minecraft:", "").replace(/_/g, " ").toLowerCase();
+            if (q.indexOf(fr) !== -1 || (eng.length >= 4 && q.indexOf(eng) !== -1)) {
+              mentioned = c;
+              break;
+            }
+          }
+        }
+        if (!mentioned && (q.indexOf("ah") !== -1 || q.indexOf("revend") !== -1 || q.indexOf("vente") !== -1)) {
+          mentioned = activeItem;
+        }
+
+        if (mentioned) {
+          var margin = mentioned.sellPrice - mentioned.buyPrice;
+          var canBuy = mentioned.buyPrice > 0 ? Math.floor(budget / mentioned.buyPrice) : 0;
+          return '<div class="think-line">Réflexion terminée (' + elapsedSec + 's / 10s max) • Analyse : ' + esc(mentioned.frName) + '</div>' +
+            "<strong>" + esc(mentioned.frName) + "</strong> : Order moyen <strong>" + fmt(mentioned.buyPrice) + "</strong>, revente AH estimée <strong>" + fmt(mentioned.sellPrice) + "</strong>.<br>" +
+            (margin > 0
+              ? "Marge estimée : <strong>+" + fmt(margin) + "/u</strong>. Avec <strong>" + fmt(budget) + "</strong>, tu peux acheter jusqu'à <strong>" + fmt(canBuy) + "</strong> unité(s) au prix order."
+              : "Attention : la revente affichée n'est pas au-dessus du prix order à ces chiffres.") +
+            extHint;
+        }
+
+        return '<div class="think-line">Réflexion terminée (' + elapsedSec + 's / 10s max) • Budget ' + fmt(budget) + '</div>' +
+          "Analyse pour <em>" + esc(qRaw) + "</em> : précise l'item, la quantité ou ton objectif (ex. « combien je gagne avec 64 cannes à sucre à l'AH ? ») pour un calcul exact." +
+          extHint;
+      }
+
+      async function buildAiAnswer(promptText) { return await thinkAndReply(promptText); }
 
       function renderMessages() {
         var box = document.getElementById("chat-box");
@@ -1827,9 +1907,9 @@
 
           try {
             var geminiReply = await askGemini(txt, budget, topSummary);
-            messages[pendingIdx] = { role: "ai", html: geminiReply || buildAiAnswer(txt) };
+            messages[pendingIdx] = { role: "ai", html: geminiReply || (await buildAiAnswer(txt)) };
           } catch (err) {
-            messages[pendingIdx] = { role: "ai", html: buildAiAnswer(txt) };
+            messages[pendingIdx] = { role: "ai", html: await buildAiAnswer(txt) };
           }
           renderMessages();
           renderAll(false);
