@@ -1104,8 +1104,8 @@
         "minecraft:pumpkin": MC_ASSETS_BASE + "block/pumpkin_side.png",
         "minecraft:shulker_box": MC_ASSETS_BASE + "block/shulker_box.png",
         "minecraft:shulker_shell": MC_ASSETS_BASE + "item/shulker_shell.png",
-        "minecraft:ender_chest": MC_ASSETS_BASE + "block/ender_chest.png",
-        "minecraft:chest": MC_ASSETS_BASE + "block/chest.png",
+        "minecraft:ender_chest": MC_ASSETS_BASE + "entity/chest/ender.png",
+        "minecraft:chest": MC_ASSETS_BASE + "entity/chest/normal.png",
         "minecraft:blaze_rod": MC_ASSETS_BASE + "item/blaze_rod.png",
         "minecraft:glowstone_dust": MC_ASSETS_BASE + "item/glowstone_dust.png",
         "minecraft:trident": MC_ASSETS_BASE + "item/trident.png",
@@ -1220,6 +1220,140 @@
         });
       }
 
+      function drawSpecialChestOrElytra(ctx, itemId, cx, cy) {
+        if (itemId === "minecraft:chest" || itemId === "minecraft:ender_chest") {
+          var isEnder = itemId === "minecraft:ender_chest";
+          var mainCol = isEnder ? "#10282c" : "#9c6b38";
+          var darkCol = isEnder ? "#081417" : "#6e4720";
+          var hiCol = isEnder ? "#25585e" : "#be894e";
+          var trimCol = isEnder ? "#4fd1c5" : "#4a3016";
+          var latchCol = isEnder ? "#76f7eb" : "#c8d0d8";
+
+          var s = 44;
+          var x0 = -s, x1 = s, y0 = -s * 0.85, y1 = s * 0.85, z0 = -s, z1 = s;
+
+          function pt(x, y, z) {
+            var cosY = Math.cos(rotYaw), sinY = Math.sin(rotYaw);
+            var cosX = Math.cos(rotPitch), sinX = Math.sin(rotPitch);
+            var x1r = x * cosY - z * sinY, z1r = x * sinY + z * cosY;
+            var y2r = y * cosX - z1r * sinX, z2r = y * sinX + z1r * cosX;
+            var persp = 560 / (560 + z2r);
+            return { px: cx + x1r * persp, py: cy + y2r * persp, d: z2r };
+          }
+
+          var faces = [
+            { name: "front", pts: [pt(x0,y0,z1), pt(x1,y0,z1), pt(x1,y1,z1), pt(x0,y1,z1)], fill: mainCol, stroke: darkCol },
+            { name: "back",  pts: [pt(x1,y0,z0), pt(x0,y0,z0), pt(x0,y1,z0), pt(x1,y1,z0)], fill: darkCol, stroke: darkCol },
+            { name: "left",  pts: [pt(x0,y0,z0), pt(x0,y0,z1), pt(x0,y1,z1), pt(x0,y1,z0)], fill: hiCol,   stroke: darkCol },
+            { name: "right", pts: [pt(x1,y0,z1), pt(x1,y0,z0), pt(x1,y1,z0), pt(x1,y1,z1)], fill: darkCol, stroke: darkCol },
+            { name: "top",   pts: [pt(x0,y0,z0), pt(x1,y0,z0), pt(x1,y0,z1), pt(x0,y0,z1)], fill: hiCol,   stroke: darkCol },
+            { name: "bot",   pts: [pt(x0,y1,z1), pt(x1,y1,z1), pt(x1,y1,z0), pt(x0,y1,z0)], fill: darkCol, stroke: darkCol }
+          ];
+
+          faces.sort(function (a, b) {
+            var da = (a.pts[0].d + a.pts[1].d + a.pts[2].d + a.pts[3].d) / 4;
+            var db = (b.pts[0].d + b.pts[1].d + b.pts[2].d + b.pts[3].d) / 4;
+            return db - da;
+          });
+
+          for (var i = 0; i < faces.length; i++) {
+            var f = faces[i];
+            ctx.beginPath();
+            for (var k = 0; k < 4; k++) {
+              if (k === 0) ctx.moveTo(f.pts[k].px, f.pts[k].py);
+              else ctx.lineTo(f.pts[k].px, f.pts[k].py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = f.fill;
+            ctx.fill();
+            ctx.strokeStyle = f.stroke;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            if (f.name === "front") {
+              var seamY0 = y0 + (y1 - y0) * 0.24;
+              var seamY1 = y0 + (y1 - y0) * 0.30;
+              var pA = pt(x0 + 2, seamY0, z1 + 0.5);
+              var pB = pt(x1 - 2, seamY0, z1 + 0.5);
+              var pC = pt(x1 - 2, seamY1, z1 + 0.5);
+              var pD = pt(x0 + 2, seamY1, z1 + 0.5);
+              ctx.beginPath();
+              ctx.moveTo(pA.px, pA.py); ctx.lineTo(pB.px, pB.py); ctx.lineTo(pC.px, pC.py); ctx.lineTo(pD.px, pD.py);
+              ctx.closePath();
+              ctx.fillStyle = trimCol;
+              ctx.fill();
+
+              var lX0 = -7, lX1 = 7, lY0 = seamY0 - 2, lY1 = seamY1 + 12;
+              var l1 = pt(lX0, lY0, z1 + 1.2);
+              var l2 = pt(lX1, lY0, z1 + 1.2);
+              var l3 = pt(lX1, lY1, z1 + 1.2);
+              var l4 = pt(lX0, lY1, z1 + 1.2);
+              ctx.beginPath();
+              ctx.moveTo(l1.px, l1.py); ctx.lineTo(l2.px, l2.py); ctx.lineTo(l3.px, l3.py); ctx.lineTo(l4.px, l4.py);
+              ctx.closePath();
+              ctx.fillStyle = latchCol;
+              ctx.fill();
+            }
+          }
+          return true;
+        }
+
+        if (itemId === "minecraft:elytra") {
+          function ePt(x, y, z) {
+            var cosY = Math.cos(rotYaw), sinY = Math.sin(rotYaw);
+            var cosX = Math.cos(rotPitch), sinX = Math.sin(rotPitch);
+            var x1r = x * cosY - z * sinY, z1r = x * sinY + z * cosY;
+            var y2r = y * cosX - z1r * sinX, z2r = y * sinX + z1r * cosX;
+            var persp = 560 / (560 + z2r);
+            return { px: cx + x1r * persp, py: cy + y2r * persp, d: z2r };
+          }
+
+          var wingColors = ["#5d687a", "#7f8c9e", "#9aa6b8"];
+          var leftWing = [
+            ePt(-4, -36, 4), ePt(-38, -28, 12), ePt(-44, 24, 18), ePt(-10, 34, 8)
+          ];
+          var rightWing = [
+            ePt(4, -36, 4), ePt(38, -28, 12), ePt(44, 24, 18), ePt(10, 34, 8)
+          ];
+          var innerLeft = [
+            ePt(-8, -28, 6), ePt(-32, -22, 11), ePt(-36, 18, 15), ePt(-12, 26, 8)
+          ];
+          var innerRight = [
+            ePt(8, -28, 6), ePt(32, -22, 11), ePt(36, 18, 15), ePt(12, 26, 8)
+          ];
+
+          var wings = [
+            { pts: leftWing, fill: wingColors[0], stroke: "#2f3540" },
+            { pts: rightWing, fill: wingColors[1], stroke: "#2f3540" },
+            { pts: innerLeft, fill: wingColors[2], stroke: "#475061" },
+            { pts: innerRight, fill: wingColors[2], stroke: "#475061" }
+          ];
+
+          wings.sort(function (a, b) {
+            var da = (a.pts[0].d + a.pts[1].d + a.pts[2].d + a.pts[3].d) / 4;
+            var db = (b.pts[0].d + b.pts[1].d + b.pts[2].d + b.pts[3].d) / 4;
+            return db - da;
+          });
+
+          for (var wIdx = 0; wIdx < wings.length; wIdx++) {
+            var wg = wings[wIdx];
+            ctx.beginPath();
+            for (var pIdx = 0; pIdx < wg.pts.length; pIdx++) {
+              if (pIdx === 0) ctx.moveTo(wg.pts[pIdx].px, wg.pts[pIdx].py);
+              else ctx.lineTo(wg.pts[pIdx].px, wg.pts[pIdx].py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = wg.fill;
+            ctx.fill();
+            ctx.strokeStyle = wg.stroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          return true;
+        }
+        return false;
+      }
+
       function drawVoxel3dItem(meta) {
         var canvas = document.getElementById("item-3d-canvas");
         if (!canvas || !canvas.getContext) return;
@@ -1229,6 +1363,7 @@
         ctx.imageSmoothingEnabled = false;
 
         var item = getSelectedItem();
+        if (item && drawSpecialChestOrElytra(ctx, item.id, w / 2, h / 2 + 2)) return;
         var grid = getGridFromMinecraftOrFallback(item, meta);
         var cx = w / 2, cy = h / 2 + 2;
         var faces = [];
