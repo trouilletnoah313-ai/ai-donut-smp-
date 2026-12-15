@@ -1893,11 +1893,16 @@
           var chipVal = Number(allBudgetChips[bcIdx].getAttribute("data-budget"));
           allBudgetChips[bcIdx].classList.toggle("active", chipVal === budget);
         }
-          var allowLowUnit = txt.toLowerCase().indexOf("farm") !== -1 || txt.toLowerCase().indexOf("volume") !== -1;
-          var topSummary = scoreCandidatesForStage(budget, stage, allowLowUnit)
-            .slice(0, 4)
-            .map(function (c) { return c.frName + " (Order " + fmt(c.buyPrice) + ", Vente " + fmt(c.sellPrice) + ", ROI +" + c.roi.toFixed(1) + "%)"; })
-            .join(", ") || "Aucun item achetable a ce budget";
+          var topSummary = "Analyse budget " + (typeof fmt === "function" ? fmt(budget) : budget);
+          try {
+            var allowLowUnit = txt.toLowerCase().indexOf("farm") !== -1 || txt.toLowerCase().indexOf("volume") !== -1;
+            if (typeof scoreCandidatesForStage === "function") {
+              var scored = scoreCandidatesForStage(budget, stage, allowLowUnit) || [];
+              topSummary = scored.slice(0, 4).map(function (c) {
+                return c.frName + " (Order " + fmt(c.buyPrice) + ", Vente " + fmt(c.sellPrice) + ", ROI +" + Number(c.roi || 0).toFixed(1) + "%)";
+              }).join(", ") || "Aucun item achetable a ce budget";
+            }
+          } catch (eTop) {}
 
           messages.push({ role: "user", text: txt });
           var pendingIdx = messages.length;
@@ -1905,17 +1910,25 @@
           renderMessages();
           if (input) input.value = "";
 
+          var safeBudgetLabel = (typeof fmt === "function") ? fmt(budget) : String(budget);
+          var fallbackHtml = "<strong>Réponse rapide (budget " + safeBudgetLabel + ")</strong> : message reçu (« " +
+            (typeof esc === "function" ? esc(txt) : txt) + " »). Précise un item (ex: <em>canne à sucre</em>, <em>elytra</em>, <em>coffre</em>) ou un montant pour calculer l'ordre et la revente AH.";
+
+          var replyHtml = "";
           try {
-            var geminiReply = await Promise.race([
-              (typeof askGemini === "function" ? askGemini(txt, budget, topSummary) : Promise.resolve(null)),
-              new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); })
-            ]);
-            messages[pendingIdx] = { role: "ai", html: geminiReply || (await buildAiAnswer(txt)) };
-          } catch (err) {
-            messages[pendingIdx] = { role: "ai", html: await buildAiAnswer(txt) };
+            if (typeof buildAiAnswer === "function") {
+              replyHtml = await Promise.race([
+                buildAiAnswer(txt),
+                new Promise(function (resolve) { setTimeout(function () { resolve(fallbackHtml); }, 2500); })
+              ]);
+            }
+          } catch (eAi) {
+            replyHtml = fallbackHtml;
           }
+
+          messages[pendingIdx] = { role: "ai", html: replyHtml || fallbackHtml };
           renderMessages();
-          renderAll(false);
+          try { renderAll(false); } catch (eRender) {}
         });
       }
 
