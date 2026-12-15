@@ -1640,7 +1640,7 @@
         }
 
         // Étape 1 : réflexion structurée (jusqu'à ~3.2s max, en respectant le plafond de 10s)
-        var stepWait = Math.min(3200, remainingThinkMs());
+        var stepWait = Math.min(600, remainingThinkMs());
         if (stepWait > 0) {
           await new Promise(function (r) { setTimeout(r, stepWait); });
         }
@@ -1652,6 +1652,27 @@
         }
 
         var elapsedSec = ((Date.now() - startTs) / 1000).toFixed(1);
+
+        if (q.indexOf("pourquoi") !== -1 || q.indexOf("autre chose") !== -1 || q.indexOf("compar") !== -1) {
+          var refItem = mentioned || activeItem;
+          var altList = (typeof catalogItems !== "undefined" ? catalogItems : [])
+            .filter(function (it) { return !refItem || it.id !== refItem.id; })
+            .map(function (it) {
+              var m = it.sellPrice - it.buyPrice;
+              var r = it.buyPrice > 0 ? (m / it.buyPrice) * 100 : 0;
+              return { item: it, margin: m, roi: r };
+            })
+            .sort(function (a, b) { return b.roi - a.roi; })
+            .slice(0, 2);
+          var altText = altList.map(function (x) {
+            return "<strong>" + esc(x.item.frName) + "</strong> (Order " + fmt(x.item.buyPrice) + " → AH " + fmt(x.item.sellPrice) + ", ROI +" + x.roi.toFixed(1) + "%)";
+          }).join(" ou ");
+          var baseMsg = refItem
+            ? "<strong>" + esc(refItem.frName) + "</strong> est mis en avant selon ton budget actuel (<strong>" + fmt(budget) + "</strong>) et son ratio Order (" + fmt(refItem.buyPrice) + ") / revente AH (" + fmt(refItem.sellPrice) + "). "
+            : "Avec un budget de <strong>" + fmt(budget) + "</strong>, le choix dépend de la marge unitaire et de la vitesse de revente à l'AH. ";
+          return '<div class="think-line">Analyse comparative (' + elapsedSec + 's / 10s max)</div>' +
+            baseMsg + (altText ? "<br>Autres pistes à comparer : " + altText + "." : "") + extHint;
+        }
 
         if (!q || q === "salut" || q === "bonjour" || q === "yo" || q === "hello") {
           return '<div class="think-line">Réflexion terminée (' + elapsedSec + 's / 10s max) • Prêt</div>' +
@@ -1919,7 +1940,7 @@
             if (typeof buildAiAnswer === "function") {
               replyHtml = await Promise.race([
                 buildAiAnswer(txt),
-                new Promise(function (resolve) { setTimeout(function () { resolve(fallbackHtml); }, 2500); })
+                new Promise(function (resolve) { setTimeout(function () { resolve(fallbackHtml); }, 10000); })
               ]);
             }
           } catch (eAi) {
