@@ -1906,7 +1906,10 @@
           if (input) input.value = "";
 
           try {
-            var geminiReply = await askGemini(txt, budget, topSummary);
+            var geminiReply = await Promise.race([
+              (typeof askGemini === "function" ? askGemini(txt, budget, topSummary) : Promise.resolve(null)),
+              new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); })
+            ]);
             messages[pendingIdx] = { role: "ai", html: geminiReply || (await buildAiAnswer(txt)) };
           } catch (err) {
             messages[pendingIdx] = { role: "ai", html: await buildAiAnswer(txt) };
